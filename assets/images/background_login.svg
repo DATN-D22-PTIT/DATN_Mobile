@@ -1,0 +1,22 @@
+<svg width="375" height="812" viewBox="0 0 375 812" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g clip-path="url(#clip0_419_27592)">
+<rect width="375" height="812" fill="white"/>
+<rect y="1" width="375" height="812" fill="url(#paint0_linear_419_27592)"/>
+<g clip-path="url(#clip1_419_27592)">
+<path d="M109.958 576L-48.9998 846.5H30.0002H439.458L109.958 576Z" fill="white" fill-opacity="0.05"/>
+<path fill-rule="evenodd" clip-rule="evenodd" d="M3.63213 638.5H-32C-43.0457 638.5 -52 647.454 -52 658.5V803.5C-52 814.546 -43.0457 823.5 -32 823.5H228.983L3.63213 638.5Z" fill="white" fill-opacity="0.08"/>
+</g>
+</g>
+<defs>
+<linearGradient id="paint0_linear_419_27592" x1="187.5" y1="1" x2="187.5" y2="813" gradientUnits="userSpaceOnUse">
+<stop stop-color="#1566EC"/>
+<stop offset="1" stop-color="#1856BD"/>
+</linearGradient>
+<clipPath id="clip0_419_27592">
+<rect width="375" height="812" fill="white"/>
+</clipPath>
+<clipPath id="clip1_419_27592">
+<rect width="375" height="236" fill="white" transform="translate(0 576)"/>
+</clipPath>
+</defs>
+</svg>

@@ -1,0 +1,18 @@
+<svg width="12" height="12" viewBox="0 0 12 12" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Frame" clip-path="url(#clip0_8468_93876)">
+<path id="Vector" d="M10 1.5H9C8.73478 1.5 8.48043 1.60536 8.29289 1.79289C8.10536 1.98043 8 2.23478 8 2.5V9.5C8 9.76522 8.10536 10.0196 8.29289 10.2071C8.48043 10.3946 8.73478 10.5 9 10.5H10C10.2652 10.5 10.5196 10.3946 10.7071 10.2071C10.8946 10.0196 11 9.76522 11 9.5V2.5C11 2.23478 10.8946 1.98043 10.7071 1.79289C10.5196 1.60536 10.2652 1.5 10 1.5Z" stroke="#00313E" stroke-width="0.75" stroke-linecap="round" stroke-linejoin="round"/>
+<path id="Vector_2" d="M8 2H2.5C2.10218 2 1.72064 2.15804 1.43934 2.43934C1.15804 2.72064 1 3.10218 1 3.5V8.5C1 8.89782 1.15804 9.27936 1.43934 9.56066C1.72064 9.84196 2.10218 10 2.5 10H8" stroke="#00313E" stroke-width="0.75" stroke-linecap="round" stroke-linejoin="round"/>
+<path id="Vector_3" d="M6 4H3V5.5H6V4Z" stroke="#00313E" stroke-width="0.75" stroke-linecap="round" stroke-linejoin="round"/>
+<path id="Vector_4" d="M6 7V7.005" stroke="#00313E" stroke-width="0.75" stroke-linecap="round" stroke-linejoin="round"/>
+<path id="Vector_5" d="M4.5 7V7.005" stroke="#00313E" stroke-width="0.75" stroke-linecap="round" stroke-linejoin="round"/>
+<path id="Vector_6" d="M3 7V7.005" stroke="#00313E" stroke-width="0.75" stroke-linecap="round" stroke-linejoin="round"/>
+<path id="Vector_7" d="M6 8.5V8.505" stroke="#00313E" stroke-width="0.75" stroke-linecap="round" stroke-linejoin="round"/>
+<path id="Vector_8" d="M4.5 8.5V8.505" stroke="#00313E" stroke-width="0.75" stroke-linecap="round" stroke-linejoin="round"/>
+<path id="Vector_9" d="M3 8.5V8.505" stroke="#00313E" stroke-width="0.75" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<defs>
+<clipPath id="clip0_8468_93876">
+<rect width="12" height="12" fill="white"/>
+</clipPath>
+</defs>
+</svg>
