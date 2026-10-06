@@ -1,38 +1,54 @@
+import 'forecast_model.dart';
+import 'location_model.dart';
+
+/// Model tổng hợp phục vụ UI màn Dự báo.
 class WeatherModel {
-  final String cityName;
-  final double temperature;
-  final double humidity;
-  final double windSpeed;
-  final String condition;
-  final String description;
+  final LocationModel location;
+  final HourlyItemModel? current;
+  final List<HourlyItemModel> hourly;
+  final List<DailyItemModel> daily;
+  final List<String> warnings;
 
   const WeatherModel({
-    required this.cityName,
-    required this.temperature,
-    required this.humidity,
-    required this.windSpeed,
-    required this.condition,
-    required this.description,
+    required this.location,
+    required this.hourly,
+    required this.daily,
+    this.current,
+    this.warnings = const [],
   });
 
-  factory WeatherModel.fromJson(Map<String, dynamic> json) {
-    final main = json['main'] as Map<String, dynamic>? ?? {};
-    final wind = json['wind'] as Map<String, dynamic>? ?? {};
-    final weatherList = json['weather'] as List? ?? [];
-    final weather = weatherList.isNotEmpty ? weatherList[0] as Map<String, dynamic>? ?? {} : {};
-    
-    double temp = (main['temp'] as num? ?? 273.15).toDouble();
-    if (temp > 100) {
-      temp = temp - 273.15;
-    }
-
+  factory WeatherModel.fromResponses({
+    required LocationModel location,
+    required HourlyForecastModel hourly,
+    required DailyForecastModel daily,
+  }) {
+    final items = hourly.items;
+    final HourlyItemModel? current = items.isEmpty
+        ? null
+        : items.firstWhere(
+            (item) => item.isCurrent,
+            orElse: () => items.first,
+          );
     return WeatherModel(
-      cityName: json['name'] as String? ?? 'Chưa rõ',
-      temperature: temp,
-      humidity: (main['humidity'] as num? ?? 0).toDouble(),
-      windSpeed: (wind['speed'] as num? ?? 0).toDouble(),
-      condition: weather['main'] as String? ?? 'Clear',
-      description: weather['description'] as String? ?? 'bầu trời quang đãng',
+      location: location,
+      current: current,
+      hourly: items,
+      daily: daily.items,
+      warnings: [...hourly.warnings, ...daily.warnings],
     );
   }
+
+  bool get hasData => current != null || hourly.isNotEmpty;
+
+  bool get isNoData => warnings.contains('NO_DATA');
+
+  double? get tempMax =>
+      daily.isNotEmpty ? daily.first.tempMax : current?.temperature;
+
+  double? get tempMin =>
+      daily.isNotEmpty ? daily.first.tempMin : current?.temperature;
+
+  List<HourlyItemModel> get visibleHourly => hourly.take(6).toList();
+
+  List<DailyItemModel> get visibleDaily => daily.take(3).toList();
 }

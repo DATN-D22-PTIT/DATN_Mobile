@@ -33,7 +33,8 @@ class RouteGeneratorEOffice {
           builder: (_) => Scaffold(
             appBar: AppBar(title: const Text("Chưa hoàn thiện")),
             body: Center(
-              child: Text("Màn hình ${routeSettings.name} chưa được phát triển."),
+              child:
+                  Text("Màn hình ${routeSettings.name} chưa được phát triển."),
             ),
           ),
           settings: routeSettings,

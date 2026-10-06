@@ -1,25 +1,27 @@
 import 'package:dio/dio.dart';
 
+import '../../resources/api_url.dart';
+
+/// Khởi tạo [Dio] dùng chung cho toàn bộ feature.
 class DioClient {
-  static Dio createDio({String? baseUrl}) {
+  DioClient._();
+
+  static Dio createDio({String? baseUrl, bool xFormUrl = false}) {
     final dio = Dio(
       BaseOptions(
-        baseUrl: baseUrl ?? 'https://api.openweathermap.org/data/2.5',
+        baseUrl: baseUrl ?? UrlDatn.baseUrl,
         connectTimeout: const Duration(seconds: 15),
-        receiveTimeout: const Duration(seconds: 15),
+        receiveTimeout: const Duration(seconds: 25),
         responseType: ResponseType.json,
+        contentType: xFormUrl
+            ? Headers.formUrlEncodedContentType
+            : Headers.jsonContentType,
+        headers: const {'Accept-Language': 'vi'},
       ),
     );
 
     dio.interceptors.add(
       InterceptorsWrapper(
-        onRequest: (options, handler) {
-          // Bạn có thể thêm API key tại đây nếu cần thiết
-          return handler.next(options);
-        },
-        onResponse: (response, handler) {
-          return handler.next(response);
-        },
         onError: (DioException e, handler) {
           return handler.next(e);
         },

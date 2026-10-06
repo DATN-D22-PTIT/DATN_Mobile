@@ -1,0 +1,66 @@
+import 'package:datn_utilities/index.dart';
+import 'package:flutter/material.dart';
+
+import '../model/forecast_model.dart';
+import '../util/weather_util.dart';
+
+/// Khối "Dự báo theo giờ" theo Figma.
+class HourlyForecastWidget extends StatelessWidget {
+  final List<HourlyItemModel> items;
+
+  const HourlyForecastWidget({super.key, required this.items});
+
+  @override
+  Widget build(BuildContext context) {
+    if (items.isEmpty) return const SizedBox.shrink();
+    return Container(
+      padding: const EdgeInsets.fromLTRB(16, 12, 16, 14),
+      decoration: BoxDecoration(
+        color: ColorApp.weatherCardOverlay,
+        borderRadius: BorderRadius.circular(22),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Row(
+            children: [
+              Text(LocaleKeys.hourlyTitle,
+                  style: OneUiText.weatherSectionTitle),
+              SizedBox(width: 6),
+              Icon(
+                Icons.access_time,
+                size: 12,
+                color: ColorApp.weatherTextFrost,
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          Row(
+            children: [
+              for (final item in items) Expanded(child: _buildHourColumn(item)),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildHourColumn(HourlyItemModel item) {
+    return Column(
+      children: [
+        Text(formatHourLabel(item), style: OneUiText.weatherHourLabel),
+        const SizedBox(height: 10),
+        Icon(
+          weatherIconFor(item.condition, isDay: item.isDay),
+          size: 24,
+          color: ColorApp.weatherTextPrimary,
+        ),
+        const SizedBox(height: 8),
+        Text(
+          formatTemp(item.temperature),
+          style: OneUiText.weatherHourTemperature,
+        ),
+      ],
+    );
+  }
+}

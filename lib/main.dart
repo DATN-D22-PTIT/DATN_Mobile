@@ -1,21 +1,26 @@
-import 'package:flutter/material.dart';
 import 'package:datn_features_weather/datn_features_weather.dart';
+import 'package:datn_utilities/index.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 void main() {
-  runApp(const MyApp());
+  WidgetsFlutterBinding.ensureInitialized();
+  SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
+  runApp(const DatnWeatherApp());
 }
 
-class MyApp extends StatelessWidget {
-  const MyApp({super.key});
+class DatnWeatherApp extends StatelessWidget {
+  const DatnWeatherApp({super.key});
 
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'Weather Forecast App',
+      title: LocaleKeys.appName,
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(seedColor: Colors.blue),
-        useMaterial3: true,
+        useMaterial3: false,
+        fontFamily: OneUiText.fontFamily,
+        scaffoldBackgroundColor: ColorApp.backgroundDefault,
       ),
       home: const WeatherScreen(),
     );

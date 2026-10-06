@@ -7,6 +7,7 @@ class BaseScreen extends StatelessWidget {
   final Widget? bottomNavigationBar;
   final List<Widget>? actions;
   final Color backgroundColorBody;
+  final bool showAppBar;
 
   const BaseScreen({
     super.key,
@@ -15,22 +16,25 @@ class BaseScreen extends StatelessWidget {
     this.bottomNavigationBar,
     this.actions,
     this.backgroundColorBody = Colors.white,
+    this.showAppBar = true,
   });
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: Text(
-          title,
-          style: const TextStyle(
-            fontWeight: FontWeight.bold,
-            fontSize: 18,
-          ),
-        ),
-        actions: actions,
-        elevation: 0,
-      ),
+      appBar: showAppBar
+          ? AppBar(
+              title: Text(
+                title,
+                style: const TextStyle(
+                  fontWeight: FontWeight.bold,
+                  fontSize: 18,
+                ),
+              ),
+              actions: actions,
+              elevation: 0,
+            )
+          : null,
       backgroundColor: backgroundColorBody,
       bottomNavigationBar: bottomNavigationBar,
       body: ProgressHUD(

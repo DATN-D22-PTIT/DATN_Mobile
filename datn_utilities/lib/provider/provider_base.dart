@@ -48,7 +48,8 @@ class ConsumerBase<T> extends StatelessWidget {
           if (onRepositoryLoading != null) {
             return onRepositoryLoading!(repository) ?? const SizedBox.shrink();
           } else {
-            ProgressLoad.showProgress(contextParrent ?? builderContext, content: loaddingContent);
+            ProgressLoad.showProgress(contextParrent ?? builderContext,
+                content: loaddingContent);
           }
         } else if (rep.noData) {
           if (onRepositoryLoading == null) {
@@ -119,7 +120,8 @@ class SelectorBase<A> extends StatelessWidget {
           if (onRepositoryLoading != null) {
             return onRepositoryLoading!(repository) ?? const SizedBox.shrink();
           } else {
-            ProgressLoad.showProgress(contextParrent ?? builderContext, content: loaddingContent);
+            ProgressLoad.showProgress(contextParrent ?? builderContext,
+                content: loaddingContent);
           }
         } else if (status == Status.noData) {
           if (onRepositoryLoading == null) {
