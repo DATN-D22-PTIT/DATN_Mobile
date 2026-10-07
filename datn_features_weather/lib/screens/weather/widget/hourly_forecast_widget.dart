@@ -35,10 +35,17 @@ class HourlyForecastWidget extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 12),
-          Row(
-            children: [
-              for (final item in items) Expanded(child: _buildHourColumn(item)),
-            ],
+          SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            physics: const BouncingScrollPhysics(),
+            child: Row(
+              children: [
+                for (int i = 0; i < items.length; i++) ...[
+                  SizedBox(width: 56, child: _buildHourColumn(items[i])),
+                  if (i != items.length - 1) const SizedBox(width: 8),
+                ],
+              ],
+            ),
           ),
         ],
       ),

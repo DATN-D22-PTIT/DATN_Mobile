@@ -48,7 +48,7 @@ class WeatherModel {
   double? get tempMin =>
       daily.isNotEmpty ? daily.first.tempMin : current?.temperature;
 
-  List<HourlyItemModel> get visibleHourly => hourly.take(6).toList();
+  List<HourlyItemModel> get visibleHourly => hourly;
 
-  List<DailyItemModel> get visibleDaily => daily.take(3).toList();
+  List<DailyItemModel> get visibleDaily => daily.take(7).toList();
 }
