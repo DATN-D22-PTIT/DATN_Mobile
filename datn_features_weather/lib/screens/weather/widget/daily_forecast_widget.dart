@@ -5,12 +5,11 @@ import 'package:flutter/material.dart';
 
 import '../model/forecast_model.dart';
 import '../util/weather_util.dart';
-
-/// Khối "Dự báo 7 ngày" theo Figma (hiển thị các ngày đầu).
 class DailyForecastWidget extends StatelessWidget {
   final List<DailyItemModel> items;
+  final VoidCallback? onTap;
 
-  const DailyForecastWidget({super.key, required this.items});
+  const DailyForecastWidget({super.key, required this.items, this.onTap});
 
   @override
   Widget build(BuildContext context) {
@@ -23,37 +22,42 @@ class DailyForecastWidget extends StatelessWidget {
     final double range =
         (globalMax - globalMin) == 0 ? 1 : (globalMax - globalMin);
 
-    return Container(
-      padding: const EdgeInsets.fromLTRB(16, 10, 16, 12),
-      decoration: BoxDecoration(
-        color: ColorApp.weatherCardOverlay,
-        borderRadius: BorderRadius.circular(22),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const Row(
-            children: [
-              Text(LocaleKeys.dailyTitle, style: OneUiText.weatherSectionTitle),
-              SizedBox(width: 6),
-              Icon(
-                Icons.calendar_today,
-                size: 12,
-                color: ColorApp.weatherTextFrost,
-              ),
+    return GestureDetector(
+      onTap: onTap,
+      behavior: HitTestBehavior.opaque,
+      child: Container(
+        padding: const EdgeInsets.fromLTRB(16, 10, 16, 12),
+        decoration: BoxDecoration(
+          color: ColorApp.weatherCardOverlay,
+          borderRadius: BorderRadius.circular(22),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Row(
+              children: [
+                Text(LocaleKeys.dailyTitle,
+                    style: OneUiText.weatherSectionTitle),
+                SizedBox(width: 6),
+                Icon(
+                  Icons.calendar_today,
+                  size: 12,
+                  color: ColorApp.weatherTextFrost,
+                ),
+              ],
+            ),
+            const SizedBox(height: 8),
+            for (int i = 0; i < items.length; i++) ...[
+              _buildDayRow(items[i], i, globalMin, range),
+              if (i != items.length - 1)
+                const Divider(
+                  height: 18,
+                  thickness: 1,
+                  color: ColorApp.weatherDivider,
+                ),
             ],
-          ),
-          const SizedBox(height: 8),
-          for (int i = 0; i < items.length; i++) ...[
-            _buildDayRow(items[i], i, globalMin, range),
-            if (i != items.length - 1)
-              const Divider(
-                height: 18,
-                thickness: 1,
-                color: ColorApp.weatherDivider,
-              ),
           ],
-        ],
+        ),
       ),
     );
   }

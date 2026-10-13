@@ -142,6 +142,100 @@ class OneUiText {
     color: ColorApp.weatherTextPrimary,
   );
 
+  // Màn chi tiết dự báo theo giờ
+  static const TextStyle weatherDetailTitle = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 20,
+    fontWeight: FontWeight.w600,
+    color: ColorApp.weatherTextPrimary,
+  );
+
+  static const TextStyle weatherDetailSubtitle = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 12,
+    fontWeight: FontWeight.w500,
+    color: ColorApp.weatherTextFrost,
+  );
+
+  static const TextStyle weatherDetailTemperature = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 64,
+    height: 1.1,
+    fontWeight: FontWeight.w300,
+    color: ColorApp.weatherTextPrimary,
+  );
+
+  static const TextStyle weatherDetailCondition = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 13,
+    fontWeight: FontWeight.w500,
+    color: ColorApp.weatherTextSoft,
+  );
+
+  static const TextStyle weatherDetailHighLow = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 11.5,
+    fontWeight: FontWeight.w500,
+    color: ColorApp.weatherTextLow,
+  );
+
+  static const TextStyle weatherChartTitle = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 12,
+    fontWeight: FontWeight.w600,
+    color: ColorApp.weatherTextPrimary,
+  );
+
+  static const TextStyle weatherChartAxisLabel = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 8.5,
+    fontWeight: FontWeight.w500,
+    color: ColorApp.weatherTextFrost,
+  );
+
+  static const TextStyle weatherHourRowTime = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 13,
+    fontWeight: FontWeight.w600,
+    color: ColorApp.weatherTextPrimary,
+  );
+
+  static const TextStyle weatherPrecipText = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 11,
+    fontWeight: FontWeight.w500,
+    color: ColorApp.weatherTextLow,
+  );
+
+  // Màn chi tiết dự báo 7 ngày
+  static const TextStyle weatherDailyDesc = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 9.5,
+    fontWeight: FontWeight.w500,
+    color: ColorApp.weatherTextLow,
+  );
+
+  static const TextStyle weatherColumnLabel = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 9,
+    fontWeight: FontWeight.w500,
+    color: ColorApp.weatherTextFrost,
+  );
+
+  static const TextStyle weatherHighlightLabel = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 10,
+    fontWeight: FontWeight.w500,
+    color: ColorApp.weatherTextLow,
+  );
+
+  static const TextStyle weatherHighlightValue = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 14,
+    fontWeight: FontWeight.w600,
+    color: ColorApp.weatherTextPrimary,
+  );
+
   static const TextStyle weatherNavLabel = TextStyle(
     fontFamily: fontFamily,
     fontSize: 10,

@@ -4,50 +4,54 @@ import 'package:flutter/material.dart';
 import '../model/forecast_model.dart';
 import '../util/weather_util.dart';
 
-/// Khối "Dự báo theo giờ" theo Figma.
 class HourlyForecastWidget extends StatelessWidget {
   final List<HourlyItemModel> items;
+  final VoidCallback? onTap;
 
-  const HourlyForecastWidget({super.key, required this.items});
+  const HourlyForecastWidget({super.key, required this.items, this.onTap});
 
   @override
   Widget build(BuildContext context) {
     if (items.isEmpty) return const SizedBox.shrink();
-    return Container(
-      padding: const EdgeInsets.fromLTRB(16, 12, 16, 14),
-      decoration: BoxDecoration(
-        color: ColorApp.weatherCardOverlay,
-        borderRadius: BorderRadius.circular(22),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const Row(
-            children: [
-              Text(LocaleKeys.hourlyTitle,
-                  style: OneUiText.weatherSectionTitle),
-              SizedBox(width: 6),
-              Icon(
-                Icons.access_time,
-                size: 12,
-                color: ColorApp.weatherTextFrost,
-              ),
-            ],
-          ),
-          const SizedBox(height: 12),
-          SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            physics: const BouncingScrollPhysics(),
-            child: Row(
+    return GestureDetector(
+      onTap: onTap,
+      behavior: HitTestBehavior.opaque,
+      child: Container(
+        padding: const EdgeInsets.fromLTRB(16, 12, 16, 14),
+        decoration: BoxDecoration(
+          color: ColorApp.weatherCardOverlay,
+          borderRadius: BorderRadius.circular(22),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Row(
               children: [
-                for (int i = 0; i < items.length; i++) ...[
-                  SizedBox(width: 56, child: _buildHourColumn(items[i])),
-                  if (i != items.length - 1) const SizedBox(width: 8),
-                ],
+                Text(LocaleKeys.hourlyTitle,
+                    style: OneUiText.weatherSectionTitle),
+                SizedBox(width: 6),
+                Icon(
+                  Icons.access_time,
+                  size: 12,
+                  color: ColorApp.weatherTextFrost,
+                ),
               ],
             ),
-          ),
-        ],
+            const SizedBox(height: 12),
+            SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              physics: const BouncingScrollPhysics(),
+              child: Row(
+                children: [
+                  for (int i = 0; i < items.length; i++) ...[
+                    SizedBox(width: 56, child: _buildHourColumn(items[i])),
+                    if (i != items.length - 1) const SizedBox(width: 8),
+                  ],
+                ],
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

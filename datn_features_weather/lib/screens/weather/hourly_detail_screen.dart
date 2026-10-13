@@ -1,0 +1,28 @@
+import 'package:datn_utilities/index.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+
+import 'model/weather_model.dart';
+import 'util/weather_util.dart';
+import 'widget/body_hourly_detail_widget.dart';
+import 'widget/weather_bottom_nav.dart';
+
+class HourlyDetailScreen extends StatelessWidget {
+  final WeatherModel weather;
+
+  const HourlyDetailScreen({super.key, required this.weather});
+
+  @override
+  Widget build(BuildContext context) {
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: SystemUiOverlayStyle.light,
+      child: BaseScreen(
+        title: LocaleKeys.hourlyDetailTitle,
+        showAppBar: false,
+        backgroundColorBody: weatherGradientFor(weather.current).first,
+        bottomNavigationBar: const WeatherBottomNav(),
+        body: BodyHourlyDetailWidget(weather: weather),
+      ),
+    );
+  }
+}

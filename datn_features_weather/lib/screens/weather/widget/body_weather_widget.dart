@@ -2,13 +2,15 @@ import 'package:datn_utilities/index.dart';
 import 'package:flutter/material.dart';
 
 import '../component/weather_provider.dart';
+import '../daily_detail_screen.dart';
+import '../hourly_detail_screen.dart';
 import '../model/weather_model.dart';
+import '../theme/weather_scene.dart';
 import 'current_weather_widget.dart';
 import 'daily_forecast_widget.dart';
 import 'hourly_forecast_widget.dart';
 import 'metric_grid_widget.dart';
 
-/// Body màn Dự báo: nền gradient + nội dung theo trạng thái provider.
 class BodyWeatherWidget extends StatefulWidget {
   const BodyWeatherWidget({super.key});
 
@@ -28,63 +30,22 @@ class _BodyWeatherWidgetState extends State<BodyWeatherWidget> {
 
   @override
   Widget build(BuildContext context) {
-    return SizedBox.expand(
-      child: DecoratedBox(
-        decoration: const BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: [
-              ColorApp.weatherGradientTop,
-              ColorApp.weatherGradientMid,
-              ColorApp.weatherGradientBottom,
-            ],
-            stops: [0.0, 0.5, 1.0],
+    final WeatherModel? weather =
+        context.select<WeatherProvider, WeatherModel?>((p) => p.weather);
+    return WeatherScene(
+      current: weather?.current,
+      child: SafeArea(
+        bottom: false,
+        child: SelectorBase<WeatherProvider>(
+          selector: (ctx, p) => p.statusWeather,
+          contextParrent: context,
+          onRepositorySuccess: (repo) =>
+              _buildContent(repo as WeatherProvider),
+          onRepositoryNoData: (repo) => const Center(
+            child: EmptyListIndicator(title: LocaleKeys.noDataWeather),
           ),
+          onRepositoryError: (repo) => _buildError(repo as WeatherProvider),
         ),
-        child: Stack(
-          children: [
-            _buildDecorations(),
-            SafeArea(
-              bottom: false,
-              child: SelectorBase<WeatherProvider>(
-                selector: (ctx, p) => p.statusWeather,
-                contextParrent: context,
-                onRepositorySuccess: (repo) =>
-                    _buildContent(repo as WeatherProvider),
-                onRepositoryNoData: (repo) => const Center(
-                  child: EmptyListIndicator(title: LocaleKeys.noDataWeather),
-                ),
-                onRepositoryError: (repo) =>
-                    _buildError(repo as WeatherProvider),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildDecorations() {
-    return const IgnorePointer(
-      child: Stack(
-        children: [
-          Positioned(
-            top: -90,
-            right: -80,
-            child: _Glow(size: 280, color: ColorApp.weatherGlowStrong),
-          ),
-          Positioned(
-            top: 560,
-            left: -70,
-            child: _Glow(size: 200, color: ColorApp.weatherGlow),
-          ),
-          Positioned(
-            top: 540,
-            right: -65,
-            child: _Glow(size: 150, color: ColorApp.weatherGlowSoft),
-          ),
-        ],
       ),
     );
   }
@@ -105,9 +66,23 @@ class _BodyWeatherWidgetState extends State<BodyWeatherWidget> {
         children: [
           CurrentWeatherWidget(weather: weather),
           const SizedBox(height: 24),
-          HourlyForecastWidget(items: weather.visibleHourly),
+          HourlyForecastWidget(
+            items: weather.visibleHourly,
+            onTap: () => Navigator.of(context).push(
+              MaterialPageRoute(
+                builder: (_) => HourlyDetailScreen(weather: weather),
+              ),
+            ),
+          ),
           const SizedBox(height: 12),
-          DailyForecastWidget(items: weather.visibleDaily),
+          DailyForecastWidget(
+            items: weather.visibleDaily,
+            onTap: () => Navigator.of(context).push(
+              MaterialPageRoute(
+                builder: (_) => DailyDetailScreen(weather: weather),
+              ),
+            ),
+          ),
           const SizedBox(height: 12),
           MetricGridWidget(current: weather.current),
         ],
@@ -142,22 +117,6 @@ class _BodyWeatherWidgetState extends State<BodyWeatherWidget> {
           ],
         ),
       ),
-    );
-  }
-}
-
-class _Glow extends StatelessWidget {
-  final double size;
-  final Color color;
-
-  const _Glow({required this.size, required this.color});
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: size,
-      height: size,
-      decoration: BoxDecoration(color: color, shape: BoxShape.circle),
     );
   }
 }

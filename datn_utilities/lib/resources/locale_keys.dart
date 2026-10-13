@@ -1,6 +1,3 @@
-/// Khoá chuỗi hiển thị dùng chung.
-///
-/// Không hardcode string trong feature; mọi text hiển thị tham chiếu từ đây.
 class LocaleKeys {
   LocaleKeys._();
 
@@ -24,6 +21,20 @@ class LocaleKeys {
   // Dự báo
   static const String now = 'Bây giờ';
   static const String hourlyTitle = 'DỰ BÁO THEO GIỜ';
+  static const String hourlyDetailTitle = 'Dự báo theo giờ';
+  static const String hourlyChartTitle = 'Nhiệt độ theo giờ';
+  static const String highLabel = 'Cao';
+  static const String lowLabel = 'Thấp';
+  static const String dailyDetailTitle = 'Dự báo 7 ngày';
+  static const String dailyColumnDay = 'Ngày';
+  static const String dailyColumnTemp = 'Nhiệt độ';
+  static const String highlightTitle = 'CHỈ SỐ NỔI BẬT';
+  static const String updatedAt = 'Cập nhật';
+  static const String uvLevelLow = 'Thấp';
+  static const String uvLevelModerate = 'TB';
+  static const String uvLevelHigh = 'Cao';
+  static const String uvLevelVeryHigh = 'Rất cao';
+  static const String uvLevelExtreme = 'Cực cao';
   static const String dailyTitle = 'DỰ BÁO 7 NGÀY';
   static const String today = 'Hôm nay';
   static const String metricUv = 'UV';
@@ -31,7 +42,6 @@ class LocaleKeys {
   static const String metricHumidity = 'Độ ẩm';
   static const String metricPressure = 'Áp suất';
 
-  /// Thứ trong tuần, index 0 = Thứ Hai (DateTime.weekday - 1).
   static const List<String> weekdays = [
     'Thứ Hai',
     'Thứ Ba',
