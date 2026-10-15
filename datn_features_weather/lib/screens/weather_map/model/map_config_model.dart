@@ -268,11 +268,15 @@ class MapConfigModel {
   /// Từ mức zoom này hiển thị lớp xã/phường (mặc định 9, như web).
   final double communeMinZoom;
 
+  /// Nhãn chủ quyền Hoàng Sa / Trường Sa / Biển Đông (`sovereigntyLabels`).
+  final List<SovereigntyLabelModel> sovereigntyLabels;
+
   const MapConfigModel({
     required this.view,
     required this.layers,
     this.basemap,
     this.communeMinZoom = defaultCommuneMinZoom,
+    this.sovereigntyLabels = SovereigntyLabelModel.defaults,
   });
 
   static const double defaultCommuneMinZoom = 9;
@@ -289,6 +293,64 @@ class MapConfigModel {
       layers: MapLayerCatalog.merge(json['layers'] as List<dynamic>?),
       communeMinZoom:
           (json['communeMinZoom'] as num?)?.toDouble() ?? defaultCommuneMinZoom,
+      sovereigntyLabels:
+          SovereigntyLabelModel.listFrom(json['sovereigntyLabels'] as List<dynamic>?),
     );
+  }
+}
+
+/// Nhãn chủ quyền biển đảo (như `SovereigntyLabels` của web): bản đồ nền đã
+/// ẩn mọi nhãn trong vùng Hoàng Sa / Trường Sa nên app tự vẽ nhãn này.
+class SovereigntyLabelModel {
+  final String text;
+  final double lat;
+  final double lon;
+
+  /// Ẩn khi zoom nhỏ hơn mức này.
+  final double minZoom;
+
+  /// 'ARCHIPELAGO' (quần đảo) hoặc 'SEA' (biển).
+  final String kind;
+
+  const SovereigntyLabelModel({
+    required this.text,
+    required this.lat,
+    required this.lon,
+    this.minZoom = 4,
+    this.kind = kindArchipelago,
+  });
+
+  static const String kindArchipelago = 'ARCHIPELAGO';
+  static const String kindSea = 'SEA';
+
+  bool get isSea => kind == kindSea;
+
+  /// Mặc định trùng nội dung backend trả về (`DEFAULT_SOVEREIGNTY_LABELS` web).
+  static const List<SovereigntyLabelModel> defaults = [
+    SovereigntyLabelModel(
+        text: LocaleKeys.mapSovereigntyHoangSa, lat: 16.5, lon: 112.0),
+    SovereigntyLabelModel(
+        text: LocaleKeys.mapSovereigntyTruongSa, lat: 10.0, lon: 114.3),
+    SovereigntyLabelModel(
+        text: LocaleKeys.mapSovereigntyEastSea, lat: 13.2, lon: 113.2, kind: kindSea),
+  ];
+
+  static List<SovereigntyLabelModel> listFrom(List<dynamic>? json) {
+    final List<SovereigntyLabelModel> labels = [];
+    for (final Map<String, dynamic> e
+        in (json ?? const []).whereType<Map<String, dynamic>>()) {
+      final String text = e['text'] as String? ?? '';
+      final double? lat = (e['lat'] as num?)?.toDouble();
+      final double? lon = (e['lon'] as num?)?.toDouble();
+      if (text.isEmpty || lat == null || lon == null) continue;
+      labels.add(SovereigntyLabelModel(
+        text: text,
+        lat: lat,
+        lon: lon,
+        minZoom: (e['minZoom'] as num?)?.toDouble() ?? 4,
+        kind: e['kind'] as String? ?? kindArchipelago,
+      ));
+    }
+    return labels.isEmpty ? defaults : labels;
   }
 }

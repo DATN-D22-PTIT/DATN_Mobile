@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:datn_utilities/index.dart';
 import 'package:flutter/material.dart';
 
@@ -7,6 +9,146 @@ import '../model/map_weather_model.dart';
 /// Khung nhìn bao cả đất liền, Quần đảo Hoàng Sa và Quần đảo Trường Sa
 /// (VIETNAM_BOUNDS của web): [south, west, north, east].
 const List<double> kVietnamBounds = [6.5, 102.0, 23.5, 117.8];
+
+/// Đất liền Việt Nam (không gồm Hoàng Sa, Trường Sa): [south, west, north, east].
+const List<double> kVietnamMainlandBounds = [8.4, 102.1, 23.4, 109.5];
+
+/// Quần đảo của Việt Nam ngoài khơi: bấm vào vùng này (kể cả mặt biển quanh
+/// đảo) thì hiện tên quần đảo + thời tiết tại quần đảo, không phải của tỉnh.
+class SovereigntyZone {
+  /// Trùng `specialZone` của /geo/reverse.
+  final String code;
+  final String name;
+  final String subtitle;
+  final String provinceCode;
+
+  /// [minLat, minLon, maxLat, maxLon]
+  final List<double> bounds;
+
+  /// Điểm lấy thời tiết (trùng điểm biển của backend).
+  final double lat;
+  final double lon;
+
+  const SovereigntyZone({
+    required this.code,
+    required this.name,
+    required this.subtitle,
+    required this.provinceCode,
+    required this.bounds,
+    required this.lat,
+    required this.lon,
+  });
+
+  bool contains(double lat, double lon) =>
+      lat >= bounds[0] && lat <= bounds[2] && lon >= bounds[1] && lon <= bounds[3];
+}
+
+const List<SovereigntyZone> kSovereigntyZones = [
+  SovereigntyZone(
+    code: 'HOANG_SA',
+    name: LocaleKeys.mapIslandHoangSa,
+    subtitle: LocaleKeys.mapZoneHoangSa,
+    provinceCode: '48',
+    bounds: [15.5, 110.9, 17.4, 113.2],
+    lat: 16.6,
+    lon: 112.0,
+  ),
+  SovereigntyZone(
+    code: 'TRUONG_SA',
+    name: LocaleKeys.mapIslandTruongSa,
+    subtitle: LocaleKeys.mapZoneTruongSa,
+    provinceCode: '56',
+    bounds: [6.5, 111.2, 12.0, 117.0],
+    lat: 8.6,
+    lon: 111.8,
+  ),
+];
+
+SovereigntyZone? sovereigntyZoneAt(double lat, double lon) {
+  for (final SovereigntyZone z in kSovereigntyZones) {
+    if (z.contains(lat, lon)) return z;
+  }
+  return null;
+}
+
+SovereigntyZone? sovereigntyZoneByCode(String? code) {
+  if (code == null) return null;
+  for (final SovereigntyZone z in kSovereigntyZones) {
+    if (z.code == code) return z;
+  }
+  return null;
+}
+
+/// Vùng của tỉnh theo mã khi GeoJSON chưa có thuộc tính `region` (REGION_BY_CODE
+/// của web).
+const Map<String, List<String>> kRegionByProvinceCode = {
+  'Miền Bắc': ['01', '04', '08', '11', '12', '14', '15', '19', '20', '22', '24', '25', '31', '33', '37'],
+  'Miền Trung': ['38', '40', '42', '44', '46', '48', '51', '56'],
+  'Tây Nguyên': ['52', '66', '68'],
+  'Miền Nam': ['75', '79', '80', '82', '86', '91', '92', '96'],
+};
+
+String? regionOfProvinceCode(String code) {
+  for (final MapEntry<String, List<String>> e in kRegionByProvinceCode.entries) {
+    if (e.value.contains(code)) return e.key;
+  }
+  return null;
+}
+
+/// Camera vừa khít toàn bộ đất liền Việt Nam (xem [fitBoundsCamera]).
+({double lat, double lon, double zoom}) vietnamCamera(
+  Size size,
+  EdgeInsets padding, {
+  double minZoom = 0,
+  double maxZoom = 22,
+}) =>
+    fitBoundsCamera(
+      kVietnamMainlandBounds,
+      size,
+      padding,
+      minZoom: minZoom,
+      maxZoom: maxZoom,
+    );
+
+/// Camera (tâm + zoom) để khung [bounds] = [south, west, north, east] vừa khít
+/// vùng hiển thị [size] trừ [padding] (chỗ thanh tìm kiếm, nút bên phải...).
+/// Tính theo phép chiếu Mercator của MapLibre (thế giới rộng 512 điểm ở zoom 0)
+/// nên dùng được ngay cho `initialCameraPosition`, không phải chờ bản đồ dựng xong.
+({double lat, double lon, double zoom}) fitBoundsCamera(
+  List<double> bounds,
+  Size size,
+  EdgeInsets padding, {
+  double minZoom = 0,
+  double maxZoom = 22,
+}) {
+  double mercX(double lon) => (lon + 180) / 360;
+  double mercY(double lat) {
+    final double phi = lat * math.pi / 180;
+    return (1 - math.log(math.tan(math.pi / 4 + phi / 2)) / math.pi) / 2;
+  }
+
+  final List<double> b = bounds; // [south, west, north, east]
+  final double xW = mercX(b[1]);
+  final double xE = mercX(b[3]);
+  final double yN = mercY(b[2]);
+  final double yS = mercY(b[0]);
+  final double availW = math.max(1, size.width - padding.horizontal);
+  final double availH = math.max(1, size.height - padding.vertical);
+
+  // Số điểm của cả thế giới ở mức zoom cần tìm.
+  final double world = math.min(availW / (xE - xW), availH / (yS - yN));
+  final double zoom =
+      (math.log(world / 512) / math.ln2).clamp(minZoom, maxZoom).toDouble();
+  final double worldAtZoom = 512 * math.pow(2, zoom).toDouble();
+
+  // Dịch tâm để khung nằm giữa vùng còn trống (không bị thanh trên che).
+  final double cx = (xW + xE) / 2 - (padding.left - padding.right) / 2 / worldAtZoom;
+  final double cy = (yN + yS) / 2 - (padding.top - padding.bottom) / 2 / worldAtZoom;
+  final double lon = cx * 360 - 180;
+  final double n = math.pi * (1 - 2 * cy);
+  final double lat = math.atan((math.exp(n) - math.exp(-n)) / 2) * 180 / math.pi;
+  return (lat: lat, lon: lon, zoom: zoom);
+}
 
 /// Màu giao diện -> chuỗi `#rrggbb` cho biểu thức / style MapLibre.
 String colorToHex(Color color) {

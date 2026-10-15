@@ -45,13 +45,14 @@ Status: Draft -> Approved
 | Figma Component | Code Widget | Props |
 |---|---|---|
 | Map / Map Background | `WeatherMapViewWidget._buildMap` (`MapLibreMap`) | style từ `/map/config` |
-| Btn - Back | `MapRoundButton(glass: true)` | `onTap` pop |
+| Btn - Back | `MapRoundButton` (nền trắng) | `onTap` pop |
 | Search | `MapSearchBarWidget` + `MapSuggestionListWidget` | controller, onChanged, onSubmitted |
 | Scale (Nhiệt độ °C) | `MapLegendWidget` | `layer` |
 | Btn navigation | `MapRoundButton` | `onTap` -> `locate()` |
 | Btn 3-layers + Popup | `MapRoundButton` + `MapLayerPopupWidget` | `layers`, `selectedKey` |
 | map-pin + Callout | `MapCalloutWidget` | `selection` |
 | Sheet | `MapDetailSheetWidget` + `ItemMapMetric` | `selection`, `onClose` |
+| Nhãn Hoàng Sa / Trường Sa / Biển Đông | `MapSovereigntyLabelWidget` | `config.sovereigntyLabels` (như `SovereigntyLabels` web) |
 | Loading | `BaseScreen` + `SelectorBase` (statusMap) | - |
 | Error | `BodyWeatherMapWidget._buildMessage` | retry |
 
@@ -75,6 +76,7 @@ Status: Draft -> Approved
 |---|---|---|---|
 | `basemap.styleUrl` | `MapBasemapModel.styleUrl` | `String` | tương đối -> `UrlDatn.resolve` |
 | `view.center` | `MapViewModel.centerLat/Lon` | `double` | backend [lat, lon] |
+| `sovereigntyLabels[]` | `SovereigntyLabelModel` | - | text, lat, lon, minZoom, kind (thiếu thì dùng mặc định như web) |
 | `layers[].stops/ticks/unit` | `MapLayerModel` | - | ghép vào 4 lớp mặc định |
 | GeoJSON `features[].properties` | `ProvinceModel` | - | code, name, fullName, unitType, centroid, bbox |
 | `/map/weather values[]` | `LayerValueModel` | - | code, value, windDirection, probability |
@@ -127,6 +129,7 @@ Luồng: `initState` -> `loadMap()` (config + boundaries + all song song) -> `ge
 | Popup tỉnh | Popup Leaflet | Callout + bảng chi tiết |
 | UV / áp suất | Không hiển thị | Lấy thêm `/map/weather?layer=uv|pressure` |
 | Lớp xã/phường | Từ zoom 9, tối đa 6 tỉnh | Như web; bấm xã lấy thêm `/geo/reverse` |
+| Bấm quần đảo | Theo polygon tỉnh / xã | Mọi mức zoom: tên quần đảo + `/geo/reverse` tại điểm biển, không bù số liệu tỉnh |
 | Bản đồ nhiệt, thanh thời gian, cảnh báo, bão, biển, lũ, radar | Có | Chưa làm |
 
 ## 7. FILE STRUCTURE OUTPUT
@@ -157,6 +160,7 @@ screens/weather_map/
     ├── map_callout_widget.dart
     ├── map_detail_sheet_widget.dart
     ├── map_round_button.dart
+    ├── map_sovereignty_label_widget.dart
     └── item_map_metric.dart
 ```
 

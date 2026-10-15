@@ -88,6 +88,11 @@ class LocaleKeys {
   static const String mapBoundaryError =
       'Không tải được ranh giới tỉnh/thành. Vui lòng thử lại.';
   static const String mapZoneHoangSa = 'Đặc khu Hoàng Sa, TP. Đà Nẵng';
+  static const String mapIslandHoangSa = 'Quần đảo Hoàng Sa';
+  static const String mapIslandTruongSa = 'Quần đảo Trường Sa';
+  static const String mapSovereigntyHoangSa = 'Quần đảo Hoàng Sa (TP. Đà Nẵng)';
+  static const String mapSovereigntyTruongSa = 'Quần đảo Trường Sa (tỉnh Khánh Hòa)';
+  static const String mapSovereigntyEastSea = 'Biển Đông';
   static const String mapZoneTruongSa = 'Đặc khu Trường Sa, tỉnh Khánh Hòa';
   static const String mapSearchGroupProvince = 'Tỉnh/thành';
   static const String mapSearchGroupCommune = 'Xã/phường';

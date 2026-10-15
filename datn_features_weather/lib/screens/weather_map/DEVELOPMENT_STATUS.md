@@ -24,6 +24,10 @@ Last updated: `2026-10-15`
   trong khung nhìn; bấm xã -> viền đậm + thời tiết tại xã (`/geo/reverse`, lớp xã feelsLike/uv/pressure).
   Tìm kiếm / định vị ra xã cũng viền đậm xã đó.
 - Tự tải lại thời tiết mỗi 10 phút.
+- Nhãn chủ quyền "Quần đảo Hoàng Sa (TP. Đà Nẵng)", "Quần đảo Trường Sa (tỉnh Khánh Hòa)", "Biển Đông"
+  lấy từ `sovereigntyLabels` của `/map/config` (bản đồ nền ẩn nhãn vùng này, web cũng tự vẽ), hiện từ zoom 4.
+- Bấm vào vùng quần đảo (ở mọi mức zoom, `kSovereigntyZones`) -> tên quần đảo + thời tiết tại quần đảo
+  (`/geo/reverse` tại điểm biển 16.6,112.0 / 8.6,111.8), không bù số liệu đất liền của Đà Nẵng / Khánh Hòa.
 
 ## Chưa làm / TODO
 

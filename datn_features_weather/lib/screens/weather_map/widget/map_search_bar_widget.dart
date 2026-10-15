@@ -25,13 +25,15 @@ class MapSearchBarWidget extends StatelessWidget {
       height: 44,
       padding: const EdgeInsets.only(left: 14, right: 4),
       decoration: BoxDecoration(
-        color: ColorApp.mapGlass,
+        color: ColorApp.mapButton,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: ColorApp.mapGlassBorder),
+        boxShadow: const [
+          BoxShadow(color: ColorApp.mapShadow, blurRadius: 12, offset: Offset(0, 4)),
+        ],
       ),
       child: Row(
         children: [
-          const Icon(Icons.search, size: 18, color: ColorApp.white),
+          const Icon(Icons.search, size: 18, color: ColorApp.mapTextMuted),
           const SizedBox(width: 8),
           Expanded(
             child: TextField(
@@ -41,7 +43,7 @@ class MapSearchBarWidget extends StatelessWidget {
               onSubmitted: onSubmitted,
               textInputAction: TextInputAction.search,
               style: OneUiText.mapSearchInput,
-              cursorColor: ColorApp.white,
+              cursorColor: ColorApp.mapAccent,
               decoration: const InputDecoration(
                 isCollapsed: true,
                 border: InputBorder.none,
@@ -58,7 +60,7 @@ class MapSearchBarWidget extends StatelessWidget {
               icon: Icon(
                 value.text.isEmpty ? Icons.tune : Icons.close,
                 size: 18,
-                color: ColorApp.white,
+                color: ColorApp.mapTextMuted,
               ),
             ),
           ),

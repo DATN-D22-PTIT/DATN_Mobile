@@ -17,7 +17,16 @@ class MapLegendWidget extends StatelessWidget {
   Widget build(BuildContext context) {
     final List<MapColorStop> stops = layer.stops;
     return IgnorePointer(
-      child: Column(
+      child: Container(
+        padding: const EdgeInsets.fromLTRB(10, 10, 6, 12),
+        decoration: BoxDecoration(
+          color: ColorApp.mapButton,
+          borderRadius: BorderRadius.circular(14),
+          boxShadow: const [
+            BoxShadow(color: ColorApp.mapShadow, blurRadius: 12, offset: Offset(0, 4)),
+          ],
+        ),
+        child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -43,7 +52,7 @@ class MapLegendWidget extends StatelessWidget {
                 ),
                 const SizedBox(width: 6),
                 SizedBox(
-                  width: 40,
+                  width: 28,
                   height: _barHeight,
                   child: Stack(
                     clipBehavior: Clip.none,
@@ -56,6 +65,7 @@ class MapLegendWidget extends StatelessWidget {
             ),
           ),
         ],
+        ),
       ),
     );
   }

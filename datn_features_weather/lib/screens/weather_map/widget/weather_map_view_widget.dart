@@ -1,7 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io' show Platform;
-import 'dart:math' show Point;
+import 'dart:math' show Point, min;
 
 import 'package:datn_utilities/index.dart';
 import 'package:flutter/material.dart';
@@ -19,6 +19,7 @@ import 'map_legend_widget.dart';
 import 'map_zoom_control_widget.dart';
 import 'map_round_button.dart';
 import 'map_search_bar_widget.dart';
+import 'map_sovereignty_label_widget.dart';
 import 'map_suggestion_list_widget.dart';
 
 /// Bản đồ MapLibre (style bản đồ nền lấy từ /map/config như web) + lớp tô màu
@@ -61,12 +62,19 @@ class _WeatherMapViewWidgetState extends State<WeatherMapViewWidget> {
   int? _flownSelectionToken;
 
   Offset? _anchor;
+
+  /// Nhãn chủ quyền đang hiện + vị trí trên màn hình.
+  List<({SovereigntyLabelModel label, Offset at})> _labels = const [];
   bool _projecting = false;
   bool _projectAgain = false;
 
   bool _layerPanelOpen = false;
   bool _locating = false;
   bool _noticeScheduled = false;
+
+  /// Camera ban đầu (tính một lần theo kích thước bản đồ) + kích thước bản đồ.
+  CameraPosition? _initialCamera;
+  Size? _mapSize;
 
   @override
   void dispose() {
@@ -95,6 +103,7 @@ class _WeatherMapViewWidgetState extends State<WeatherMapViewWidget> {
     return Stack(
       children: [
         Positioned.fill(child: _buildMap()),
+        for (final l in _labels) _buildSovereigntyLabel(l.label, l.at),
         Positioned(top: top + 112, left: 14, child: MapLegendWidget(layer: layer)),
         if (selection != null && _anchor != null) _buildCallout(selection),
         Positioned(top: top + 121, right: 16, child: _buildSideButtons()),
@@ -128,17 +137,46 @@ class _WeatherMapViewWidgetState extends State<WeatherMapViewWidget> {
   // Bản đồ
   // ---------------------------------------------------------------------------
 
+  /// Khoảng chừa khi canh bản đồ Việt Nam: thanh tìm kiếm ở trên, chú giải bên
+  /// trái, cụm nút bên phải.
+  EdgeInsets _vietnamPadding() {
+    final EdgeInsets safe = MediaQuery.paddingOf(context);
+    return EdgeInsets.fromLTRB(56, safe.top + 76, 64, safe.bottom + 24);
+  }
+
+  /// Camera mặc định: đất liền Việt Nam vừa màn hình (trong lúc chờ định vị).
+  CameraPosition _vietnamCameraFor(Size size, MapViewModel view) {
+    final ({double lat, double lon, double zoom}) cam = vietnamCamera(
+      size,
+      _vietnamPadding(),
+      // Không kẹp theo minZoom của web (4): màn điện thoại hẹp cần zoom nhỏ
+      // hơn mới thấy đủ Hoàng Sa, Trường Sa.
+      maxZoom: view.maxZoom,
+    );
+    return CameraPosition(target: LatLng(cam.lat, cam.lon), zoom: cam.zoom);
+  }
+
   Widget _buildMap() {
     final MapViewModel view = context.select((WeatherMapProvider p) => p.config.view);
     final String? styleUrl = context.select((WeatherMapProvider p) => p.styleUrl);
     final List<double> b = view.maxBounds;
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        _mapSize = constraints.biggest;
+        _initialCamera ??= _vietnamCameraFor(_mapSize!, view);
+        return _buildMapLibre(view, styleUrl, b);
+      },
+    );
+  }
+
+  Widget _buildMapLibre(MapViewModel view, String? styleUrl, List<double> b) {
     return MapLibreMap(
       styleString: styleUrl ?? fallbackMapStyle(),
-      initialCameraPosition: CameraPosition(
-        target: LatLng(view.centerLat, view.centerLon),
-        zoom: view.zoom - 1,
+      initialCameraPosition: _initialCamera!,
+      minMaxZoomPreference: MinMaxZoomPreference(
+        min(view.minZoom, _initialCamera!.zoom),
+        view.maxZoom,
       ),
-      minMaxZoomPreference: MinMaxZoomPreference(view.minZoom, view.maxZoom),
       cameraTargetBounds: CameraTargetBounds(
         LatLngBounds(southwest: LatLng(b[0], b[1]), northeast: LatLng(b[2], b[3])),
       ),
@@ -276,18 +314,50 @@ class _WeatherMapViewWidgetState extends State<WeatherMapViewWidget> {
     _appliedLayerKey = provider.layerKey;
     _appliedSelectionToken = provider.selection?.token;
 
-    final List<double> vn = kVietnamBounds;
-    await c.animateCamera(
-      CameraUpdate.newLatLngBounds(
-        LatLngBounds(southwest: LatLng(vn[0], vn[1]), northeast: LatLng(vn[2], vn[3])),
-        left: 24,
-        top: 150,
-        right: 24,
-        bottom: 40,
-      ),
-    );
+    // Mở màn: canh lại toàn bộ Việt Nam (phòng khi bản đồ khởi tạo với kích thước
+    // khác lúc tính initialCameraPosition), trừ khi người dùng đã chọn gì đó.
+    final Size? size = _mapSize;
+    if (size != null && provider.selection == null) {
+      await c.moveCamera(
+        CameraUpdate.newCameraPosition(_vietnamCameraFor(size, provider.config.view)),
+      );
+    }
     await _onCameraIdle();
+    _project();
+    await _focusUserRegion();
   }
+
+  /// Mở màn: phóng tới miền (Bắc / Trung / Tây Nguyên / Nam) chứa vị trí hiện
+  /// tại. Bỏ qua nếu người dùng đã kéo bản đồ / chọn gì đó trong lúc chờ định vị.
+  Future<void> _focusUserRegion() async {
+    final MapLibreMapController? c = _controller;
+    final Size? size = _mapSize;
+    if (c == null || size == null || !mounted) return;
+    final WeatherMapProvider provider = context.read<WeatherMapProvider>();
+    final CameraPosition? before = c.cameraPosition;
+    final List<double>? region = await provider.regionBoundsAtCurrentLocation();
+    if (region == null || !mounted || provider.selection != null) return;
+    final CameraPosition? now = c.cameraPosition;
+    if (before != null && now != null && _cameraMoved(before, now)) return;
+
+    final ({double lat, double lon, double zoom}) cam = fitBoundsCamera(
+      region,
+      size,
+      _vietnamPadding(),
+      maxZoom: provider.config.view.maxZoom,
+    );
+    await c.animateCamera(
+      CameraUpdate.newCameraPosition(
+        CameraPosition(target: LatLng(cam.lat, cam.lon), zoom: cam.zoom),
+      ),
+      duration: _flyDuration,
+    );
+  }
+
+  static bool _cameraMoved(CameraPosition a, CameraPosition b) =>
+      (a.zoom - b.zoom).abs() > 0.05 ||
+      (a.target.latitude - b.target.latitude).abs() > 0.01 ||
+      (a.target.longitude - b.target.longitude).abs() > 0.01;
 
   /// Viền đậm tỉnh đang chọn (chỉ khi chọn cả tỉnh).
   List<Object> _provinceOutlineFilter(MapSelectionModel? selection) {
@@ -416,6 +486,12 @@ class _WeatherMapViewWidgetState extends State<WeatherMapViewWidget> {
     }
     final MapLibreMapController? c = _controller;
     if (c == null || !_styleReady) return;
+    // Quần đảo Hoàng Sa / Trường Sa: tên + thời tiết của quần đảo ở mọi mức zoom.
+    final SovereigntyZone? zone = sovereigntyZoneAt(latLng.latitude, latLng.longitude);
+    if (zone != null) {
+      provider.selectZone(zone, latLng.latitude, latLng.longitude);
+      return;
+    }
     // Ưu tiên xã/phường (lớp xã chỉ có khi đã phóng to), không có thì tỉnh.
     final String? communeCode = await _codeAt(c, point, _communeFillLayerId);
     if (!mounted) return;
@@ -466,25 +542,40 @@ class _WeatherMapViewWidgetState extends State<WeatherMapViewWidget> {
 
   void _onCameraChanged() => _project();
 
+  /// Chiếu ghim của vùng đang chọn và các nhãn chủ quyền ra toạ độ màn hình.
   Future<void> _project() async {
     final MapLibreMapController? c = _controller;
     if (c == null || !mounted) return;
-    final MapSelectionModel? selection = context.read<WeatherMapProvider>().selection;
-    if (selection == null) {
-      if (_anchor != null) setState(() => _anchor = null);
-      return;
-    }
     if (_projecting) {
       _projectAgain = true;
       return;
     }
     _projecting = true;
     try {
-      final Point<num> pt = await c.toScreenLocation(LatLng(selection.lat, selection.lon));
+      final WeatherMapProvider provider = context.read<WeatherMapProvider>();
+      final MapSelectionModel? selection = provider.selection;
+      final double zoom = c.cameraPosition?.zoom ?? 0;
+      final List<SovereigntyLabelModel> labels = [
+        for (final SovereigntyLabelModel l in provider.config.sovereigntyLabels)
+          if (zoom >= l.minZoom) l,
+      ];
+      final List<Point<num>> points = await Future.wait([
+        if (selection != null) c.toScreenLocation(LatLng(selection.lat, selection.lon)),
+        for (final SovereigntyLabelModel l in labels) c.toScreenLocation(LatLng(l.lat, l.lon)),
+      ]);
       if (!mounted) return;
       // Android trả toạ độ theo pixel vật lý, iOS theo point.
       final double ratio = Platform.isAndroid ? MediaQuery.devicePixelRatioOf(context) : 1;
-      setState(() => _anchor = Offset(pt.x / ratio, pt.y / ratio));
+      Offset toOffset(Point<num> pt) => Offset(pt.x / ratio, pt.y / ratio);
+      int i = 0;
+      final Offset? anchor = selection != null ? toOffset(points[i++]) : null;
+      final List<({SovereigntyLabelModel label, Offset at})> placed = [
+        for (final SovereigntyLabelModel l in labels) (label: l, at: toOffset(points[i++])),
+      ];
+      setState(() {
+        _anchor = anchor;
+        _labels = placed;
+      });
     } catch (_) {
       // Bản đồ đang huỷ: bỏ qua.
     } finally {
@@ -494,6 +585,19 @@ class _WeatherMapViewWidgetState extends State<WeatherMapViewWidget> {
         _project();
       }
     }
+  }
+
+  Widget _buildSovereigntyLabel(SovereigntyLabelModel label, Offset at) {
+    return Positioned(
+      left: at.dx,
+      top: at.dy,
+      child: IgnorePointer(
+        child: FractionalTranslation(
+          translation: const Offset(-0.5, -0.5),
+          child: MapSovereigntyLabelWidget(label: label),
+        ),
+      ),
+    );
   }
 
   Widget _buildCallout(MapSelectionModel selection) {
@@ -519,9 +623,8 @@ class _WeatherMapViewWidgetState extends State<WeatherMapViewWidget> {
       children: [
         MapRoundButton(
           icon: Icons.chevron_left,
-          iconColor: ColorApp.mapBackIcon,
+          iconColor: ColorApp.mapTextPrimary,
           iconSize: 22,
-          glass: true,
           onTap: () => Navigator.of(context).maybePop(),
         ),
         const SizedBox(width: 8),

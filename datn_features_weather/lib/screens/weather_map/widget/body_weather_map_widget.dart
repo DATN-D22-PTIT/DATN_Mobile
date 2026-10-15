@@ -42,9 +42,8 @@ class _BodyWeatherMapWidgetState extends State<BodyWeatherMapWidget> {
           padding: const EdgeInsets.fromLTRB(16, 11, 16, 0),
           child: MapRoundButton(
             icon: Icons.chevron_left,
-            iconColor: ColorApp.mapBackIcon,
+            iconColor: ColorApp.mapTextPrimary,
             iconSize: 22,
-            glass: true,
             onTap: () => Navigator.of(context).maybePop(),
           ),
         ),

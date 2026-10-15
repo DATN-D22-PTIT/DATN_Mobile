@@ -251,34 +251,33 @@ class OneUiText {
   );
 
   // Màn Bản đồ thời tiết
+  // Ô tìm kiếm + chú giải nằm trên nền trắng như các nút nổi.
   static const TextStyle mapSearchHint = TextStyle(
     fontFamily: fontFamily,
     fontSize: 13,
     fontWeight: FontWeight.w500,
-    color: ColorApp.mapGlassHint,
+    color: ColorApp.mapTextMuted,
   );
 
   static const TextStyle mapSearchInput = TextStyle(
     fontFamily: fontFamily,
     fontSize: 13,
     fontWeight: FontWeight.w500,
-    color: ColorApp.white,
+    color: ColorApp.mapTextPrimary,
   );
 
   static const TextStyle mapLegendTitle = TextStyle(
     fontFamily: fontFamily,
     fontSize: 9.5,
     fontWeight: FontWeight.w600,
-    color: ColorApp.white,
-    shadows: [Shadow(color: ColorApp.mapTextShadow, blurRadius: 3)],
+    color: ColorApp.mapTextPrimary,
   );
 
   static const TextStyle mapLegendTick = TextStyle(
     fontFamily: fontFamily,
     fontSize: 8.5,
     fontWeight: FontWeight.w600,
-    color: ColorApp.white,
-    shadows: [Shadow(color: ColorApp.mapTextShadow, blurRadius: 3)],
+    color: ColorApp.mapTextMuted,
   );
 
   static const TextStyle mapLayerItem = TextStyle(
@@ -386,5 +385,42 @@ class OneUiText {
     fontWeight: FontWeight.w600,
     letterSpacing: 0.3,
     color: ColorApp.mapTextMuted,
+  );
+
+  static const TextStyle mapSovereigntyName = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 12,
+    fontWeight: FontWeight.w700,
+    height: 1.25,
+    color: ColorApp.mapSovereigntyLabel,
+    shadows: [
+      Shadow(color: ColorApp.mapSovereigntyHalo, blurRadius: 3),
+      Shadow(color: ColorApp.mapSovereigntyHalo, blurRadius: 3),
+    ],
+  );
+
+  static const TextStyle mapSovereigntyUnit = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 11,
+    fontWeight: FontWeight.w500,
+    height: 1.25,
+    color: ColorApp.mapSovereigntyLabel,
+    shadows: [
+      Shadow(color: ColorApp.mapSovereigntyHalo, blurRadius: 3),
+      Shadow(color: ColorApp.mapSovereigntyHalo, blurRadius: 3),
+    ],
+  );
+
+  static const TextStyle mapSovereigntySea = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 15,
+    fontWeight: FontWeight.w600,
+    fontStyle: FontStyle.italic,
+    letterSpacing: 5,
+    color: ColorApp.mapSovereigntyLabel,
+    shadows: [
+      Shadow(color: ColorApp.mapSovereigntyHalo, blurRadius: 3),
+      Shadow(color: ColorApp.mapSovereigntyHalo, blurRadius: 3),
+    ],
   );
 }

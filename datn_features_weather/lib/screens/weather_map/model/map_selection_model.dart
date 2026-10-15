@@ -16,6 +16,10 @@ class MapSelectionModel {
 
   /// Mã xã/phường khi đối tượng chọn ở mức xã (bấm xã, tìm kiếm, định vị).
   final String? communeCode;
+
+  /// 'HOANG_SA' / 'TRUONG_SA' khi chọn quần đảo: chỉ dùng thời tiết tại quần
+  /// đảo, không lấy số liệu đất liền của tỉnh quản lý bù vào.
+  final String? specialZone;
   final WeatherMetricsModel? metrics;
   final DateTime? observedAt;
   final String? source;
@@ -31,6 +35,7 @@ class MapSelectionModel {
     this.subtitle,
     this.provinceCode,
     this.communeCode,
+    this.specialZone,
     this.metrics,
     this.observedAt,
     this.source,
@@ -45,6 +50,7 @@ class MapSelectionModel {
     String? subtitle,
     String? provinceCode,
     String? communeCode,
+    String? specialZone,
     WeatherMetricsModel? metrics,
     DateTime? observedAt,
     String? source,
@@ -60,6 +66,7 @@ class MapSelectionModel {
       subtitle: subtitle ?? this.subtitle,
       provinceCode: provinceCode ?? this.provinceCode,
       communeCode: communeCode ?? this.communeCode,
+      specialZone: specialZone ?? this.specialZone,
       metrics: metrics ?? this.metrics,
       observedAt: observedAt ?? this.observedAt,
       source: source ?? this.source,

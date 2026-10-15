@@ -265,10 +265,57 @@ class WeatherMapProvider extends BaseRepository<WeatherMapService> {
         point: _selectionPoint,
         communeCode: code,
         provinceCode: current.provinceCode,
+        provinceFallback: current.specialZone == null,
       ),
       observedAt: info.observedAt,
     );
     notifyListeners();
+  }
+
+  /// Bấm vào quần đảo Hoàng Sa / Trường Sa: tên quần đảo + thời tiết tại
+  /// quần đảo (/geo/reverse tại điểm biển của backend), không dùng số liệu đất
+  /// liền của Đà Nẵng / Khánh Hòa.
+  Future<void> selectZone(SovereigntyZone zone, double lat, double lon) async {
+    clearSuggestions();
+    final int token = ++_selectionToken;
+    _selectionPoint = null;
+    selection = MapSelectionModel(
+      token: token,
+      kind: MapSelectionKind.place,
+      lat: lat,
+      lon: lon,
+      title: zone.name,
+      subtitle: zone.subtitle,
+      provinceCode: zone.provinceCode,
+      specialZone: zone.code,
+      loading: true,
+    );
+    notifyListeners();
+
+    ReverseGeocodeModel? info;
+    try {
+      info = await service.reverse(zone.lat, zone.lon);
+    } on DioException catch (_) {
+      info = null;
+    } catch (_) {
+      info = null;
+    }
+    if (_isStale(token)) return;
+    _selectionPoint = info?.weather;
+    selection = selection!.copyWith(
+      communeCode: info?.communeCode,
+      metrics: _composeMetrics(
+        point: _selectionPoint,
+        communeCode: info?.communeCode,
+        provinceCode: zone.provinceCode,
+        provinceFallback: false,
+      ),
+      observedAt: info?.observedAt ?? allWeather.observedAt,
+      source: allWeather.source,
+      loading: false,
+    );
+    notifyListeners();
+    _attachExtra(token);
   }
 
   /// Chọn một kết quả tìm kiếm: ghim tại điểm rồi tra ngược để lấy thời tiết.
@@ -364,6 +411,63 @@ class WeatherMapProvider extends BaseRepository<WeatherMapService> {
     _applyPlaceInfo(token, info, lat, lon);
   }
 
+  /// Khung (south, west, north, east) của miền - Bắc / Trung / Tây Nguyên / Nam -
+  /// chứa vị trí hiện tại, để mở màn bản đồ ở đúng miền người dùng đang đứng.
+  /// Không định vị được / ngoài Việt Nam thì trả null (giữ khung cả nước).
+  Future<List<double>?> regionBoundsAtCurrentLocation() async {
+    try {
+      final position = await LocationHelper.getFastPosition();
+      return regionBoundsAt(position.latitude, position.longitude);
+    } on LocationException catch (_) {
+      return null;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  /// Gộp khung các tỉnh cùng miền với tỉnh chứa điểm. Tỉnh có quần đảo xa bờ
+  /// (khung rộng hơn [_islandSpanDegrees], vd. Đà Nẵng có Hoàng Sa, Khánh Hòa có
+  /// Trường Sa) chỉ tính tâm tỉnh để khung không kéo ra biển.
+  List<double>? regionBoundsAt(double lat, double lon) {
+    final ProvinceBoundariesModel? b = boundaries;
+    if (b == null) return null;
+    final String? code = findProvinceCodeAt(b.features, lat, lon);
+    if (code == null) return null;
+    final String? region = _regionOf(b.byCode[code]);
+    if (region == null) return null;
+
+    double south = 90, west = 180, north = -90, east = -180;
+    void include(double la, double lo) {
+      if (la < south) south = la;
+      if (la > north) north = la;
+      if (lo < west) west = lo;
+      if (lo > east) east = lo;
+    }
+
+    for (final ProvinceModel p in b.byCode.values) {
+      if (_regionOf(p) != region) continue;
+      final List<double>? box = p.bbox; // [minLon, minLat, maxLon, maxLat]
+      final bool island = box != null &&
+          (box[2] - box[0] > _islandSpanDegrees || box[3] - box[1] > _islandSpanDegrees);
+      if (box != null && !island) {
+        include(box[1], box[0]);
+        include(box[3], box[2]);
+      } else if (p.centroidLat != null && p.centroidLon != null) {
+        include(p.centroidLat!, p.centroidLon!);
+      }
+    }
+    if (north < south || east < west) return null;
+    return [south, west, north, east];
+  }
+
+  static const double _islandSpanDegrees = 4;
+
+  String? _regionOf(ProvinceModel? p) {
+    if (p == null) return null;
+    final String? r = p.region;
+    return (r != null && r.isNotEmpty) ? r : regionOfProvinceCode(p.code);
+  }
+
   void clearSelection() {
     if (selection == null) return;
     _selectionToken++;
@@ -418,15 +522,20 @@ class WeatherMapProvider extends BaseRepository<WeatherMapService> {
             point: info.weather,
             communeCode: info.communeCode,
             provinceCode: code,
+            provinceFallback: info.specialZone == null,
           );
     final String title = current.kind == MapSelectionKind.place
         ? current.title
-        : (info.location ?? info.displayName ?? LocaleKeys.mapSelectedPlace);
+        : (sovereigntyZoneByCode(info.specialZone)?.name ??
+            info.location ??
+            info.displayName ??
+            LocaleKeys.mapSelectedPlace);
     selection = current.copyWith(
       title: title,
       subtitle: current.subtitle ?? zone ?? info.location,
       provinceCode: code,
       communeCode: info.communeCode,
+      specialZone: info.specialZone,
       metrics: metrics,
       observedAt: info.observedAt ?? allWeather.observedAt,
       source: allWeather.source,
@@ -448,16 +557,20 @@ class WeatherMapProvider extends BaseRepository<WeatherMapService> {
 
   /// Chỉ số của lựa chọn, ưu tiên mức chi tiết nhất: thời tiết tại điểm
   /// (/geo/reverse, theo xã) -> giá trị các lớp theo xã -> chỉ số của tỉnh.
+  /// [provinceFallback] = false với quần đảo: không lấy số liệu đất liền của
+  /// tỉnh quản lý bù vào.
   WeatherMetricsModel? _composeMetrics({
     WeatherMetricsModel? point,
     String? communeCode,
     String? provinceCode,
+    bool provinceFallback = true,
   }) {
     final WeatherMetricsModel? commune = communeCode != null && provinceCode != null
         ? _communeLayerMetrics(communeCode, provinceCode)
         : null;
-    final WeatherMetricsModel? province =
-        provinceCode != null ? _provinceMetrics(provinceCode) : null;
+    final WeatherMetricsModel? province = provinceFallback && provinceCode != null
+        ? _provinceMetrics(provinceCode)
+        : null;
     final WeatherMetricsModel merged = (point ?? const WeatherMetricsModel())
         .mergeMissing(commune)
         .mergeMissing(province);
@@ -492,6 +605,7 @@ class WeatherMapProvider extends BaseRepository<WeatherMapService> {
       point: _selectionPoint,
       communeCode: current.communeCode,
       provinceCode: current.provinceCode,
+      provinceFallback: current.specialZone == null,
     );
     if (metrics == null) return;
     selection = current.copyWith(metrics: metrics);

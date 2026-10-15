@@ -4,6 +4,9 @@ class ProvinceModel {
   final String name;
   final String? fullName;
   final String? unitType;
+
+  /// Vùng: 'Miền Bắc' / 'Miền Trung' / 'Tây Nguyên' / 'Miền Nam'.
+  final String? region;
   final double? centroidLat;
   final double? centroidLon;
 
@@ -15,6 +18,7 @@ class ProvinceModel {
     required this.name,
     this.fullName,
     this.unitType,
+    this.region,
     this.centroidLat,
     this.centroidLon,
     this.bbox,
@@ -31,6 +35,7 @@ class ProvinceModel {
       name: p['name'] as String? ?? '',
       fullName: p['fullName'] as String?,
       unitType: p['unitType'] as String?,
+      region: p['region'] as String?,
       centroidLon: centroid != null && centroid.length == 2
           ? (centroid[0] as num?)?.toDouble()
           : null,

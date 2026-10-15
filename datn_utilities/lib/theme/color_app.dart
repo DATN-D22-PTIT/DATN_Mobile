@@ -144,4 +144,6 @@ class ColorApp {
   static const Color mapProvinceSelected = Color(0xFF011D35);
   static const Color mapShadow = Color(0x290A1C33);
   static const Color mapTextShadow = Color(0x66000000);
+  static const Color mapSovereigntyLabel = Color(0xFF0B3C5D);
+  static const Color mapSovereigntyHalo = Color(0xE6FFFFFF);
 }
