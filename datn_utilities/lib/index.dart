@@ -1,3 +1,4 @@
+export 'components/app_svg_icon.dart';
 export 'components/empty_list_indicator.dart';
 export 'components/error_indicator.dart';
 export 'network/repositories/base.dart';
@@ -5,6 +6,7 @@ export 'network/services/base.dart';
 export 'network/services/dio_option.dart';
 export 'provider/provider_base.dart';
 export 'resources/api_url.dart';
+export 'resources/app_svgs.dart';
 export 'resources/locale_keys.dart';
 export 'screen/base_screen.dart';
 export 'theme/color_app.dart';

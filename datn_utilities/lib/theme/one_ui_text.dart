@@ -249,4 +249,142 @@ class OneUiText {
     fontWeight: FontWeight.w600,
     color: ColorApp.navActive,
   );
+
+  // Màn Bản đồ thời tiết
+  static const TextStyle mapSearchHint = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 13,
+    fontWeight: FontWeight.w500,
+    color: ColorApp.mapGlassHint,
+  );
+
+  static const TextStyle mapSearchInput = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 13,
+    fontWeight: FontWeight.w500,
+    color: ColorApp.white,
+  );
+
+  static const TextStyle mapLegendTitle = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 9.5,
+    fontWeight: FontWeight.w600,
+    color: ColorApp.white,
+    shadows: [Shadow(color: ColorApp.mapTextShadow, blurRadius: 3)],
+  );
+
+  static const TextStyle mapLegendTick = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 8.5,
+    fontWeight: FontWeight.w600,
+    color: ColorApp.white,
+    shadows: [Shadow(color: ColorApp.mapTextShadow, blurRadius: 3)],
+  );
+
+  static const TextStyle mapLayerItem = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 12,
+    fontWeight: FontWeight.w600,
+    color: ColorApp.mapTextPrimary,
+  );
+
+  static const TextStyle mapLayerItemActive = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 12,
+    fontWeight: FontWeight.w600,
+    color: ColorApp.white,
+  );
+
+  static const TextStyle mapCalloutTitle = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 12,
+    fontWeight: FontWeight.w600,
+    color: ColorApp.mapTextPrimary,
+  );
+
+  static const TextStyle mapCalloutValue = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 10,
+    fontWeight: FontWeight.w500,
+    color: ColorApp.mapTextMuted,
+  );
+
+  static const TextStyle mapSheetTitle = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 16,
+    fontWeight: FontWeight.w700,
+    color: ColorApp.mapTextPrimary,
+  );
+
+  static const TextStyle mapSheetMeta = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 10,
+    fontWeight: FontWeight.w500,
+    color: ColorApp.mapTextMuted,
+  );
+
+  static const TextStyle mapSheetTemperature = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 46,
+    height: 1.2,
+    fontWeight: FontWeight.w300,
+    color: ColorApp.mapTextPrimary,
+  );
+
+  static const TextStyle mapSheetCondition = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 13,
+    fontWeight: FontWeight.w600,
+    color: ColorApp.mapTextMuted,
+  );
+
+  static const TextStyle mapSheetFeelsLike = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 11,
+    fontWeight: FontWeight.w500,
+    color: ColorApp.mapTextMuted,
+  );
+
+  static const TextStyle mapTileLabel = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 10,
+    fontWeight: FontWeight.w500,
+    color: ColorApp.mapTextMuted,
+  );
+
+  static const TextStyle mapTileValue = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 15,
+    fontWeight: FontWeight.w700,
+    color: ColorApp.mapTextPrimary,
+  );
+
+  static const TextStyle mapSuggestName = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 13,
+    fontWeight: FontWeight.w600,
+    color: ColorApp.mapTextPrimary,
+  );
+
+  static const TextStyle mapSuggestSubtitle = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 11,
+    fontWeight: FontWeight.w500,
+    color: ColorApp.mapTextMuted,
+  );
+
+  static const TextStyle mapNotice = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 13,
+    fontWeight: FontWeight.w500,
+    color: ColorApp.white,
+  );
+
+  static const TextStyle mapSuggestGroup = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 10,
+    fontWeight: FontWeight.w600,
+    letterSpacing: 0.3,
+    color: ColorApp.mapTextMuted,
+  );
 }

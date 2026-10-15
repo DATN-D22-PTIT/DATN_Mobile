@@ -97,7 +97,7 @@ class ColorApp {
   static const Color weatherVignette = Color(0xFF000000);
 
   static const Color weatherCardOverlay = Color(0x29FFFFFF);
-  static const Color weatherCardBorder = Color(0x3DFFFFFF);
+  static const Color weatherCardBorder = Color(0x42FFFFFF);
   static const Color weatherDivider = Color(0x29FFFFFF);
   static const Color weatherRangeTrack = Color(0x3DFFFFFF);
   static const Color weatherIconButton = Color(0x2EFFFFFF);
@@ -105,9 +105,14 @@ class ColorApp {
   static const Color weatherChartAreaTop = Color(0x61FFFFFF);
   static const Color weatherChartAreaBottom = Color(0x05FFFFFF);
   static const Color weatherTextPrimary = Color(0xFFFFFFFF);
-  static const Color weatherTextFrost = Color(0xFFDDE7F2);
-  static const Color weatherTextSoft = Color(0xFFEFF4FA);
-  static const Color weatherTextLow = Color(0xFFC6D5E6);
+  // Theo Figma "Dự báo": tiêu đề mục / cao-thấp #D6FBFA, mô tả + icon chỉ số
+  // #E8FEFD, nhiệt độ thấp / nhãn chỉ số #CFEFFB.
+  static const Color weatherTextFrost = Color(0xFFD6FBFA);
+  static const Color weatherTextSoft = Color(0xFFE8FEFD);
+  static const Color weatherTextLow = Color(0xFFCFEFFB);
+
+  /// Icon mặt trời / mặt trăng (Figma #FDE68A); mây, mưa dùng trắng.
+  static const Color weatherSunIcon = Color(0xFFFDE68A);
 
   static const Color weatherRangeStart = Color(0xFF7DD3FC);
   static const Color weatherRangeEnd = Color(0xFFFBD38D);
@@ -119,4 +124,24 @@ class ColorApp {
   static const Color navInactive = Color(0xFF627D98);
   static const Color navActive = Color(0xFF0EA5A4);
   static const Color navBorder = Color(0xFFDCE7EF);
+
+  // Màn Bản đồ thời tiết
+  static const Color mapFallbackBackground = Color(0xFF0E3A4A);
+  static const Color mapGlass = Color(0x1FFFFFFF);
+  static const Color mapGlassBorder = Color(0xFFFFFFFF);
+  static const Color mapGlassHint = Color(0xD9FFFFFF);
+  static const Color mapBackIcon = Color(0xFFF0F0F0);
+  static const Color mapButton = Color(0xF2FFFFFF);
+  static const Color mapAccent = Color(0xFF0EA5A4);
+  static const Color mapTextPrimary = Color(0xFF011D35);
+  static const Color mapTextMuted = Color(0xFF627D98);
+  static const Color mapDivider = Color(0xFFDCE7EF);
+  static const Color mapTile = Color(0xFFEEF4FF);
+  static const Color mapIconBlue = Color(0xFF3B82F6);
+  static const Color mapIconAmber = Color(0xFFF59E0B);
+  static const Color mapNoData = Color(0xFF9CA3AF);
+  static const Color mapProvinceLine = Color(0xFFFFFFFF);
+  static const Color mapProvinceSelected = Color(0xFF011D35);
+  static const Color mapShadow = Color(0x290A1C33);
+  static const Color mapTextShadow = Color(0x66000000);
 }

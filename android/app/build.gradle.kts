@@ -7,10 +7,10 @@ plugins {
 
 android {
     namespace = "com.example.datn_mobile"
-    compileSdk = flutter.compileSdkVersion
-    // Required by geolocator_android and package_info_plus. NDK releases are
+    compileSdk = 36
+    // Required by maplibre_gl, geolocator_android and package_info_plus. NDK releases are
     // backward compatible, so use the highest version requested by a plugin.
-    ndkVersion = "27.0.12077973"
+    ndkVersion = "28.2.13676358"
 
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_11
@@ -26,7 +26,7 @@ android {
         applicationId = "com.example.datn_mobile"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
-        minSdk = flutter.minSdkVersion
+        minSdk = 23
         targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode
         versionName = flutter.versionName

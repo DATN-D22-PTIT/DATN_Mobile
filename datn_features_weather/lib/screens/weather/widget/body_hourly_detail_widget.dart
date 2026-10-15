@@ -8,6 +8,7 @@ import '../util/weather_util.dart';
 import 'hourly_temperature_chart_widget.dart';
 import 'detail_header_widget.dart';
 import 'item_hourly_detail.dart';
+import 'weather_condition_icon.dart';
 
 class BodyHourlyDetailWidget extends StatelessWidget {
   final WeatherModel weather;
@@ -104,44 +105,11 @@ class _WeatherArt extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final bool isDay = current?.isDay ?? true;
-    final String code = current?.condition.code ?? '';
-    final bool combo = code == 'PARTLY_CLOUDY' || code == 'MAINLY_CLEAR';
-    if (!combo) {
-      return Icon(
-        weatherIconFor(
+    return WeatherConditionIcon(
+      condition:
           current?.condition ?? const ConditionModel(code: '', description: ''),
-          isDay: isDay,
-        ),
-        size: 56,
-        color: ColorApp.weatherTextPrimary,
-      );
-    }
-    return SizedBox(
-      width: 60,
-      height: 60,
-      child: Stack(
-        children: [
-          Positioned(
-            top: 0,
-            right: 0,
-            child: Icon(
-              isDay ? Icons.wb_sunny : Icons.nightlight_round,
-              size: 30,
-              color: ColorApp.weatherTextPrimary,
-            ),
-          ),
-          const Positioned(
-            bottom: 0,
-            left: 0,
-            child: Icon(
-              Icons.cloud,
-              size: 48,
-              color: ColorApp.weatherTextPrimary,
-            ),
-          ),
-        ],
-      ),
+      isDay: current?.isDay ?? true,
+      size: 56,
     );
   }
 }

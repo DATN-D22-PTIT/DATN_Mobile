@@ -12,3 +12,5 @@ dependencies:
     sdk: flutter
   datn_utilities:
     path: ../datn_utilities
+  # Bản đồ vector: dùng chung style MapLibre (/api/v1/map/style.json) với web.
+  maplibre_gl: ^0.27.1

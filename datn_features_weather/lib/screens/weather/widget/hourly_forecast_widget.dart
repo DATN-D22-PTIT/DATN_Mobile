@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 
 import '../model/forecast_model.dart';
 import '../util/weather_util.dart';
+import 'weather_condition_icon.dart';
 
 class HourlyForecastWidget extends StatelessWidget {
   final List<HourlyItemModel> items;
@@ -21,6 +22,7 @@ class HourlyForecastWidget extends StatelessWidget {
         decoration: BoxDecoration(
           color: ColorApp.weatherCardOverlay,
           borderRadius: BorderRadius.circular(22),
+          border: Border.all(color: ColorApp.weatherCardBorder),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -30,8 +32,8 @@ class HourlyForecastWidget extends StatelessWidget {
                 Text(LocaleKeys.hourlyTitle,
                     style: OneUiText.weatherSectionTitle),
                 SizedBox(width: 6),
-                Icon(
-                  Icons.access_time,
+                AppSvgIcon(
+                  AppSvgs.clock,
                   size: 12,
                   color: ColorApp.weatherTextFrost,
                 ),
@@ -61,10 +63,10 @@ class HourlyForecastWidget extends StatelessWidget {
       children: [
         Text(formatHourLabel(item), style: OneUiText.weatherHourLabel),
         const SizedBox(height: 10),
-        Icon(
-          weatherIconFor(item.condition, isDay: item.isDay),
+        WeatherConditionIcon(
+          condition: item.condition,
+          isDay: item.isDay,
           size: 24,
-          color: ColorApp.weatherTextPrimary,
         ),
         const SizedBox(height: 8),
         Text(

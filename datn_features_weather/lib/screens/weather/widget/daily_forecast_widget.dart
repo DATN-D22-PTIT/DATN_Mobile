@@ -5,6 +5,8 @@ import 'package:flutter/material.dart';
 
 import '../model/forecast_model.dart';
 import '../util/weather_util.dart';
+import 'weather_condition_icon.dart';
+
 class DailyForecastWidget extends StatelessWidget {
   final List<DailyItemModel> items;
   final VoidCallback? onTap;
@@ -30,6 +32,7 @@ class DailyForecastWidget extends StatelessWidget {
         decoration: BoxDecoration(
           color: ColorApp.weatherCardOverlay,
           borderRadius: BorderRadius.circular(22),
+          border: Border.all(color: ColorApp.weatherCardBorder),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -39,8 +42,8 @@ class DailyForecastWidget extends StatelessWidget {
                 Text(LocaleKeys.dailyTitle,
                     style: OneUiText.weatherSectionTitle),
                 SizedBox(width: 6),
-                Icon(
-                  Icons.calendar_today,
+                AppSvgIcon(
+                  AppSvgs.calendar,
                   size: 12,
                   color: ColorApp.weatherTextFrost,
                 ),
@@ -92,11 +95,7 @@ class DailyForecastWidget extends StatelessWidget {
             ),
           ),
           const SizedBox(width: 6),
-          Icon(
-            weatherIconFor(item.condition),
-            size: 22,
-            color: ColorApp.weatherTextPrimary,
-          ),
+          WeatherConditionIcon(condition: item.condition, size: 22),
           const SizedBox(width: 12),
           SizedBox(
             width: 30,

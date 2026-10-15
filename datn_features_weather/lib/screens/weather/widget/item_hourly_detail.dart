@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 
 import '../model/forecast_model.dart';
 import '../util/weather_util.dart';
+import 'weather_condition_icon.dart';
 
 class ItemHourlyDetail extends StatelessWidget {
   final HourlyItemModel item;
@@ -66,10 +67,10 @@ class ItemHourlyDetail extends StatelessWidget {
               style: OneUiText.weatherHourRowTime,
             ),
           ),
-          Icon(
-            weatherIconFor(item.condition, isDay: item.isDay),
+          WeatherConditionIcon(
+            condition: item.condition,
+            isDay: item.isDay,
             size: 24,
-            color: ColorApp.weatherTextPrimary,
           ),
           const SizedBox(width: 34),
           SizedBox(
@@ -80,8 +81,8 @@ class ItemHourlyDetail extends StatelessWidget {
             ),
           ),
           const SizedBox(width: 24),
-          const Icon(
-            Icons.water_drop,
+          const AppSvgIcon(
+            AppSvgs.droplet,
             size: 13,
             color: ColorApp.weatherTextLow,
           ),

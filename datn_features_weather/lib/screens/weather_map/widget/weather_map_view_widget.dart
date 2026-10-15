@@ -1,0 +1,671 @@
+import 'dart:async';
+import 'dart:convert';
+import 'dart:io' show Platform;
+import 'dart:math' show Point;
+
+import 'package:datn_utilities/index.dart';
+import 'package:flutter/material.dart';
+import 'package:maplibre_gl/maplibre_gl.dart';
+
+import '../component/weather_map_provider.dart';
+import '../model/map_config_model.dart';
+import '../model/map_place_model.dart';
+import '../model/map_selection_model.dart';
+import '../util/weather_map_util.dart';
+import 'map_callout_widget.dart';
+import 'map_detail_sheet_widget.dart';
+import 'map_layer_popup_widget.dart';
+import 'map_legend_widget.dart';
+import 'map_zoom_control_widget.dart';
+import 'map_round_button.dart';
+import 'map_search_bar_widget.dart';
+import 'map_suggestion_list_widget.dart';
+
+/// Bản đồ MapLibre (style bản đồ nền lấy từ /map/config như web) + lớp tô màu
+/// 34 tỉnh và các thành phần nổi theo Figma "Bản đồ thời tiết".
+class WeatherMapViewWidget extends StatefulWidget {
+  const WeatherMapViewWidget({super.key});
+
+  @override
+  State<WeatherMapViewWidget> createState() => _WeatherMapViewWidgetState();
+}
+
+class _WeatherMapViewWidgetState extends State<WeatherMapViewWidget> {
+  static const String _sourceId = 'wf-provinces';
+  static const String _fillLayerId = 'wf-province-fill';
+  static const String _lineLayerId = 'wf-province-line';
+  static const String _selectedLayerId = 'wf-province-selected';
+  static const String _communeSourceId = 'wf-communes';
+  static const String _communeFillLayerId = 'wf-commune-fill';
+  static const String _communeLineLayerId = 'wf-commune-line';
+  static const String _communeSelectedLayerId = 'wf-commune-selected';
+  static const Duration _searchDelay = Duration(milliseconds: 300);
+  static const Duration _flyDuration = Duration(milliseconds: 900);
+
+  /// Lớp chữ / biểu tượng của bản đồ nền: lớp tỉnh vẽ bên dưới để chữ không bị
+  /// phủ mờ (như pane nhãn riêng của web).
+  static final RegExp _labelLayer =
+      RegExp(r'(label|name|place|poi|housenumber|shield)');
+
+  final TextEditingController _searchController = TextEditingController();
+  final FocusNode _searchFocus = FocusNode();
+  Timer? _searchDebounce;
+
+  MapLibreMapController? _controller;
+  bool _styleReady = false;
+  int _appliedVersion = -1;
+  int _appliedCommuneVersion = -1;
+  String? _appliedOutlineKey;
+  String? _appliedLayerKey;
+  int? _appliedSelectionToken;
+  int? _flownSelectionToken;
+
+  Offset? _anchor;
+  bool _projecting = false;
+  bool _projectAgain = false;
+
+  bool _layerPanelOpen = false;
+  bool _locating = false;
+  bool _noticeScheduled = false;
+
+  @override
+  void dispose() {
+    _searchDebounce?.cancel();
+    _controller?.removeListener(_onCameraChanged);
+    _searchController.dispose();
+    _searchFocus.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final MapLayerModel layer = context.select((WeatherMapProvider p) => p.layer);
+    final List<MapLayerModel> layers = context.select((WeatherMapProvider p) => p.layers);
+    final int version = context.select((WeatherMapProvider p) => p.choroplethVersion);
+    final int communeVersion =
+        context.select((WeatherMapProvider p) => p.communeVersion);
+    final MapSelectionModel? selection =
+        context.select((WeatherMapProvider p) => p.selection);
+    final String? notice = context.select((WeatherMapProvider p) => p.notice);
+
+    _scheduleSync(version, communeVersion, layer.key, selection);
+    if (notice != null) _scheduleNotice(notice);
+
+    final double top = MediaQuery.paddingOf(context).top;
+    return Stack(
+      children: [
+        Positioned.fill(child: _buildMap()),
+        Positioned(top: top + 112, left: 14, child: MapLegendWidget(layer: layer)),
+        if (selection != null && _anchor != null) _buildCallout(selection),
+        Positioned(top: top + 121, right: 16, child: _buildSideButtons()),
+        if (_layerPanelOpen)
+          Positioned(
+            top: top + 165,
+            right: 71,
+            child: MapLayerPopupWidget(
+              layers: layers,
+              selectedKey: layer.key,
+              onSelect: _onSelectLayer,
+            ),
+          ),
+        Positioned(top: top + 11, left: 16, right: 16, child: _buildTopBar()),
+        Positioned(top: top + 63, left: 68, right: 16, child: _buildSuggestions()),
+        if (selection != null)
+          Positioned(
+            left: 0,
+            right: 0,
+            bottom: 0,
+            child: MapDetailSheetWidget(
+              selection: selection,
+              onClose: () => context.read<WeatherMapProvider>().clearSelection(),
+            ),
+          ),
+      ],
+    );
+  }
+
+  // ---------------------------------------------------------------------------
+  // Bản đồ
+  // ---------------------------------------------------------------------------
+
+  Widget _buildMap() {
+    final MapViewModel view = context.select((WeatherMapProvider p) => p.config.view);
+    final String? styleUrl = context.select((WeatherMapProvider p) => p.styleUrl);
+    final List<double> b = view.maxBounds;
+    return MapLibreMap(
+      styleString: styleUrl ?? fallbackMapStyle(),
+      initialCameraPosition: CameraPosition(
+        target: LatLng(view.centerLat, view.centerLon),
+        zoom: view.zoom - 1,
+      ),
+      minMaxZoomPreference: MinMaxZoomPreference(view.minZoom, view.maxZoom),
+      cameraTargetBounds: CameraTargetBounds(
+        LatLngBounds(southwest: LatLng(b[0], b[1]), northeast: LatLng(b[2], b[3])),
+      ),
+      trackCameraPosition: true,
+      compassEnabled: false,
+      rotateGesturesEnabled: false,
+      tiltGesturesEnabled: false,
+      myLocationEnabled: false,
+      // Ẩn nút ghi nguồn (i) của MapLibre theo yêu cầu: thư viện không có cờ
+      // tắt nên đẩy ra ngoài màn hình và làm trong suốt.
+      attributionButtonPosition: AttributionButtonPosition.bottomRight,
+      attributionButtonMargins: const Point(-200, -200),
+      attributionButtonColor: Colors.transparent,
+      onMapCreated: _onMapCreated,
+      onStyleLoadedCallback: _onStyleLoaded,
+      onMapClick: _onMapClick,
+      onCameraIdle: _onCameraIdle,
+    );
+  }
+
+  void _onMapCreated(MapLibreMapController controller) {
+    _controller?.removeListener(_onCameraChanged);
+    _controller = controller..addListener(_onCameraChanged);
+  }
+
+  Future<void> _onStyleLoaded() async {
+    final MapLibreMapController? c = _controller;
+    if (c == null || !mounted) return;
+    final WeatherMapProvider provider = context.read<WeatherMapProvider>();
+    _styleReady = false;
+
+    String? belowLayerId;
+    try {
+      final List<dynamic> ids = await c.getLayerIds();
+      belowLayerId = ids
+          .map((e) => '$e')
+          .where((id) => _labelLayer.hasMatch(id))
+          .firstOrNull;
+    } catch (_) {
+      belowLayerId = null;
+    }
+
+    try {
+      await c.addGeoJsonSource(_sourceId, provider.buildChoropleth());
+      await c.addFillLayer(
+        _sourceId,
+        _fillLayerId,
+        FillLayerProperties(
+          fillColor: layerFillColorExpression(provider.layer),
+          fillOpacity: provinceFillOpacityExpression(hasBasemap: provider.hasBasemap),
+        ),
+        belowLayerId: belowLayerId,
+        enableInteraction: false,
+      );
+      await c.addLineLayer(
+        _sourceId,
+        _lineLayerId,
+        LineLayerProperties(
+          lineColor: colorToHex(ColorApp.mapProvinceLine),
+          lineOpacity: 0.85,
+          lineWidth: const [
+            'interpolate',
+            ['linear'],
+            ['zoom'],
+            5,
+            0.6,
+            8,
+            1.4,
+          ],
+        ),
+        belowLayerId: belowLayerId,
+        enableInteraction: false,
+      );
+      // Lớp xã/phường: trên lớp tỉnh, dưới chữ của bản đồ nền.
+      await c.addGeoJsonSource(_communeSourceId, provider.buildCommunes());
+      await c.addFillLayer(
+        _communeSourceId,
+        _communeFillLayerId,
+        FillLayerProperties(
+          fillColor: layerFillColorExpression(provider.layer),
+          fillOpacity: communeFillOpacityExpression(),
+        ),
+        belowLayerId: belowLayerId,
+        enableInteraction: false,
+      );
+      await c.addLineLayer(
+        _communeSourceId,
+        _communeLineLayerId,
+        LineLayerProperties(
+          lineColor: colorToHex(ColorApp.mapProvinceLine),
+          lineOpacity: 0.7,
+          lineWidth: const [
+            'interpolate',
+            ['linear'],
+            ['zoom'],
+            9,
+            0.5,
+            12,
+            0.8,
+          ],
+        ),
+        belowLayerId: belowLayerId,
+        enableInteraction: false,
+      );
+      await c.addLineLayer(
+        _sourceId,
+        _selectedLayerId,
+        LineLayerProperties(
+          lineColor: colorToHex(ColorApp.mapProvinceSelected),
+          lineWidth: 2.6,
+        ),
+        filter: _provinceOutlineFilter(provider.selection),
+        enableInteraction: false,
+      );
+      await c.addLineLayer(
+        _communeSourceId,
+        _communeSelectedLayerId,
+        LineLayerProperties(
+          lineColor: colorToHex(ColorApp.mapProvinceSelected),
+          lineWidth: 2.2,
+        ),
+        filter: _communeOutlineFilter(provider.selection),
+        enableInteraction: false,
+      );
+    } catch (_) {
+      // Style tải lại (vd. app quay lại foreground): nguồn đã tồn tại.
+      await c.setGeoJsonSource(_sourceId, provider.buildChoropleth());
+      await c.setGeoJsonSource(_communeSourceId, provider.buildCommunes());
+    }
+    if (!mounted) return;
+    _styleReady = true;
+    _appliedVersion = provider.choroplethVersion;
+    _appliedCommuneVersion = provider.communeVersion;
+    _appliedOutlineKey = _outlineKey(provider.selection);
+    _appliedLayerKey = provider.layerKey;
+    _appliedSelectionToken = provider.selection?.token;
+
+    final List<double> vn = kVietnamBounds;
+    await c.animateCamera(
+      CameraUpdate.newLatLngBounds(
+        LatLngBounds(southwest: LatLng(vn[0], vn[1]), northeast: LatLng(vn[2], vn[3])),
+        left: 24,
+        top: 150,
+        right: 24,
+        bottom: 40,
+      ),
+    );
+    await _onCameraIdle();
+  }
+
+  /// Viền đậm tỉnh đang chọn (chỉ khi chọn cả tỉnh).
+  List<Object> _provinceOutlineFilter(MapSelectionModel? selection) {
+    final String code =
+        selection?.kind == MapSelectionKind.province ? (selection?.provinceCode ?? '') : '';
+    return [
+      '==',
+      ['get', 'code'],
+      code,
+    ];
+  }
+
+  /// Viền đậm xã/phường đang chọn (bấm xã, hoặc tìm kiếm / định vị ra xã).
+  List<Object> _communeOutlineFilter(MapSelectionModel? selection) {
+    return [
+      '==',
+      ['get', 'code'],
+      selection?.communeCode ?? '',
+    ];
+  }
+
+  String _outlineKey(MapSelectionModel? s) =>
+      '${s?.kind.name}|${s?.provinceCode}|${s?.communeCode}';
+
+  /// Đồng bộ màu tô / viền đang chọn / camera sau khi provider đổi.
+  void _scheduleSync(
+    int version,
+    int communeVersion,
+    String layerKey,
+    MapSelectionModel? selection,
+  ) {
+    if (!_styleReady) return;
+    final bool selectionChanged = selection?.token != _appliedSelectionToken ||
+        _outlineKey(selection) != _appliedOutlineKey;
+    if (version == _appliedVersion &&
+        communeVersion == _appliedCommuneVersion &&
+        layerKey == _appliedLayerKey &&
+        !selectionChanged) {
+      return;
+    }
+    WidgetsBinding.instance.addPostFrameCallback((_) => _sync());
+  }
+
+  /// Bản đồ dừng di chuyển: báo khung nhìn để provider chọn tỉnh hiện lớp xã.
+  Future<void> _onCameraIdle() async {
+    final MapLibreMapController? c = _controller;
+    if (c == null || !mounted || !_styleReady) return;
+    try {
+      final LatLngBounds region = await c.getVisibleRegion();
+      final double zoom = c.cameraPosition?.zoom ?? 0;
+      if (!mounted) return;
+      context.read<WeatherMapProvider>().updateViewport(
+        zoom: zoom,
+        bbox: [
+          region.southwest.longitude,
+          region.southwest.latitude,
+          region.northeast.longitude,
+          region.northeast.latitude,
+        ],
+      );
+    } catch (_) {
+      // Bản đồ đang huỷ: bỏ qua.
+    }
+  }
+
+  Future<void> _sync() async {
+    final MapLibreMapController? c = _controller;
+    if (c == null || !mounted || !_styleReady) return;
+    final WeatherMapProvider provider = context.read<WeatherMapProvider>();
+
+    if (provider.layerKey != _appliedLayerKey) {
+      _appliedLayerKey = provider.layerKey;
+      // setLayerProperties không bỏ qua giá trị null: truyền đủ để giữ độ đậm.
+      await c.setLayerProperties(
+        _fillLayerId,
+        FillLayerProperties(
+          fillColor: layerFillColorExpression(provider.layer),
+          fillOpacity: provinceFillOpacityExpression(hasBasemap: provider.hasBasemap),
+        ),
+      );
+      await c.setLayerProperties(
+        _communeFillLayerId,
+        FillLayerProperties(
+          fillColor: layerFillColorExpression(provider.layer),
+          fillOpacity: communeFillOpacityExpression(),
+        ),
+      );
+    }
+    if (provider.choroplethVersion != _appliedVersion) {
+      _appliedVersion = provider.choroplethVersion;
+      await c.setGeoJsonSource(_sourceId, provider.buildChoropleth());
+    }
+    if (provider.communeVersion != _appliedCommuneVersion) {
+      _appliedCommuneVersion = provider.communeVersion;
+      await c.setGeoJsonSource(_communeSourceId, provider.buildCommunes());
+    }
+    final MapSelectionModel? selection = provider.selection;
+    final String outlineKey = _outlineKey(selection);
+    if (outlineKey != _appliedOutlineKey) {
+      _appliedOutlineKey = outlineKey;
+      await c.setFilter(_selectedLayerId, _provinceOutlineFilter(selection));
+      await c.setFilter(_communeSelectedLayerId, _communeOutlineFilter(selection));
+    }
+    if (selection?.token != _appliedSelectionToken) {
+      _appliedSelectionToken = selection?.token;
+      if (selection != null &&
+          selection.kind == MapSelectionKind.location &&
+          selection.token != _flownSelectionToken) {
+        _flownSelectionToken = selection.token;
+        await c.animateCamera(
+          CameraUpdate.newLatLngZoom(LatLng(selection.lat, selection.lon), 13),
+          duration: _flyDuration,
+        );
+      }
+      _project();
+    }
+  }
+
+  Future<void> _onMapClick(Point<double> point, LatLng latLng) async {
+    final WeatherMapProvider provider = context.read<WeatherMapProvider>();
+    _searchFocus.unfocus();
+    provider.clearSuggestions();
+    if (_layerPanelOpen) {
+      setState(() => _layerPanelOpen = false);
+      return;
+    }
+    final MapLibreMapController? c = _controller;
+    if (c == null || !_styleReady) return;
+    // Ưu tiên xã/phường (lớp xã chỉ có khi đã phóng to), không có thì tỉnh.
+    final String? communeCode = await _codeAt(c, point, _communeFillLayerId);
+    if (!mounted) return;
+    if (communeCode != null) {
+      provider.selectCommune(communeCode, latLng.latitude, latLng.longitude);
+      return;
+    }
+    final String? code = await _codeAt(c, point, _fillLayerId);
+    if (!mounted) return;
+    if (code != null) {
+      provider.selectProvince(code, latLng.latitude, latLng.longitude);
+    } else {
+      provider.clearSelection();
+    }
+  }
+
+  Future<String?> _codeAt(
+    MapLibreMapController c,
+    Point<double> point,
+    String layerId,
+  ) async {
+    try {
+      final List<dynamic> features = await c.queryRenderedFeatures(point, [layerId], null);
+      return features.map(_featureCode).whereType<String>().firstOrNull;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  static String? _featureCode(dynamic feature) {
+    final dynamic f = feature is String ? _tryDecode(feature) : feature;
+    if (f is! Map) return null;
+    final dynamic props = f['properties'];
+    return props is Map ? props['code'] as String? : null;
+  }
+
+  static dynamic _tryDecode(String raw) {
+    try {
+      return jsonDecode(raw);
+    } catch (_) {
+      return null;
+    }
+  }
+
+  // ---------------------------------------------------------------------------
+  // Ghim + callout
+  // ---------------------------------------------------------------------------
+
+  void _onCameraChanged() => _project();
+
+  Future<void> _project() async {
+    final MapLibreMapController? c = _controller;
+    if (c == null || !mounted) return;
+    final MapSelectionModel? selection = context.read<WeatherMapProvider>().selection;
+    if (selection == null) {
+      if (_anchor != null) setState(() => _anchor = null);
+      return;
+    }
+    if (_projecting) {
+      _projectAgain = true;
+      return;
+    }
+    _projecting = true;
+    try {
+      final Point<num> pt = await c.toScreenLocation(LatLng(selection.lat, selection.lon));
+      if (!mounted) return;
+      // Android trả toạ độ theo pixel vật lý, iOS theo point.
+      final double ratio = Platform.isAndroid ? MediaQuery.devicePixelRatioOf(context) : 1;
+      setState(() => _anchor = Offset(pt.x / ratio, pt.y / ratio));
+    } catch (_) {
+      // Bản đồ đang huỷ: bỏ qua.
+    } finally {
+      _projecting = false;
+      if (_projectAgain) {
+        _projectAgain = false;
+        _project();
+      }
+    }
+  }
+
+  Widget _buildCallout(MapSelectionModel selection) {
+    final Offset anchor = _anchor!;
+    return Positioned(
+      left: anchor.dx,
+      top: anchor.dy,
+      child: IgnorePointer(
+        child: FractionalTranslation(
+          translation: const Offset(-0.5, -1),
+          child: MapCalloutWidget(selection: selection),
+        ),
+      ),
+    );
+  }
+
+  // ---------------------------------------------------------------------------
+  // Thanh trên + nút bên phải
+  // ---------------------------------------------------------------------------
+
+  Widget _buildTopBar() {
+    return Row(
+      children: [
+        MapRoundButton(
+          icon: Icons.chevron_left,
+          iconColor: ColorApp.mapBackIcon,
+          iconSize: 22,
+          glass: true,
+          onTap: () => Navigator.of(context).maybePop(),
+        ),
+        const SizedBox(width: 8),
+        Expanded(
+          child: MapSearchBarWidget(
+            controller: _searchController,
+            focusNode: _searchFocus,
+            onChanged: _onSearchChanged,
+            onSubmitted: (q) {
+              _searchDebounce?.cancel();
+              context.read<WeatherMapProvider>().search(q);
+            },
+            onClear: () {
+              _searchDebounce?.cancel();
+              _searchController.clear();
+              context.read<WeatherMapProvider>().clearSuggestions();
+            },
+            onFilterTap: () => setState(() => _layerPanelOpen = !_layerPanelOpen),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildSuggestions() {
+    final List<SearchItemModel> items =
+        context.select((WeatherMapProvider p) => p.suggestions);
+    final bool searching = context.select((WeatherMapProvider p) => p.searching);
+    final bool completed = context.select((WeatherMapProvider p) => p.searchCompleted);
+    return MapSuggestionListWidget(
+      items: items,
+      searching: searching,
+      completed: completed,
+      onPick: _onPickSearchResult,
+    );
+  }
+
+  Widget _buildSideButtons() {
+    return Column(
+      children: [
+        MapRoundButton(
+          icon: Icons.navigation_outlined,
+          iconColor: ColorApp.mapAccent,
+          busy: _locating,
+          onTap: _onLocate,
+        ),
+        const SizedBox(height: 12),
+        MapRoundButton(
+          icon: Icons.layers_outlined,
+          iconColor: ColorApp.mapTextPrimary,
+          onTap: () => setState(() => _layerPanelOpen = !_layerPanelOpen),
+        ),
+        const SizedBox(height: 12),
+        MapZoomControlWidget(
+          onZoomIn: () => _zoom(CameraUpdate.zoomIn()),
+          onZoomOut: () => _zoom(CameraUpdate.zoomOut()),
+        ),
+      ],
+    );
+  }
+
+  /// Phóng to / thu nhỏ 1 mức (MapLibre tự giới hạn theo minZoom / maxZoom).
+  Future<void> _zoom(CameraUpdate update) async {
+    if (_layerPanelOpen) setState(() => _layerPanelOpen = false);
+    await _controller?.animateCamera(update, duration: const Duration(milliseconds: 250));
+  }
+
+  // ---------------------------------------------------------------------------
+  // Hành động
+  // ---------------------------------------------------------------------------
+
+  void _onSelectLayer(String key) {
+    setState(() => _layerPanelOpen = false);
+    context.read<WeatherMapProvider>().selectLayer(key);
+  }
+
+  void _onSearchChanged(String query) {
+    _searchDebounce?.cancel();
+    _searchDebounce = Timer(_searchDelay, () {
+      if (!mounted) return;
+      final LatLng? center = _controller?.cameraPosition?.target;
+      context.read<WeatherMapProvider>().suggest(
+            query,
+            lat: center?.latitude,
+            lon: center?.longitude,
+          );
+    });
+  }
+
+  Future<void> _onPickSearchResult(SearchItemModel item) async {
+    _searchDebounce?.cancel();
+    _searchFocus.unfocus();
+    _searchController.text = item.name;
+    final WeatherMapProvider provider = context.read<WeatherMapProvider>();
+    final Future<void> pick = provider.pickSearchResult(item);
+    _flownSelectionToken = provider.selection?.token;
+
+    final MapLibreMapController? c = _controller;
+    final List<double>? bbox = item.bbox;
+    if (c != null) {
+      if (item.isArea && bbox != null) {
+        await c.animateCamera(
+          CameraUpdate.newLatLngBounds(
+            LatLngBounds(
+              southwest: LatLng(bbox[1], bbox[0]),
+              northeast: LatLng(bbox[3], bbox[2]),
+            ),
+            left: 48,
+            top: 160,
+            right: 48,
+            bottom: 340,
+          ),
+          duration: _flyDuration,
+        );
+      } else {
+        await c.animateCamera(
+          CameraUpdate.newLatLngZoom(LatLng(item.lat, item.lon), 14),
+          duration: _flyDuration,
+        );
+      }
+    }
+    await pick;
+  }
+
+  Future<void> _onLocate() async {
+    setState(() {
+      _locating = true;
+      _layerPanelOpen = false;
+    });
+    await context.read<WeatherMapProvider>().locate();
+    if (!mounted) return;
+    setState(() => _locating = false);
+  }
+
+  void _scheduleNotice(String notice) {
+    if (_noticeScheduled) return;
+    _noticeScheduled = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _noticeScheduled = false;
+      if (!mounted) return;
+      context.read<WeatherMapProvider>().consumeNotice();
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(notice, style: OneUiText.mapNotice)),
+      );
+    });
+  }
+}

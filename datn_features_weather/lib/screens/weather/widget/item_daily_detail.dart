@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 
 import '../model/forecast_model.dart';
 import '../util/weather_util.dart';
+import 'weather_condition_icon.dart';
 
 class ItemDailyDetail extends StatelessWidget {
   final DailyItemModel item;
@@ -91,11 +92,7 @@ class ItemDailyDetail extends StatelessWidget {
               ],
             ),
           ),
-          Icon(
-            weatherIconFor(item.condition),
-            size: 24,
-            color: ColorApp.weatherTextPrimary,
-          ),
+          WeatherConditionIcon(condition: item.condition, size: 24),
           const SizedBox(width: 10),
           SizedBox(
             width: 22,

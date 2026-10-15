@@ -37,17 +37,17 @@ class HighlightIndicesWidget extends StatelessWidget {
           Row(
             children: [
               _HighlightItem(
-                icon: Icons.wb_sunny,
+                icon: AppSvgs.sun,
                 label: LocaleKeys.metricUv,
                 value: formatUvWithLevel(current?.uvIndex),
               ),
               _HighlightItem(
-                icon: Icons.air,
+                icon: AppSvgs.wind,
                 label: LocaleKeys.metricWind,
                 value: formatWindKmh(current?.windSpeed),
               ),
               _HighlightItem(
-                icon: Icons.water_drop,
+                icon: AppSvgs.droplet,
                 label: LocaleKeys.metricHumidity,
                 value: formatHumidity(current?.humidity),
               ),
@@ -60,7 +60,8 @@ class HighlightIndicesWidget extends StatelessWidget {
 }
 
 class _HighlightItem extends StatelessWidget {
-  final IconData icon;
+  /// Đường dẫn SVG trong [AppSvgs].
+  final String icon;
   final String label;
   final String value;
 
@@ -78,7 +79,7 @@ class _HighlightItem extends StatelessWidget {
         children: [
           Row(
             children: [
-              Icon(icon, size: 16, color: ColorApp.weatherTextLow),
+              AppSvgIcon(icon, size: 16, color: ColorApp.weatherTextSoft),
               const SizedBox(width: 6),
               Expanded(
                 child: Text(

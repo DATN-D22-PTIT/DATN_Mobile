@@ -14,6 +14,8 @@ dependencies:
   dio: ^5.9.2
   flutter_progress_hud: ^2.0.2
   geolocator: '>=12.0.0 <16.0.0'
+  # Icon SVG xuất từ Figma (assets/svgs).
+  flutter_svg: ^2.2.0
 
 dev_dependencies:
   flutter_test:
@@ -21,6 +23,8 @@ dev_dependencies:
   flutter_lints: ^2.0.3
 
 flutter:
+  assets:
+    - assets/svgs/
   fonts:
     - family: Inter
       fonts:

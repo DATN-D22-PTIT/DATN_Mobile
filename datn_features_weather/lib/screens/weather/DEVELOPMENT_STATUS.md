@@ -22,7 +22,7 @@ Last updated: `2026-10-06`
 
 - Màn chi tiết "Dự báo theo giờ" và "Dự báo 7 ngày" (dữ liệu đã có, chỉ hiển thị rút gọn).
 - Đối chiếu hôm qua (UC2.5) chưa hiển thị.
-- 4 tab còn lại (Bản đồ, Mô phỏng, Dữ liệu, Tài khoản) chưa phát triển.
+- Tab Bản đồ: đã làm ở `screens/weather_map` (mở toàn màn hình). 3 tab còn lại (Mô phỏng, Dữ liệu, Tài khoản) chưa phát triển.
 - Chưa có màn xử lý khi user từ chối quyền vĩnh viễn (mở cài đặt).
 
 ## Verification

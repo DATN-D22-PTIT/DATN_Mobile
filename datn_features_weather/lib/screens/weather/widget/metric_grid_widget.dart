@@ -15,25 +15,25 @@ class MetricGridWidget extends StatelessWidget {
     return Row(
       children: [
         _MetricTile(
-          icon: Icons.wb_sunny,
+          icon: AppSvgs.sun,
           label: LocaleKeys.metricUv,
           value: formatUv(current?.uvIndex),
         ),
         const SizedBox(width: 8),
         _MetricTile(
-          icon: Icons.air,
+          icon: AppSvgs.wind,
           label: LocaleKeys.metricWind,
           value: formatWind(current?.windSpeed),
         ),
         const SizedBox(width: 8),
         _MetricTile(
-          icon: Icons.water_drop,
+          icon: AppSvgs.droplet,
           label: LocaleKeys.metricHumidity,
           value: formatHumidity(current?.humidity),
         ),
         const SizedBox(width: 8),
         _MetricTile(
-          icon: Icons.speed,
+          icon: AppSvgs.activity,
           label: LocaleKeys.metricPressure,
           value: formatPressure(current?.pressure),
         ),
@@ -43,7 +43,8 @@ class MetricGridWidget extends StatelessWidget {
 }
 
 class _MetricTile extends StatelessWidget {
-  final IconData icon;
+  /// Đường dẫn SVG trong [AppSvgs].
+  final String icon;
   final String label;
   final String value;
 
@@ -62,6 +63,7 @@ class _MetricTile extends StatelessWidget {
         decoration: BoxDecoration(
           color: ColorApp.weatherCardOverlay,
           borderRadius: BorderRadius.circular(16),
+          border: Border.all(color: ColorApp.weatherCardBorder),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -69,7 +71,7 @@ class _MetricTile extends StatelessWidget {
           children: [
             Row(
               children: [
-                Icon(icon, size: 15, color: ColorApp.weatherTextLow),
+                AppSvgIcon(icon, size: 15, color: ColorApp.weatherTextSoft),
                 const SizedBox(width: 4),
                 Expanded(
                   child: Text(

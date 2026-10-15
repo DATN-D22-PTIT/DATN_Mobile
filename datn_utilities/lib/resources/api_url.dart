@@ -18,4 +18,27 @@ class UrlDatn {
   static const String hourlyForecast = '/forecast/hourly';
   static const String dailyForecast = '/forecast/daily';
   static const String compareForecast = '/forecast/compare-yesterday';
+
+  // Module 1 - bản đồ (service1, public)
+  static const String mapConfig = '/map/config';
+  static const String mapProvinceBoundaries = '/map/boundaries/provinces';
+  static const String mapWeather = '/map/weather';
+  static const String mapWeatherAll = '/map/weather/all';
+
+  /// GeoJSON xã/phường/đặc khu của một tỉnh.
+  static String mapCommuneBoundaries(String provinceCode) =>
+      '/map/boundaries/provinces/$provinceCode/communes';
+
+  // Module 1 - tìm kiếm / tra ngược toạ độ (service1, public)
+  static const String geoSuggest = '/geo/search/suggest';
+  static const String geoSearch = '/geo/search';
+  static const String geoReverse = '/geo/reverse';
+  static const String geoMyLocation = '/geo/my-location';
+
+  /// Đổi đường dẫn tương đối của gateway (vd. `/api/v1/map/style.json`) thành
+  /// URL tuyệt đối theo host của [baseUrl]; URL tuyệt đối giữ nguyên.
+  static String resolve(String path) {
+    if (path.startsWith('http://') || path.startsWith('https://')) return path;
+    return Uri.parse(baseUrl).resolve(path).toString();
+  }
 }

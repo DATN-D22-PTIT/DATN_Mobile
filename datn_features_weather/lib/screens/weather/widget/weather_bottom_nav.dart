@@ -1,18 +1,21 @@
 import 'package:datn_utilities/index.dart';
 import 'package:flutter/material.dart';
 
+import '../../weather_map/weather_map_screen.dart';
+
 /// Bottom navigation 5 tab theo Figma; tab "Dự báo" đang active.
 class WeatherBottomNav extends StatelessWidget {
   const WeatherBottomNav({super.key});
 
   static const int _activeIndex = 1;
+  static const int _mapIndex = 0;
 
   static const List<_NavItem> _items = [
-    _NavItem(LocaleKeys.tabMap, Icons.map_outlined),
-    _NavItem(LocaleKeys.tabForecast, Icons.cloud_outlined),
-    _NavItem(LocaleKeys.tabSimulation, Icons.tune),
-    _NavItem(LocaleKeys.tabData, Icons.bar_chart),
-    _NavItem(LocaleKeys.tabAccount, Icons.person_outline),
+    _NavItem(LocaleKeys.tabMap, AppSvgs.map),
+    _NavItem(LocaleKeys.tabForecast, AppSvgs.cloud),
+    _NavItem(LocaleKeys.tabSimulation, AppSvgs.sliders),
+    _NavItem(LocaleKeys.tabData, AppSvgs.barChart),
+    _NavItem(LocaleKeys.tabAccount, AppSvgs.user),
   ];
 
   @override
@@ -46,7 +49,7 @@ class WeatherBottomNav extends StatelessWidget {
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Icon(item.icon, size: 24, color: color),
+          AppSvgIcon(item.icon, size: 24, color: color),
           const SizedBox(height: 6),
           Text(
             item.label,
@@ -61,6 +64,13 @@ class WeatherBottomNav extends StatelessWidget {
 
   void _onTap(BuildContext context, int index) {
     if (index == _activeIndex) return;
+    if (index == _mapIndex) {
+      // Bản đồ mở toàn màn hình (không bottom navigation), nút quay lại để về.
+      Navigator.of(context).push(
+        MaterialPageRoute(builder: (_) => const WeatherMapScreen()),
+      );
+      return;
+    }
     ScaffoldMessenger.of(context).showSnackBar(
       const SnackBar(
         content: Text(LocaleKeys.comingSoon, style: OneUiText.common),
@@ -71,7 +81,8 @@ class WeatherBottomNav extends StatelessWidget {
 
 class _NavItem {
   final String label;
-  final IconData icon;
+  /// Đường dẫn SVG trong [AppSvgs].
+  final String icon;
 
   const _NavItem(this.label, this.icon);
 }
