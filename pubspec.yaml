@@ -18,6 +18,9 @@ dependencies:
     path: ./datn_utilities
   datn_features_weather:
     path: ./datn_features_weather
+  firebase_core: ^5.0.0
+  firebase_auth: ^7.0.0
+  google_sign_in: ^7.2.0
 
 dev_dependencies:
   flutter_test:

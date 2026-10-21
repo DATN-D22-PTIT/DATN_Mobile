@@ -1,0 +1,54 @@
+{
+  "project_info": {
+    "project_number": "304448772476",
+    "project_id": "datn-fb7a6",
+    "storage_bucket": "datn-fb7a6.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:304448772476:android:20e6903f1be7c173f86cf9",
+        "android_client_info": {
+          "package_name": "com.example.datn_mobile"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "304448772476-bh43lctdoc3fc0a5alfsilld8u7og82n.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.example.datn_mobile",
+            "certificate_hash": "9d0cda8a8f35c0e2357612fafd76c835a6259ed6"
+          }
+        },
+        {
+          "client_id": "304448772476-au56fm40msg9tg8pdol1m094e738o02r.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyABCYtXhjQxcF0zhkKzf8oYqDE2ZY3q0UE"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "304448772476-au56fm40msg9tg8pdol1m094e738o02r.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "304448772476-o27safmnelkk73gp1tdr5fs08rdoh2qd.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.example.datnMobile"
+              }
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

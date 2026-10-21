@@ -52,5 +52,18 @@
 		<key>NSAllowsArbitraryLoads</key>
 		<true/>
 	</dict>
+	<key>GIDClientID</key>
+	<string>304448772476-o27safmnelkk73gp1tdr5fs08rdoh2qd.apps.googleusercontent.com</string>
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleTypeRole</key>
+			<string>Editor</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>com.googleusercontent.apps.304448772476-o27safmnelkk73gp1tdr5fs08rdoh2qd</string>
+			</array>
+		</dict>
+	</array>
 </dict>
 </plist>
