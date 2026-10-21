@@ -113,7 +113,7 @@ class FeatureResponse {
 ```text
 Screen (StatefulWidget + MultiProvider + BaseScreen)
   -> Body<Feature>Widget (SelectorBase)
-      -> <Feature>Provider extends BaseRepository<<Feature>Service>
+      -> <Feature>Repositories extends BaseRepository<<Feature>Service>
           -> status: BaseRepository managed
           -> items: List<<Feature>Model>
           -> <Feature>Service extends BaseService
@@ -134,12 +134,13 @@ Screen (StatefulWidget + MultiProvider + BaseScreen)
 <feature>/
 ├── <feature>_screen.dart
 ├── <feature>_mapping.md
-├── component/
-│   ├── <feature>_provider.dart
+├── repository/
+│   └── <feature>_repositories.dart
+├── service/
 │   └── <feature>_service.dart
 ├── model/
 │   └── <feature>_model.dart
-└── widget/
+└── widgets/
     └── body_<feature>_widget.dart
 ```
 

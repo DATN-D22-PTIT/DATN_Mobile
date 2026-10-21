@@ -7,7 +7,7 @@ Last updated: `2026-10-15`
 
 | Bước | Trạng thái | Ghi chú |
 |---|---|---|
-| Dev | Done | Screen, provider, service, model, util, widget |
+| Dev | Done | Screen, model/, repository/, service/, widgets/ (đúng cấu trúc rules) |
 | Review | Done | Theo `rules/review/review-criteria.md` (review tĩnh) |
 | Fix | Done | Token hoá màu/text/chuỗi, tách widget |
 | Verify | Pending | Chưa chạy `flutter pub get` / `flutter analyze` / chạy máy ảo |

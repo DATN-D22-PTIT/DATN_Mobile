@@ -7,10 +7,17 @@ Ban Claude cua `.cursor/rules/architecture/architecture.mdc`, da dieu chinh theo
 ```text
 UI Widget
   -> SelectorBase<T> / ConsumerBase<T> / context.read|watch|select
-      -> XxxProvider extends BaseRepository<XxxService>
+      -> XxxRepositories extends BaseRepository<XxxService>
           -> XxxService extends BaseService
               -> Dio HTTP call -> UrlEOffice.*
 ```
+
+## Layers
+
+- `repository/<feature>_repositories.dart`: `XxxRepositories extends BaseRepository<XxxService>`; goi service,
+  xu ly du lieu va giu state/status cua man (startLoading/finishLoading/receivedError/receivedNoData).
+- `service/<feature>_service.dart`: `XxxService extends BaseService`; chi goi Dio + `fromJson`.
+- Provider (`XxxProvider`) chi dung cho state chung toan app (provider global), khong nam trong luong goi API cua man.
 
 ## Module Map
 
@@ -30,12 +37,13 @@ UI Widget
 <feature>/
 ├── <feature>_screen.dart
 ├── <feature>_mapping.md
-├── component/
-│   ├── <feature>_provider.dart
+├── repository/
+│   └── <feature>_repositories.dart
+├── service/
 │   └── <feature>_service.dart
 ├── model/
 │   └── <feature>_model.dart
-├── widget/
+├── widgets/
 │   └── body_<feature>_widget.dart
 └── DEVELOPMENT_STATUS.md
 ```
@@ -44,9 +52,9 @@ UI Widget
 
 ```dart
 import 'package:vna_utilities/index.dart';
-import 'component/feature_name_provider.dart';
-import 'component/feature_name_service.dart';
-import 'widget/body_feature_name_widget.dart';
+import 'repository/feature_name_repositories.dart';
+import 'service/feature_name_service.dart';
+import 'widgets/body_feature_name_widget.dart';
 
 class FeatureNameScreen extends StatefulWidget {
   const FeatureNameScreen({super.key});
@@ -62,7 +70,7 @@ class _FeatureNameScreenState extends State<FeatureNameScreen> {
     return MultiProvider(
       providers: [
         ChangeNotifierProvider(
-          create: (_) => FeatureNameProvider(FeatureNameService(dio)),
+          create: (_) => FeatureNameRepositories(FeatureNameService(dio)),
         ),
       ],
       child: BaseScreen(

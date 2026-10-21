@@ -1,16 +1,16 @@
-# Provider Pattern
+# Repository (State) Pattern
 
 Ban Claude cua `.cursor/rules/architecture/provider.mdc`, uu tien rule moi: khong declare lai `Status status` neu `BaseRepository` da quan ly status.
 
-## Provider Template
+## Repository Template
 
 ```dart
 import 'package:vna_utilities/index.dart';
-import 'feature_name_service.dart';
+import '../service/feature_name_service.dart';
 import '../model/feature_name_model.dart';
 
-class FeatureNameProvider extends BaseRepository<FeatureNameService> {
-  FeatureNameProvider(FeatureNameService service) : super(service);
+class FeatureNameRepositories extends BaseRepository<FeatureNameService> {
+  FeatureNameRepositories(FeatureNameService service) : super(service);
 
   List<FeatureNameModel> items = const [];
 
@@ -42,11 +42,11 @@ class FeatureNameProvider extends BaseRepository<FeatureNameService> {
 Uu tien `SelectorBase`:
 
 ```dart
-SelectorBase<XxxProvider>(
+SelectorBase<XxxRepositories>(
   selector: (ctx, p) => p.status,
   contextParrent: context,
   onRepositorySuccess: (repo) {
-    final p = repo as XxxProvider;
+    final p = repo as XxxRepositories;
     return YourWidget(data: p.items);
   },
   onRepositoryError: (repo) => ErrorIndicator(),
@@ -57,7 +57,7 @@ SelectorBase<XxxProvider>(
 Dung `ConsumerBase` khi widget that su can rebuild rong:
 
 ```dart
-ConsumerBase<XxxProvider>(
+ConsumerBase<XxxRepositories>(
   contextParrent: context,
   onRepositorySuccess: (repo) => YourWidget(),
 )
@@ -66,9 +66,9 @@ ConsumerBase<XxxProvider>(
 Direct read/watch:
 
 ```dart
-context.read<XxxProvider>().fetchItems();
-final items = context.watch<XxxProvider>().items;
-final count = context.select((XxxProvider p) => p.items.length);
+context.read<XxxRepositories>().fetchItems();
+final items = context.watch<XxxRepositories>().items;
+final count = context.select((XxxRepositories p) => p.items.length);
 ```
 
 - Dung `context.read()` trong callback.

@@ -1,4 +1,3 @@
-/// Địa điểm hành chính (UC2.1) trả về từ service2.
 class LocationModel {
   final String locationId;
   final String name;

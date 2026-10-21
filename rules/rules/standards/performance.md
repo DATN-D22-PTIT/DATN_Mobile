@@ -23,7 +23,7 @@ void initState() {
   super.initState();
   WidgetsBinding.instance.addPostFrameCallback((_) {
     if (!mounted) return;
-    context.read<XxxProvider>().fetchItems();
+    context.read<XxxRepositories>().fetchItems();
   });
 }
 ```

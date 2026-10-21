@@ -2,12 +2,11 @@ import 'package:datn_utilities/index.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
-import 'component/weather_provider.dart';
-import 'component/weather_service.dart';
-import 'widget/body_weather_widget.dart';
-import 'widget/weather_bottom_nav.dart';
+import 'repository/weather_repositories.dart';
+import 'service/weather_service.dart';
+import 'widgets/body_weather_widget.dart';
+import 'widgets/weather_bottom_nav.dart';
 
-/// Màn đầu tiên khi vào app: Dự báo thời tiết theo vị trí hiện tại.
 class WeatherScreen extends StatefulWidget {
   const WeatherScreen({super.key});
 
@@ -23,7 +22,7 @@ class _WeatherScreenState extends State<WeatherScreen> {
     return MultiProvider(
       providers: [
         ChangeNotifierProvider(
-          create: (_) => WeatherProvider(WeatherService(_dio)),
+          create: (_) => WeatherRepositories(WeatherService(_dio)),
         ),
       ],
       child: const AnnotatedRegion<SystemUiOverlayStyle>(

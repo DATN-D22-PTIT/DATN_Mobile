@@ -44,7 +44,7 @@ Ban do rule cho Claude Code, chuyen tu `.cursor/rules`.
 - Screen dung `BaseScreen`, khong `Scaffold` truc tiep.
 - Body khong co `Scaffold`, `AppBar`, `ProgressHUD`.
 - Import utilities bang `package:vna_utilities/index.dart`.
-- Provider extends `BaseRepository<XxxService>`, khong duplicate status neu base da co.
+- Repository `XxxRepositories` (folder `repository/`) extends `BaseRepository<XxxService>`, khong duplicate status neu base da co.
 - Service extends `BaseService`, dung `_setStreamType<T>()` va `client.fetch<Map<String, dynamic>>()`.
 - UI dung `ColorApp.*`, `OneUiText.*`, `LocaleKeys.*`, `UrlEOffice.*`.
 - Khong BLoC/Riverpod/GetX.

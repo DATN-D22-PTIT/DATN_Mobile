@@ -3,9 +3,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import 'model/weather_model.dart';
-import 'util/weather_util.dart';
-import 'widget/body_daily_detail_widget.dart';
-import 'widget/weather_bottom_nav.dart';
+import 'model/forecast_model.dart';
+import 'widgets/body_daily_detail_widget.dart';
+import 'widgets/weather_bottom_nav.dart';
 
 class DailyDetailScreen extends StatelessWidget {
   final WeatherModel weather;

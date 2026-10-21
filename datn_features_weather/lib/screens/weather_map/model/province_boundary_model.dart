@@ -1,16 +1,13 @@
-/// Thuộc tính một tỉnh/thành trong GeoJSON ranh giới (34 tỉnh sau sáp nhập).
 class ProvinceModel {
   final String code;
   final String name;
   final String? fullName;
   final String? unitType;
 
-  /// Vùng: 'Miền Bắc' / 'Miền Trung' / 'Tây Nguyên' / 'Miền Nam'.
   final String? region;
   final double? centroidLat;
   final double? centroidLon;
 
-  /// [minLon, minLat, maxLon, maxLat]
   final List<double>? bbox;
 
   const ProvinceModel({
@@ -47,8 +44,7 @@ class ProvinceModel {
   }
 }
 
-/// GET /map/boundaries/provinces: GeoJSON FeatureCollection thô (không bọc
-/// ApiResponse), toạ độ [lon, lat], Polygon / MultiPolygon.
+/// GET /map/boundaries/provinces
 class ProvinceBoundariesModel {
   final Map<String, dynamic> geojson;
   final Map<String, ProvinceModel> byCode;
@@ -77,8 +73,7 @@ class ProvinceBoundariesModel {
   bool get isEmpty => byCode.isEmpty;
 }
 
-/// GET /map/boundaries/provinces/{code}/communes: GeoJSON xã/phường/đặc khu
-/// của một tỉnh (properties: code, name, fullName, unitType, provinceCode...).
+/// GET /map/boundaries/provinces/{code}/communes
 class CommuneBoundariesModel {
   final String provinceCode;
   final List<Map<String, dynamic>> features;

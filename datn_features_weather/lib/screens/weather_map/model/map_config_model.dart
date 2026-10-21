@@ -1,10 +1,5 @@
 import 'package:datn_utilities/index.dart';
 
-/// Một mốc của thang màu lớp dữ liệu: giá trị (đơn vị gốc của lớp) -> màu hex.
-///
-/// Màu là dữ liệu cấu hình (GET /map/config, collection weather_layer_configs),
-/// không phải màu giao diện, nên giữ dạng chuỗi `#rrggbb` để đưa thẳng vào
-/// biểu thức MapLibre.
 class MapColorStop {
   final double value;
   final String hex;
@@ -12,14 +7,11 @@ class MapColorStop {
   const MapColorStop(this.value, this.hex);
 }
 
-/// Lớp dữ liệu tô màu trên bản đồ (UC1.2), khớp `MAP_LAYERS` của web.
 class MapLayerModel {
   final String key;
   final String label;
   final String unit;
 
-  /// Tên chỉ số trong `/map/weather/all` (metrics.*), dùng khi `/map/weather`
-  /// chưa có giá trị của tỉnh.
   final String metricField;
   final List<MapColorStop> stops;
   final List<double> ticks;
@@ -37,7 +29,6 @@ class MapLayerModel {
 
   double get maxValue => stops.last.value;
 
-  /// Tiêu đề chú giải: 'Nhiệt độ (°C)'.
   String get legendTitle => unit.isEmpty ? label : '$label ($unit)';
 
   MapLayerModel copyWith({
@@ -57,9 +48,6 @@ class MapLayerModel {
   }
 }
 
-/// Các lớp hiển thị trên mobile (theo Figma: Nhiệt độ, Mây, Gió, Lượng mưa).
-/// Giá trị mặc định trùng `constants/mapLayers.js` của web; khi có cấu hình
-/// backend thì [MapLayerCatalog.merge] ghi đè unit/stops/ticks.
 class MapLayerCatalog {
   MapLayerCatalog._();
 
@@ -126,9 +114,6 @@ class MapLayerCatalog {
 
   static final RegExp _hex = RegExp(r'^#[0-9a-fA-F]{6}$');
 
-  /// Ghép cấu hình lớp từ backend vào giá trị mặc định (như `mergeLayerConfig`
-  /// của web): giữ thứ tự + nhãn cục bộ; lớp bị quản trị viên tắt (không có
-  /// trong danh sách backend) thì ẩn; không còn lớp nào thì dùng mặc định.
   static List<MapLayerModel> merge(List<dynamic>? serverLayers) {
     if (serverLayers == null || serverLayers.isEmpty) return defaults;
     final List<MapLayerModel> merged = [];
@@ -180,7 +165,6 @@ class MapLayerCatalog {
   }
 }
 
-/// Khung nhìn mặc định (`view` của /map/config). Toạ độ backend theo [lat, lon].
 class MapViewModel {
   final double centerLat;
   final double centerLon;
@@ -188,7 +172,6 @@ class MapViewModel {
   final double minZoom;
   final double maxZoom;
 
-  /// Khung giới hạn kéo bản đồ: [south, west, north, east].
   final List<double> maxBounds;
 
   const MapViewModel({
@@ -234,9 +217,7 @@ class MapViewModel {
   }
 }
 
-/// Bản đồ nền vector (style MapLibre đã vá chủ quyền ở service1).
 class MapBasemapModel {
-  /// Đường dẫn style (thường là tương đối: `/api/v1/map/style.json`).
   final String styleUrl;
   final String? darkStyleUrl;
   final String? attribution;
@@ -258,17 +239,13 @@ class MapBasemapModel {
   }
 }
 
-/// Cấu hình bản đồ (GET /map/config). Lỗi mạng thì dùng [MapConfigModel.defaults]
-/// (như web) để bản đồ vẫn hiển thị được.
 class MapConfigModel {
   final MapBasemapModel? basemap;
   final MapViewModel view;
   final List<MapLayerModel> layers;
 
-  /// Từ mức zoom này hiển thị lớp xã/phường (mặc định 9, như web).
   final double communeMinZoom;
 
-  /// Nhãn chủ quyền Hoàng Sa / Trường Sa / Biển Đông (`sovereigntyLabels`).
   final List<SovereigntyLabelModel> sovereigntyLabels;
 
   const MapConfigModel({
@@ -299,17 +276,13 @@ class MapConfigModel {
   }
 }
 
-/// Nhãn chủ quyền biển đảo (như `SovereigntyLabels` của web): bản đồ nền đã
-/// ẩn mọi nhãn trong vùng Hoàng Sa / Trường Sa nên app tự vẽ nhãn này.
 class SovereigntyLabelModel {
   final String text;
   final double lat;
   final double lon;
 
-  /// Ẩn khi zoom nhỏ hơn mức này.
   final double minZoom;
 
-  /// 'ARCHIPELAGO' (quần đảo) hoặc 'SEA' (biển).
   final String kind;
 
   const SovereigntyLabelModel({
@@ -325,7 +298,6 @@ class SovereigntyLabelModel {
 
   bool get isSea => kind == kindSea;
 
-  /// Mặc định trùng nội dung backend trả về (`DEFAULT_SOVEREIGNTY_LABELS` web).
   static const List<SovereigntyLabelModel> defaults = [
     SovereigntyLabelModel(
         text: LocaleKeys.mapSovereigntyHoangSa, lat: 16.5, lon: 112.0),

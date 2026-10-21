@@ -113,9 +113,9 @@ Envelope `{ success, message, data }` -> service lấy `body["data"]`; GeoJSON v
 WeatherMapScreen (StatefulWidget + MultiProvider + BaseScreen, showAppBar:false, không bottom nav)
   -> BodyWeatherMapWidget (SelectorBase theo statusMap)
       -> WeatherMapViewWidget (MapLibreMap + overlay, context.select)
-          -> WeatherMapProvider extends BaseRepository<WeatherMapService>
+          -> WeatherMapRepositories extends BaseRepository<WeatherMapService>   (repository/)
               -> statusMap, config, boundaries, allWeather, layerByCode, selection, suggestions
-              -> WeatherMapService extends BaseService -> Dio -> UrlDatn.*
+              -> WeatherMapService extends BaseService -> Dio -> UrlDatn.*   (service/)
 ```
 
 Luồng: `initState` -> `loadMap()` (config + boundaries + all song song) -> `getLayerWeather(layer)` ->
@@ -139,8 +139,9 @@ screens/weather_map/
 ├── weather_map_screen.dart
 ├── weather_map_mapping.md
 ├── DEVELOPMENT_STATUS.md
-├── component/
-│   ├── weather_map_provider.dart
+├── repository/
+│   └── weather_map_repositories.dart
+├── service/
 │   └── weather_map_service.dart
 ├── model/
 │   ├── map_config_model.dart
@@ -148,9 +149,7 @@ screens/weather_map/
 │   ├── map_selection_model.dart
 │   ├── map_weather_model.dart
 │   └── province_boundary_model.dart
-├── util/
-│   └── weather_map_util.dart
-└── widget/
+└── widgets/
     ├── body_weather_map_widget.dart
     ├── weather_map_view_widget.dart
     ├── map_search_bar_widget.dart
@@ -176,5 +175,5 @@ screens/weather_map/
 - [x] Mapping đủ Figma components.
 - [x] API endpoints trùng web + backend service1.
 - [x] Models đủ fields từ API response.
-- [x] Kiến trúc Provider/Service/BaseScreen/SelectorBase.
+- [x] Kiến trúc Repository (extends BaseRepository) / Service / BaseScreen / SelectorBase.
 - [x] Import `package:datn_utilities/index.dart`.

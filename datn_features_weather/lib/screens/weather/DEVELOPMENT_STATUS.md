@@ -7,7 +7,7 @@ Last updated: `2026-10-06`
 
 | Bước | Trạng thái | Ghi chú |
 |---|---|---|
-| Dev | Done | Screen, provider, service, model, widget |
+| Dev | Done | Screen, model/, repository/, service/, widgets/ (đúng cấu trúc rules) |
 | Review | Done | Theo `rules/review/review-criteria.md` |
 | Fix | Done | Sửa const constructors, token hoá color/text/string |
 
@@ -17,6 +17,11 @@ Last updated: `2026-10-06`
 - Xin quyền định vị khi vào app -> `/locations/resolve` -> lấy địa điểm -> tải dự báo.
 - Khối: hiện tại, dự báo theo giờ, dự báo 7 ngày, 4 chỉ số (UV/Gió/Độ ẩm/Áp suất).
 - Bottom navigation 5 tab; các tab khác hiển thị thông báo "đang phát triển".
+
+## Cấu trúc (2026-10-21)
+
+- `repository/weather_repositories.dart` (`WeatherRepositories extends BaseRepository<WeatherService>`), `service/weather_service.dart`, `widgets/` (gồm `weather_scene.dart`, trước ở `theme/`).
+- Hàm định dạng / màu / icon (trước ở `util/weather_util.dart`) chuyển vào `model/forecast_model.dart`.
 
 ## Chưa làm / TODO
 

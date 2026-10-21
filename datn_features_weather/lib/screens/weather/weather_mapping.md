@@ -116,7 +116,7 @@ Envelope chuẩn: `{ "success": true, "message": "OK", "data": {...} }` -> servi
 ```text
 WeatherScreen (StatefulWidget + MultiProvider + BaseScreen, showAppBar:false)
   -> BodyWeatherWidget (gradient + SafeArea + SelectorBase)
-      -> WeatherProvider extends BaseRepository<WeatherService>
+      -> WeatherRepositories extends BaseRepository<WeatherService>   (repository/)
           -> status: statusWeather (module pattern)
           -> weather: WeatherModel?
           -> WeatherService extends BaseService
@@ -140,22 +140,30 @@ screens/weather/
 ├── weather_screen.dart
 ├── weather_mapping.md
 ├── DEVELOPMENT_STATUS.md
-├── component/
-│   ├── weather_provider.dart
+├── repository/
+│   └── weather_repositories.dart
+├── service/
 │   └── weather_service.dart
 ├── model/
 │   ├── location_model.dart
-│   ├── forecast_model.dart
+│   ├── forecast_model.dart   (kèm hàm định dạng + màu/icon theo dự báo)
 │   └── weather_model.dart
-├── util/
-│   └── weather_util.dart
-└── widget/
+└── widgets/
+    ├── body_daily_detail_widget.dart
+    ├── body_hourly_detail_widget.dart
     ├── body_weather_widget.dart
     ├── current_weather_widget.dart
-    ├── hourly_forecast_widget.dart
     ├── daily_forecast_widget.dart
+    ├── detail_header_widget.dart
+    ├── highlight_indices_widget.dart
+    ├── hourly_forecast_widget.dart
+    ├── hourly_temperature_chart_widget.dart
+    ├── item_daily_detail.dart
+    ├── item_hourly_detail.dart
     ├── metric_grid_widget.dart
-    └── weather_bottom_nav.dart
+    ├── weather_bottom_nav.dart
+    ├── weather_condition_icon.dart
+    └── weather_scene.dart
 ```
 
 ## 8. IMPLEMENTATION NOTES
@@ -170,5 +178,5 @@ screens/weather/
 - [x] Mapping đủ Figma components.
 - [x] API endpoints đúng theo Back_End/service2.
 - [x] Models đủ fields từ API response.
-- [x] Kiến trúc Provider/Service/BaseScreen/SelectorBase.
+- [x] Kiến trúc Repository (extends BaseRepository) / Service / BaseScreen / SelectorBase.
 - [x] Import paths đúng convention.

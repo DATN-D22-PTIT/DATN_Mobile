@@ -24,7 +24,7 @@ Fail neu `*_screen.dart` return truc tiep `Scaffold`.
 return BaseScreen(
   title: LocaleKeys.title,
   backgroundColorBody: ColorApp.backgroundDefault,
-  body: SelectorBase<XxxProvider>(...),
+  body: SelectorBase<XxxRepositories>(...),
 );
 ```
 
@@ -39,10 +39,10 @@ Fail neu body widget co:
 Body dung:
 
 ```dart
-SelectorBase<XxxProvider>(
+SelectorBase<XxxRepositories>(
   selector: (ctx, p) => p.status,
   contextParrent: context,
-  onRepositorySuccess: (repo) => _buildContent(repo as XxxProvider),
+  onRepositorySuccess: (repo) => _buildContent(repo as XxxRepositories),
 )
 ```
 
@@ -63,7 +63,7 @@ if grep -q "return Scaffold(" *_screen.dart; then
   echo "FAIL: screen uses Scaffold directly"
 fi
 
-if grep -q "appBar: AppBar\|return ProgressHUD(" widget/body_*.dart; then
+if grep -q "appBar: AppBar\|return ProgressHUD(" widgets/body_*.dart; then
   echo "FAIL: body widget has AppBar/ProgressHUD"
 fi
 ```

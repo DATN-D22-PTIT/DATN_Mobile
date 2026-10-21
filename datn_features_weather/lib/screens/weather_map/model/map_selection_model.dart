@@ -1,11 +1,10 @@
+import 'package:datn_utilities/index.dart';
+
 import 'map_weather_model.dart';
 
-/// Đối tượng đang chọn trên bản đồ (như `selection.kind` của web).
 enum MapSelectionKind { province, commune, place, location }
 
-/// Thông tin hiển thị ở ghim + callout + bảng chi tiết.
 class MapSelectionModel {
-  /// Mỗi lựa chọn có token riêng: phản hồi muộn của lựa chọn cũ không ghi đè.
   final int token;
   final MapSelectionKind kind;
   final double lat;
@@ -14,11 +13,8 @@ class MapSelectionModel {
   final String? subtitle;
   final String? provinceCode;
 
-  /// Mã xã/phường khi đối tượng chọn ở mức xã (bấm xã, tìm kiếm, định vị).
   final String? communeCode;
 
-  /// 'HOANG_SA' / 'TRUONG_SA' khi chọn quần đảo: chỉ dùng thời tiết tại quần
-  /// đảo, không lấy số liệu đất liền của tỉnh quản lý bù vào.
   final String? specialZone;
   final WeatherMetricsModel? metrics;
   final DateTime? observedAt;
@@ -74,4 +70,65 @@ class MapSelectionModel {
       outsideVietnam: outsideVietnam ?? this.outsideVietnam,
     );
   }
+}
+
+class SovereigntyZone {
+  final String code;
+  final String name;
+  final String subtitle;
+  final String provinceCode;
+
+  final List<double> bounds;
+
+  final double lat;
+  final double lon;
+
+  const SovereigntyZone({
+    required this.code,
+    required this.name,
+    required this.subtitle,
+    required this.provinceCode,
+    required this.bounds,
+    required this.lat,
+    required this.lon,
+  });
+
+  bool contains(double lat, double lon) =>
+      lat >= bounds[0] && lat <= bounds[2] && lon >= bounds[1] && lon <= bounds[3];
+}
+
+const List<SovereigntyZone> kSovereigntyZones = [
+  SovereigntyZone(
+    code: 'HOANG_SA',
+    name: LocaleKeys.mapIslandHoangSa,
+    subtitle: LocaleKeys.mapZoneHoangSa,
+    provinceCode: '48',
+    bounds: [15.5, 110.9, 17.4, 113.2],
+    lat: 16.6,
+    lon: 112.0,
+  ),
+  SovereigntyZone(
+    code: 'TRUONG_SA',
+    name: LocaleKeys.mapIslandTruongSa,
+    subtitle: LocaleKeys.mapZoneTruongSa,
+    provinceCode: '56',
+    bounds: [6.5, 111.2, 12.0, 117.0],
+    lat: 8.6,
+    lon: 111.8,
+  ),
+];
+
+SovereigntyZone? sovereigntyZoneAt(double lat, double lon) {
+  for (final SovereigntyZone z in kSovereigntyZones) {
+    if (z.contains(lat, lon)) return z;
+  }
+  return null;
+}
+
+SovereigntyZone? sovereigntyZoneByCode(String? code) {
+  if (code == null) return null;
+  for (final SovereigntyZone z in kSovereigntyZones) {
+    if (z.code == code) return z;
+  }
+  return null;
 }

@@ -2,7 +2,6 @@ import 'map_weather_model.dart';
 
 double? _toDouble(dynamic v) => v is num ? v.toDouble() : null;
 
-/// Loại kết quả tìm kiếm (thứ tự nhóm hiển thị, như web).
 class SearchItemType {
   SearchItemType._();
 
@@ -15,7 +14,6 @@ class SearchItemType {
   static const List<String> order = [province, commune, landmark, poi, address];
 }
 
-/// Một gợi ý / kết quả của GET /geo/search/suggest và /geo/search.
 class SearchItemModel {
   final String id;
   final String type;
@@ -24,7 +22,6 @@ class SearchItemModel {
   final double lat;
   final double lon;
 
-  /// [minLon, minLat, maxLon, maxLat]
   final List<double>? bbox;
   final String? provinceCode;
   final String? communeCode;
@@ -79,7 +76,6 @@ class SearchResponseModel {
   }
 }
 
-/// GET /geo/reverse và POST /geo/my-location.
 class ReverseGeocodeModel {
   final double lat;
   final double lon;
@@ -131,7 +127,6 @@ class ReverseGeocodeModel {
     );
   }
 
-  /// 'Phường Ba Đình · Hà Nội'
   String? get location {
     final List<String> parts = [
       if ((communeFullName ?? communeName)?.isNotEmpty ?? false)

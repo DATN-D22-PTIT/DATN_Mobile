@@ -1,9 +1,10 @@
+import 'package:datn_utilities/index.dart';
+
 double? _toDouble(dynamic v) => v is num ? v.toDouble() : null;
 
 DateTime? _toDate(dynamic v) =>
     v is String ? DateTime.tryParse(v)?.toLocal() : null;
 
-/// Giá trị một lớp tại một tỉnh (phần tử `values[]` của GET /map/weather).
 class LayerValueModel {
   final String code;
   final double? value;
@@ -69,8 +70,6 @@ class LayerValuesModel {
   }
 }
 
-/// Chỉ số thời tiết hiện tại (`metrics` của /map/weather/all, `weather` của
-/// /geo/reverse). Gió km/h, mưa mm, áp suất hPa.
 class WeatherMetricsModel {
   final double? temp;
   final double? feelsLike;
@@ -120,7 +119,6 @@ class WeatherMetricsModel {
     );
   }
 
-  /// Giá trị theo tên chỉ số của lớp (`metricField`).
   double? valueOf(String field) {
     switch (field) {
       case 'temp':
@@ -146,8 +144,6 @@ class WeatherMetricsModel {
     }
   }
 
-  /// Bổ sung các chỉ số còn trống từ [other] (vd. địa điểm tìm kiếm thiếu
-  /// "cảm giác như" thì lấy theo tỉnh chứa nó).
   WeatherMetricsModel mergeMissing(WeatherMetricsModel? other) {
     if (other == null) return this;
     return WeatherMetricsModel(
@@ -168,8 +164,6 @@ class WeatherMetricsModel {
     );
   }
 
-  /// Dựng chỉ số từ giá trị các lớp bản đồ (key lớp -> giá trị), dùng cho mức
-  /// xã/phường: /map/weather?level=commune trả từng lớp riêng.
   factory WeatherMetricsModel.fromLayers(Map<String, LayerValueModel?> byLayer) {
     return WeatherMetricsModel(
       temp: byLayer['temp']?.value,
@@ -203,7 +197,7 @@ class WeatherMetricsModel {
   }
 }
 
-/// GET /map/weather/all?level=province: chỉ số hiện tại của 34 tỉnh.
+/// GET /map/weather/all?level=province
 class AllWeatherModel {
   final DateTime? observedAt;
   final bool stale;
@@ -236,4 +230,73 @@ class AllWeatherModel {
       byCode: byCode,
     );
   }
+}
+
+String formatTempUnit(double? celsius) =>
+    celsius == null ? '--' : '${celsius.round()}°C';
+
+String formatTempDegree(double? celsius) =>
+    celsius == null ? '--' : '${celsius.round()}°';
+
+String formatPercent(double? value) =>
+    value == null ? '--' : '${value.round()}%';
+
+String formatWindKmh(double? kmh) => kmh == null ? '--' : '${kmh.round()} km/h';
+
+String formatPressureHpa(double? hpa) =>
+    hpa == null ? '--' : '${hpa.round()} hPa';
+
+String formatPrecipMm(double? mm) =>
+    mm == null ? '--' : '${mm.toStringAsFixed(1)} mm';
+
+String formatUvLevel(double? uv) {
+  if (uv == null) return '--';
+  final String level;
+  if (uv < 3) {
+    level = LocaleKeys.uvLevelLow;
+  } else if (uv < 6) {
+    level = LocaleKeys.uvLevelModerate;
+  } else if (uv < 8) {
+    level = LocaleKeys.uvLevelHigh;
+  } else if (uv < 11) {
+    level = LocaleKeys.uvLevelVeryHigh;
+  } else {
+    level = LocaleKeys.uvLevelExtreme;
+  }
+  return '${uv.round()} ($level)';
+}
+
+String? windDirectionShort(double? degrees) {
+  if (degrees == null) return null;
+  final int index = ((((degrees % 360) + 360) % 360) / 45).round() % 8;
+  return LocaleKeys.windDirectionsShort[index];
+}
+
+String windLabel(double? degrees) {
+  final String? dir = windDirectionShort(degrees);
+  return dir == null ? LocaleKeys.mapMetricWind : '${LocaleKeys.mapMetricWind} ($dir)';
+}
+
+String describeWeatherCode(int? code, {bool? isDay}) {
+  if (code == null) return LocaleKeys.wmoUnknown;
+  if (code == 0 && (isDay ?? true)) return LocaleKeys.wmoClearDay;
+  return LocaleKeys.wmo[code] ?? LocaleKeys.wmoUnknown;
+}
+
+String formatDataLine(DateTime? observedAt, String? source) {
+  final String src = (source == null || source.isEmpty) ? LocaleKeys.mapDefaultSource : source;
+  if (observedAt == null) return '${LocaleKeys.mapSource}: $src';
+  String two(int v) => v.toString().padLeft(2, '0');
+  final DateTime t = observedAt;
+  final String time = '${two(t.hour)}:${two(t.minute)}, ${two(t.day)}/${two(t.month)}/${t.year}';
+  return '${LocaleKeys.mapDataAt} $time · ${LocaleKeys.mapSource}: $src';
+}
+
+String formatCalloutLine(WeatherMetricsModel? m) {
+  if (m == null) return '--';
+  final List<String> parts = [
+    if (m.temp != null) formatTempUnit(m.temp),
+    if (m.humidity != null) '${LocaleKeys.mapMetricHumidity} ${formatPercent(m.humidity)}',
+  ];
+  return parts.isEmpty ? '--' : parts.join(' · ');
 }

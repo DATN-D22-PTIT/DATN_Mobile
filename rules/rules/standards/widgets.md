@@ -39,7 +39,7 @@ OneUiDialog.showLoading(context);
 ## State Consumers
 
 ```dart
-SelectorBase<XxxProvider>(
+SelectorBase<XxxRepositories>(
   selector: (ctx, p) => p.status,
   contextParrent: context,
   onRepositorySuccess: (repo) => YourWidget(),
@@ -47,7 +47,7 @@ SelectorBase<XxxProvider>(
 ```
 
 ```dart
-ConsumerBase<XxxProvider>(
+ConsumerBase<XxxRepositories>(
   contextParrent: context,
   onRepositorySuccess: (repo) => YourWidget(),
 )

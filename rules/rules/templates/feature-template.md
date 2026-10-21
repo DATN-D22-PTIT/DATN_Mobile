@@ -16,12 +16,13 @@ Ban Claude cua `.cursor/rules/templates/feature-template.mdc`, da sync voi hard 
 <feature>/
 ├── <feature>_screen.dart
 ├── <feature>_mapping.md
-├── component/
-│   ├── <feature>_provider.dart
+├── repository/
+│   └── <feature>_repositories.dart
+├── service/
 │   └── <feature>_service.dart
 ├── model/
 │   └── <feature>_model.dart
-├── widget/
+├── widgets/
 │   └── body_<feature>_widget.dart
 └── DEVELOPMENT_STATUS.md
 ```
@@ -57,15 +58,15 @@ class FeatureNameService extends BaseService {
 }
 ```
 
-## Provider Template
+## Repository Template
 
 ```dart
 import 'package:vna_utilities/index.dart';
-import 'feature_name_service.dart';
+import '../service/feature_name_service.dart';
 import '../model/feature_name_model.dart';
 
-class FeatureNameProvider extends BaseRepository<FeatureNameService> {
-  FeatureNameProvider(FeatureNameService service) : super(service);
+class FeatureNameRepositories extends BaseRepository<FeatureNameService> {
+  FeatureNameRepositories(FeatureNameService service) : super(service);
 
   List<FeatureNameModel> items = const [];
 
@@ -90,9 +91,9 @@ class FeatureNameProvider extends BaseRepository<FeatureNameService> {
 
 ```dart
 import 'package:vna_utilities/index.dart';
-import 'component/feature_name_provider.dart';
-import 'component/feature_name_service.dart';
-import 'widget/body_feature_name_widget.dart';
+import 'repository/feature_name_repositories.dart';
+import 'service/feature_name_service.dart';
+import 'widgets/body_feature_name_widget.dart';
 
 class FeatureNameScreen extends StatefulWidget {
   const FeatureNameScreen({super.key});
@@ -108,7 +109,7 @@ class _FeatureNameScreenState extends State<FeatureNameScreen> {
     return MultiProvider(
       providers: [
         ChangeNotifierProvider(
-          create: (_) => FeatureNameProvider(FeatureNameService(dio)),
+          create: (_) => FeatureNameRepositories(FeatureNameService(dio)),
         ),
       ],
       child: BaseScreen(
@@ -126,7 +127,7 @@ class _FeatureNameScreenState extends State<FeatureNameScreen> {
 
 ```dart
 import 'package:vna_utilities/index.dart';
-import '../component/feature_name_provider.dart';
+import '../repository/feature_name_repositories.dart';
 
 class BodyFeatureNameWidget extends StatefulWidget {
   const BodyFeatureNameWidget({super.key});
@@ -141,23 +142,23 @@ class _BodyFeatureNameWidgetState extends State<BodyFeatureNameWidget> {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
-      context.read<FeatureNameProvider>().fetchItems();
+      context.read<FeatureNameRepositories>().fetchItems();
     });
   }
 
   @override
   Widget build(BuildContext context) {
-    return SelectorBase<FeatureNameProvider>(
+    return SelectorBase<FeatureNameRepositories>(
       selector: (ctx, p) => p.status,
       contextParrent: context,
       onRepositorySuccess: (repo) {
-        final p = repo as FeatureNameProvider;
+        final p = repo as FeatureNameRepositories;
         return _buildContent(p);
       },
     );
   }
 
-  Widget _buildContent(FeatureNameProvider p) {
+  Widget _buildContent(FeatureNameRepositories p) {
     if (p.items.isEmpty) {
       return Center(
         child: Text(LocaleKeys.noData, style: OneUiText.common),
@@ -203,7 +204,7 @@ case Routes.featureName:
 - Screen dung `BaseScreen`, khong `Scaffold` truc tiep.
 - Body khong co `Scaffold`, `AppBar`, `ProgressHUD`.
 - Service extends `BaseService`, co `_setStreamType`, dung `UrlEOffice.*`.
-- Provider extends `BaseRepository<XxxService>`, khong declare lai `Status status` neu base da co.
+- Repository `XxxRepositories` (folder `repository/`) extends `BaseRepository<XxxService>`, khong declare lai `Status status` neu base da co.
 - Body dung `SelectorBase`.
 - Colors `ColorApp.*`, text `OneUiText.*`, strings `LocaleKeys.*`, URLs `UrlEOffice.*`.
 - Route dang ky dung convention.

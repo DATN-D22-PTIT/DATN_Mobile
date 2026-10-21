@@ -2,9 +2,9 @@ import 'package:datn_utilities/index.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
-import 'component/weather_map_provider.dart';
-import 'component/weather_map_service.dart';
-import 'widget/body_weather_map_widget.dart';
+import 'repository/weather_map_repositories.dart';
+import 'service/weather_map_service.dart';
+import 'widgets/body_weather_map_widget.dart';
 
 class WeatherMapScreen extends StatefulWidget {
   const WeatherMapScreen({super.key});
@@ -14,9 +14,6 @@ class WeatherMapScreen extends StatefulWidget {
 }
 
 class _WeatherMapScreenState extends State<WeatherMapScreen> {
-  /// Bản đồ tràn cả dưới thanh trạng thái và thanh điều hướng của máy:
-  /// hai thanh trong suốt, icon tối (nền bản đồ sáng).
-  /// (`SystemUiOverlayStyle.dark` mặc định tô thanh điều hướng màu đen.)
   static const SystemUiOverlayStyle _overlayStyle = SystemUiOverlayStyle(
     statusBarColor: Colors.transparent,
     statusBarIconBrightness: Brightness.dark,
@@ -34,7 +31,7 @@ class _WeatherMapScreenState extends State<WeatherMapScreen> {
     return MultiProvider(
       providers: [
         ChangeNotifierProvider(
-          create: (_) => WeatherMapProvider(WeatherMapService(_dio)),
+          create: (_) => WeatherMapRepositories(WeatherMapService(_dio)),
         ),
       ],
       child: const AnnotatedRegion<SystemUiOverlayStyle>(

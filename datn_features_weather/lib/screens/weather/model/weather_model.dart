@@ -1,7 +1,6 @@
 import 'forecast_model.dart';
 import 'location_model.dart';
 
-/// Model tổng hợp phục vụ UI màn Dự báo.
 class WeatherModel {
   final LocationModel location;
   final HourlyItemModel? current;

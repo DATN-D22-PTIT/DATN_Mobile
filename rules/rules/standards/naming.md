@@ -7,20 +7,21 @@ Ban Claude cua `.cursor/rules/standards/naming.mdc`.
 | Type | Pattern | Example |
 |---|---|---|
 | Screen | `*_screen.dart` | `home_office_screen.dart` |
-| Provider | `*_provider.dart` | `home_office_provider.dart` |
+| Repository (feature) | `*_repositories.dart` trong `repository/` | `home_office_repositories.dart` |
 | Service | `*_service.dart` | `home_office_service.dart` |
-| Repository | `*_res.dart` or `*_repositories.dart` | `document_list_res.dart` |
+| Provider (global) | `*_provider.dart` | `app_provider.dart` |
 | Model | `*_model.dart` | `count_menu_model.dart` |
 | Body widget | `body_*_widget.dart` | `body_home_office_widget.dart` |
 | Item widget | `item_*.dart` | `item_document.dart` |
-| Component dir | `component/` or `components/` | `component/` |
+| Feature dirs | `model/`, `repository/`, `service/`, `widgets/` | `repository/` |
 
 ## Class Names
 
 | Type | Pattern | Example |
 |---|---|---|
 | Screen | `XxxScreen` | `HomeOfficeScreen` |
-| Provider | `XxxProvider` | `HomeOfficeProvider` |
+| Repository (feature) | `XxxRepositories` | `HomeOfficeRepositories` |
+| Provider (global) | `XxxProvider` | `AppProvider` |
 | Service | `XxxService` | `HomeOfficeService` |
 | Model | `XxxModel` | `CountMenuModel` |
 | Body widget | `BodyXxxWidget` | `BodyHomeOfficeWidget` |
