@@ -16,6 +16,10 @@ dependencies:
   geolocator: '>=12.0.0 <16.0.0'
   # Icon SVG xuất từ Figma (assets/svgs).
   flutter_svg: ^2.2.0
+  # Lưu access / refresh token đăng nhập.
+  shared_preferences: ^2.3.0
+  # Đăng nhập Google native, lấy ID token gửi authen-service.
+  google_sign_in: ^7.2.0
 
 dev_dependencies:
   flutter_test:

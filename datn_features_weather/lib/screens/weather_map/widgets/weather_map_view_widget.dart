@@ -722,7 +722,7 @@ class _WeatherMapViewWidgetState extends State<WeatherMapViewWidget> {
       if (!mounted) return;
       context.read<WeatherMapRepositories>().consumeNotice();
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(notice, style: OneUiText.mapNotice)),
+        SnackBar(content: Text(notice, style: OneUiText.toast)),
       );
     });
   }

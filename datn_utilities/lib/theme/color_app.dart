@@ -47,42 +47,42 @@ class ColorApp {
   static const Color weatherNightMid = Color(0xFF0B1C3A);
   static const Color weatherNightBottom = Color(0xFF1E3560);
 
-  // Nhiều mây
-  static const Color weatherCloudyDayTop = Color(0xFF5C7899);
-  static const Color weatherCloudyDayMid = Color(0xFF8AA6C0);
-  static const Color weatherCloudyDayBottom = Color(0xFFC2D4E3);
+  // Nhiều mây (ban ngày cùng họ xanh với Figma Dự báo, đậm dần theo thời tiết xấu)
+  static const Color weatherCloudyDayTop = Color(0xFF2B67B0);
+  static const Color weatherCloudyDayMid = Color(0xFF6A9ED3);
+  static const Color weatherCloudyDayBottom = Color(0xFFC4DDF1);
   static const Color weatherCloudyNightTop = Color(0xFF0E1826);
   static const Color weatherCloudyNightMid = Color(0xFF1E2E42);
   static const Color weatherCloudyNightBottom = Color(0xFF354A64);
 
   // Mưa
-  static const Color weatherRainDayTop = Color(0xFF47596E);
-  static const Color weatherRainDayMid = Color(0xFF637D95);
-  static const Color weatherRainDayBottom = Color(0xFF93A8BC);
+  static const Color weatherRainDayTop = Color(0xFF2A4F80);
+  static const Color weatherRainDayMid = Color(0xFF4F7AAD);
+  static const Color weatherRainDayBottom = Color(0xFF9BBADA);
   static const Color weatherRainNightTop = Color(0xFF080E17);
   static const Color weatherRainNightMid = Color(0xFF142230);
   static const Color weatherRainNightBottom = Color(0xFF24394E);
 
   // Mưa dông
-  static const Color weatherThunderDayTop = Color(0xFF2A3040);
-  static const Color weatherThunderDayMid = Color(0xFF3E4860);
-  static const Color weatherThunderDayBottom = Color(0xFF5C6A85);
+  static const Color weatherThunderDayTop = Color(0xFF1B2D4F);
+  static const Color weatherThunderDayMid = Color(0xFF34507A);
+  static const Color weatherThunderDayBottom = Color(0xFF6884A8);
   static const Color weatherThunderNightTop = Color(0xFF05070D);
   static const Color weatherThunderNightMid = Color(0xFF0F1522);
   static const Color weatherThunderNightBottom = Color(0xFF1E2836);
 
   // Sương mù
-  static const Color weatherFogDayTop = Color(0xFF93A1AE);
-  static const Color weatherFogDayMid = Color(0xFFB7C1CB);
-  static const Color weatherFogDayBottom = Color(0xFFDAE0E5);
+  static const Color weatherFogDayTop = Color(0xFF6E8DB0);
+  static const Color weatherFogDayMid = Color(0xFFA3BCD5);
+  static const Color weatherFogDayBottom = Color(0xFFDCE7F1);
   static const Color weatherFogNightTop = Color(0xFF161C22);
   static const Color weatherFogNightMid = Color(0xFF26313B);
   static const Color weatherFogNightBottom = Color(0xFF3D4A55);
 
   // Tuyết
-  static const Color weatherSnowDayTop = Color(0xFF8397AD);
-  static const Color weatherSnowDayMid = Color(0xFFB0C0D0);
-  static const Color weatherSnowDayBottom = Color(0xFFE1E9F0);
+  static const Color weatherSnowDayTop = Color(0xFF5C88BD);
+  static const Color weatherSnowDayMid = Color(0xFF9BBBDF);
+  static const Color weatherSnowDayBottom = Color(0xFFE3EEF8);
   static const Color weatherSnowNightTop = Color(0xFF101A2B);
   static const Color weatherSnowNightMid = Color(0xFF1F2E45);
   static const Color weatherSnowNightBottom = Color(0xFF354E6B);
@@ -146,4 +146,59 @@ class ColorApp {
   static const Color mapTextShadow = Color(0x66000000);
   static const Color mapSovereigntyLabel = Color(0xFF0B3C5D);
   static const Color mapSovereigntyHalo = Color(0xE6FFFFFF);
+
+  // Toast (SnackBar) toàn app: nền xanh ngọc đậm, chữ trắng.
+  static const Color toastBackground = Color(0xFF0F766E);
+
+  // Màn Tài khoản
+  static const Color accountBackground = Color(0xFFF7FAFC);
+  static const Color accountTextPrimary = Color(0xFF011D35);
+  static const Color accountTextStrong = Color(0xFF102A43);
+  static const Color accountTextMuted = Color(0xFF627D98);
+  static const Color accountBorder = Color(0xFFDCE7EF);
+  static const Color accountCardTop = Color(0xFF0B8F8E);
+  static const Color accountCardBottom = Color(0xFF14B8B5);
+  static const Color accountCardEmail = Color(0xFFD6FBFA);
+  static const Color accountCardDecor = Color(0x0FFFFFFF);
+  static const Color accountAvatarBg = Color(0x40FFFFFF);
+  static const Color accountPillBg = Color(0x38FFFFFF);
+  static const Color accountAccent = Color(0xFF0EA5A4);
+  static const Color accountIconTealBg = Color(0xFFEEF4FF);
+  static const Color accountIconAmber = Color(0xFFF59E0B);
+  static const Color accountIconAmberBg = Color(0xFFFEF3C7);
+  static const Color accountIconBlue = Color(0xFF3B82F6);
+  static const Color accountIconRed = Color(0xFFEF4444);
+  static const Color accountIconRedBg = Color(0xFFFEE2E2);
+  static const Color accountScrim = Color(0x73031019);
+  static const Color accountPopupShadow = Color(0x2E061A2A);
+  static const Color accountPopupIconBg = Color(0xFFE7F7F7);
+  static const Color accountButtonShadow = Color(0x400EA5A4);
+  static const Color accountCloseBg = Color(0xFFF1F5F9);
+  static const Color accountCloseIcon = Color(0xFF475569);
+  static const Color accountHint = Color(0xFF94A3B8);
+  static const Color accountFieldDisabledBg = Color(0xFFEEF4FF);
+  static const Color accountDivider = Color(0xFFEEF2F6);
+  static const Color accountSuccess = Color(0xFF0E9F6E);
+  static const Color accountSuccessBg = Color(0xFFDEF7EC);
+  static const Color accountError = Color(0xFFDC2626);
+  static const Color accountInfoText = Color(0xFF0B6E6D);
+  static const Color accountButtonDisabled = Color(0xFFB7E4E3);
+  static const Color accountTableHeadBg = Color(0xFFF7FAFC);
+
+  // Màn Đăng nhập / Đăng ký
+  static const Color authBgTop = Color(0xFF0A6B6A);
+  static const Color authBgMid = Color(0xFF12A9A4);
+  static const Color authBgBottom = Color(0xFF63C7E2);
+  static const Color authDecorStrong = Color(0x14FFFFFF);
+  static const Color authDecorSoft = Color(0x0DFFFFFF);
+  static const Color authGlass = Color(0x33FFFFFF);
+  static const Color authSubtitle = Color(0xFFD6FBFA);
+  static const Color authLabel = Color(0xFF627D98);
+  static const Color authFieldBg = Color(0xFFF7FAFC);
+  static const Color authBorder = Color(0xFFDCE7EF);
+  static const Color authHint = Color(0xFF94A3B8);
+  static const Color authText = Color(0xFF102A43);
+  static const Color authAccent = Color(0xFF0EA5A4);
+  static const Color authButtonShadow = Color(0x470EA5A4);
+  static const Color authError = Color(0xFFEF4444);
 }

@@ -2,6 +2,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 
 import '../../resources/api_url.dart';
+import 'auth_interceptor.dart';
 
 class DioClient {
   DioClient._();
@@ -40,6 +41,12 @@ class DioClient {
       ),
     );
 
+    // Token + quy ước 403 = hết hạn cho mọi API của api-gateway.
+    final String gatewayUrl = baseUrl ?? UrlDatn.baseUrl;
+    if (gatewayUrl == UrlDatn.baseUrl) {
+      dio.interceptors.add(AuthInterceptor(gatewayUrl));
+    }
+
     return dio;
   }
 
@@ -47,8 +54,28 @@ class DioClient {
     if (!kDebugMode) return;
     debugPrint('[API] > ${options.method} ${options.uri}');
     if (options.data != null) {
-      debugPrint('[API]   body: ${options.data}');
+      debugPrint('[API]   body: ${_masked(options.data)}');
     }
+  }
+
+  /// Không log mật khẩu / token (rules: security).
+  static const Set<String> _sensitiveKeys = {
+    'password',
+    'confirmPassword',
+    'currentPassword',
+    'newPassword',
+    'refreshToken',
+    'accessToken',
+    'idToken',
+    'code',
+  };
+
+  static Object? _masked(Object? data) {
+    if (data is! Map) return data;
+    return {
+      for (final MapEntry<dynamic, dynamic> e in data.entries)
+        e.key: _sensitiveKeys.contains(e.key) ? '***' : e.value,
+    };
   }
 
   static void _logResponse(Response<dynamic> response) {

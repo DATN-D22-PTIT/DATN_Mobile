@@ -35,6 +35,16 @@ class UrlDatn {
   static const String geoReverse = '/geo/reverse';
   static const String geoMyLocation = '/geo/my-location';
 
+  // Module 6 - tài khoản (authen-service)
+  static const String authLogin = '/auth/login';
+  static const String authRegister = '/auth/register';
+  static const String authGoogleToken = '/auth/oauth2/google/token';
+  static const String authMe = '/auth/me';
+  static const String authRefresh = '/auth/refresh';
+  static const String authLogout = '/auth/logout';
+  static const String authChangePassword = '/auth/change-password';
+  static const String authMyAuditLogs = '/auth/me/audit-logs';
+
   /// Đổi đường dẫn tương đối của gateway (vd. `/api/v1/map/style.json`) thành
   /// URL tuyệt đối theo host của [baseUrl]; URL tuyệt đối giữ nguyên.
   static String resolve(String path) {

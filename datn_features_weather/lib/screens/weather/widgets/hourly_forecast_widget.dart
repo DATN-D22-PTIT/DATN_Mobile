@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 
 import '../model/forecast_model.dart';
 import 'weather_condition_icon.dart';
+import 'weather_glass_card.dart';
 
 class HourlyForecastWidget extends StatelessWidget {
   final List<HourlyItemModel> items;
@@ -16,13 +17,8 @@ class HourlyForecastWidget extends StatelessWidget {
     return GestureDetector(
       onTap: onTap,
       behavior: HitTestBehavior.opaque,
-      child: Container(
+      child: WeatherGlassCard(
         padding: const EdgeInsets.fromLTRB(16, 12, 16, 14),
-        decoration: BoxDecoration(
-          color: ColorApp.weatherCardOverlay,
-          borderRadius: BorderRadius.circular(22),
-          border: Border.all(color: ColorApp.weatherCardBorder),
-        ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [

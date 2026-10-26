@@ -27,4 +27,32 @@ class AppSvgs {
   static const String sliders = '$_dir/ic_sliders.svg';
   static const String barChart = '$_dir/ic_bar_chart_2.svg';
   static const String user = '$_dir/ic_user.svg';
+
+  // Tài khoản
+  static const String lock = '$_dir/ic_lock.svg';
+  static const String refreshCw = '$_dir/ic_refresh_cw.svg';
+  static const String logOut = '$_dir/ic_log_out.svg';
+  static const String chevronRight = '$_dir/ic_chevron_right.svg';
+  static const String close = '$_dir/ic_x.svg';
+
+  // Đăng nhập / Đăng ký
+  static const String mail = '$_dir/ic_mail.svg';
+  static const String eye = '$_dir/ic_eye.svg';
+  static const String check = '$_dir/ic_check.svg';
+  static const String chevronLeft = '$_dir/ic_chevron_left.svg';
+  static const String google = '$_dir/ic_google.svg';
+  static const String phone = '$_dir/ic_phone.svg';
+  static const String briefcase = '$_dir/ic_briefcase.svg';
+  static const String shield = '$_dir/ic_shield.svg';
+  static const String key = '$_dir/ic_key.svg';
+  static const String info = '$_dir/ic_info.svg';
+  static const String checkCircle = '$_dir/ic_check_circle.svg';
+  static const String circle = '$_dir/ic_circle.svg';
+  static const String link = '$_dir/ic_link.svg';
+  static const String logIn = '$_dir/ic_log_in.svg';
+  static const String edit = '$_dir/ic_edit.svg';
+  static const String userPlus = '$_dir/ic_user_plus.svg';
+  static const String userCheck = '$_dir/ic_user_check.svg';
+  static const String filter = '$_dir/ic_filter.svg';
+  static const String chevronDown = '$_dir/ic_chevron_down.svg';
 }

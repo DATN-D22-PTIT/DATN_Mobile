@@ -2,6 +2,7 @@ import 'package:datn_utilities/index.dart';
 import 'package:flutter/material.dart';
 
 import '../model/forecast_model.dart';
+import 'weather_glass_card.dart';
 
 class MetricGridWidget extends StatelessWidget {
   final HourlyItemModel? current;
@@ -54,14 +55,10 @@ class _MetricTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Expanded(
-      child: Container(
+      child: WeatherGlassCard(
         height: 60,
+        radius: 16,
         padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 10),
-        decoration: BoxDecoration(
-          color: ColorApp.weatherCardOverlay,
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: ColorApp.weatherCardBorder),
-        ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           mainAxisAlignment: MainAxisAlignment.spaceBetween,

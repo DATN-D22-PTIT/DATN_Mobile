@@ -13,6 +13,15 @@ class OneUiText {
   static const String fontFamily = 'packages/datn_utilities/Inter';
 
   // Chung
+  /// Chữ trong toast (SnackBar), dùng cùng ColorApp.toastBackground.
+  static const TextStyle toast = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 13.5,
+    fontWeight: FontWeight.w500,
+    height: 1.35,
+    color: ColorApp.white,
+  );
+
   static const TextStyle common = TextStyle(
     fontFamily: fontFamily,
     fontSize: 14,
@@ -372,13 +381,6 @@ class OneUiText {
     color: ColorApp.mapTextMuted,
   );
 
-  static const TextStyle mapNotice = TextStyle(
-    fontFamily: fontFamily,
-    fontSize: 13,
-    fontWeight: FontWeight.w500,
-    color: ColorApp.white,
-  );
-
   static const TextStyle mapSuggestGroup = TextStyle(
     fontFamily: fontFamily,
     fontSize: 10,
@@ -422,5 +424,551 @@ class OneUiText {
       Shadow(color: ColorApp.mapSovereigntyHalo, blurRadius: 3),
       Shadow(color: ColorApp.mapSovereigntyHalo, blurRadius: 3),
     ],
+  );
+
+  // Màn Tài khoản
+  static const TextStyle accountTitle = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 20,
+    fontWeight: FontWeight.w700,
+    color: ColorApp.accountTextPrimary,
+  );
+
+  static const TextStyle accountInitials = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 22,
+    fontWeight: FontWeight.w700,
+    color: ColorApp.white,
+  );
+
+  static const TextStyle accountName = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 17,
+    fontWeight: FontWeight.w700,
+    color: ColorApp.white,
+  );
+
+  static const TextStyle accountEmail = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 11,
+    fontWeight: FontWeight.w500,
+    color: ColorApp.accountCardEmail,
+  );
+
+  static const TextStyle accountRolePill = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 10.5,
+    fontWeight: FontWeight.w600,
+    color: ColorApp.white,
+  );
+
+  static const TextStyle accountStatLabel = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 10,
+    fontWeight: FontWeight.w500,
+    color: ColorApp.accountTextMuted,
+  );
+
+  static const TextStyle accountStatValue = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 11.5,
+    fontWeight: FontWeight.w600,
+    color: ColorApp.accountTextPrimary,
+  );
+
+  static const TextStyle accountMenuTitle = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 13,
+    fontWeight: FontWeight.w600,
+    color: ColorApp.accountTextStrong,
+  );
+
+  static const TextStyle accountMenuSubtitle = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 10.5,
+    fontWeight: FontWeight.w500,
+    color: ColorApp.accountTextMuted,
+  );
+
+  static const TextStyle accountPopupTitle = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 17,
+    fontWeight: FontWeight.w700,
+    color: ColorApp.accountTextStrong,
+  );
+
+  static const TextStyle accountPopupDesc = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 12.5,
+    fontWeight: FontWeight.w500,
+    height: 1.44,
+    color: ColorApp.accountTextMuted,
+  );
+
+  static const TextStyle accountPopupButton = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 14.5,
+    fontWeight: FontWeight.w600,
+    color: ColorApp.white,
+  );
+
+  static const TextStyle accountPopupLater = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 13,
+    fontWeight: FontWeight.w500,
+    color: ColorApp.accountTextMuted,
+  );
+
+  // Màn con Tài khoản (Thông tin cá nhân, Đổi mật khẩu, Lịch sử hoạt động)
+  static const TextStyle accountSubTitle = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 18,
+    fontWeight: FontWeight.w700,
+    color: ColorApp.accountTextPrimary,
+  );
+
+  static const TextStyle accountSubCaption = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 11.5,
+    fontWeight: FontWeight.w500,
+    color: ColorApp.accountTextMuted,
+  );
+
+  static const TextStyle accountSectionLabel = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 10,
+    fontWeight: FontWeight.w600,
+    letterSpacing: 0.4,
+    color: ColorApp.accountTextMuted,
+  );
+
+  static const TextStyle accountFieldLabel = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 11.5,
+    fontWeight: FontWeight.w500,
+    color: ColorApp.accountTextMuted,
+  );
+
+  static const TextStyle accountFieldText = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 14,
+    fontWeight: FontWeight.w600,
+    color: ColorApp.accountTextStrong,
+  );
+
+  static const TextStyle accountFieldHint = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 14,
+    fontWeight: FontWeight.w500,
+    color: ColorApp.accountHint,
+  );
+
+  static const TextStyle accountFieldDisabled = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 14,
+    fontWeight: FontWeight.w600,
+    color: ColorApp.accountTextMuted,
+  );
+
+  static const TextStyle accountHelper = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 11,
+    fontWeight: FontWeight.w500,
+    height: 1.4,
+    color: ColorApp.accountTextMuted,
+  );
+
+  static const TextStyle accountFieldError = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 11,
+    fontWeight: FontWeight.w500,
+    color: ColorApp.accountError,
+  );
+
+  static const TextStyle accountButton = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 15,
+    fontWeight: FontWeight.w600,
+    color: ColorApp.white,
+  );
+
+  static const TextStyle accountTextButton = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 13,
+    fontWeight: FontWeight.w600,
+    color: ColorApp.accountTextMuted,
+  );
+
+  static const TextStyle accountRuleOk = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 12.5,
+    fontWeight: FontWeight.w600,
+    color: ColorApp.accountTextStrong,
+  );
+
+  static const TextStyle accountRuleTodo = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 12.5,
+    fontWeight: FontWeight.w500,
+    color: ColorApp.accountTextMuted,
+  );
+
+  static const TextStyle accountNote = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 11.5,
+    fontWeight: FontWeight.w500,
+    height: 1.45,
+    color: ColorApp.accountTextMuted,
+  );
+
+  static const TextStyle accountInfo = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 12,
+    fontWeight: FontWeight.w500,
+    height: 1.4,
+    color: ColorApp.accountInfoText,
+  );
+
+  static const TextStyle accountFormError = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 12,
+    fontWeight: FontWeight.w500,
+    height: 1.4,
+    color: ColorApp.accountError,
+  );
+
+  static const TextStyle accountSummaryName = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 15,
+    fontWeight: FontWeight.w700,
+    color: ColorApp.accountTextStrong,
+  );
+
+  static const TextStyle accountSummaryMeta = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 11.5,
+    fontWeight: FontWeight.w500,
+    color: ColorApp.accountTextMuted,
+  );
+
+  static const TextStyle accountSummaryInitials = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 16,
+    fontWeight: FontWeight.w700,
+    color: ColorApp.white,
+  );
+
+  static const TextStyle accountPillAccent = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 10.5,
+    fontWeight: FontWeight.w600,
+    color: ColorApp.accountAccent,
+  );
+
+  static const TextStyle accountPillSuccess = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 10,
+    fontWeight: FontWeight.w600,
+    color: ColorApp.accountSuccess,
+  );
+
+  static const TextStyle accountPillError = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 10,
+    fontWeight: FontWeight.w600,
+    color: ColorApp.accountError,
+  );
+
+  static const TextStyle accountRoleChip = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 11.5,
+    fontWeight: FontWeight.w600,
+    color: ColorApp.accountTextStrong,
+  );
+
+  static const TextStyle accountChip = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 12,
+    fontWeight: FontWeight.w600,
+    color: ColorApp.accountTextStrong,
+  );
+
+  static const TextStyle accountChipActive = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 12,
+    fontWeight: FontWeight.w600,
+    color: ColorApp.accountAccent,
+  );
+
+  static const TextStyle accountGroupLabel = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 10,
+    fontWeight: FontWeight.w600,
+    letterSpacing: 0.4,
+    color: ColorApp.accountTextMuted,
+  );
+
+  static const TextStyle accountItemTitle = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 13,
+    fontWeight: FontWeight.w600,
+    color: ColorApp.accountTextStrong,
+  );
+
+  static const TextStyle accountItemSub = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 11,
+    fontWeight: FontWeight.w500,
+    color: ColorApp.accountTextMuted,
+  );
+
+  static const TextStyle accountItemTime = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 11,
+    fontWeight: FontWeight.w500,
+    color: ColorApp.accountTextMuted,
+  );
+
+  static const TextStyle accountEmpty = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 13,
+    fontWeight: FontWeight.w500,
+    color: ColorApp.accountTextMuted,
+  );
+
+  static const TextStyle accountSheetTitle = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 17,
+    fontWeight: FontWeight.w700,
+    color: ColorApp.accountTextStrong,
+  );
+
+  static const TextStyle accountOptionText = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 14,
+    fontWeight: FontWeight.w500,
+    color: ColorApp.accountTextStrong,
+  );
+
+  static const TextStyle accountOptionSelected = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 14,
+    fontWeight: FontWeight.w600,
+    color: ColorApp.accountAccent,
+  );
+
+  static const TextStyle accountFactLabel = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 12,
+    fontWeight: FontWeight.w500,
+    color: ColorApp.accountTextMuted,
+  );
+
+  static const TextStyle accountFactValue = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 12,
+    fontWeight: FontWeight.w600,
+    color: ColorApp.accountTextStrong,
+  );
+
+  static const TextStyle accountDiffHead = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 11,
+    fontWeight: FontWeight.w600,
+    color: ColorApp.accountTextMuted,
+  );
+
+  static const TextStyle accountDiffField = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 12,
+    fontWeight: FontWeight.w600,
+    color: ColorApp.accountTextStrong,
+  );
+
+  static const TextStyle accountDiffBefore = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 12,
+    fontWeight: FontWeight.w500,
+    color: ColorApp.accountHint,
+  );
+
+  static const TextStyle accountDiffAfter = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 12,
+    fontWeight: FontWeight.w600,
+    color: ColorApp.accountSuccess,
+  );
+
+  static const TextStyle accountCloseButton = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 15,
+    fontWeight: FontWeight.w600,
+    color: ColorApp.accountTextStrong,
+  );
+
+  // Màn Đăng nhập / Đăng ký
+  static const TextStyle authBrand = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 20,
+    fontWeight: FontWeight.w700,
+    color: ColorApp.white,
+  );
+
+  static const TextStyle authBrandSub = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 12,
+    fontWeight: FontWeight.w500,
+    color: ColorApp.authSubtitle,
+  );
+
+  static const TextStyle authTitle = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 30,
+    fontWeight: FontWeight.w700,
+    color: ColorApp.white,
+  );
+
+  static const TextStyle authSubtitle = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 13,
+    fontWeight: FontWeight.w500,
+    color: ColorApp.authSubtitle,
+  );
+
+  static const TextStyle authRegisterTitle = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 26,
+    fontWeight: FontWeight.w700,
+    color: ColorApp.white,
+  );
+
+  static const TextStyle authRegisterSubtitle = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 12,
+    fontWeight: FontWeight.w500,
+    color: ColorApp.authSubtitle,
+  );
+
+  static const TextStyle authLabel = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 11.5,
+    fontWeight: FontWeight.w600,
+    color: ColorApp.authLabel,
+  );
+
+  static const TextStyle authInput = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 14,
+    fontWeight: FontWeight.w400,
+    color: ColorApp.authText,
+  );
+
+  static const TextStyle authHint = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 14,
+    fontWeight: FontWeight.w400,
+    color: ColorApp.authHint,
+  );
+
+  static const TextStyle authInputCompact = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 13,
+    fontWeight: FontWeight.w500,
+    color: ColorApp.authText,
+  );
+
+  static const TextStyle authHintCompact = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 13,
+    fontWeight: FontWeight.w500,
+    color: ColorApp.authHint,
+  );
+
+  static const TextStyle authCheckLabel = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 12.5,
+    fontWeight: FontWeight.w500,
+    color: ColorApp.authText,
+  );
+
+  static const TextStyle authLink = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 12.5,
+    fontWeight: FontWeight.w600,
+    color: ColorApp.authAccent,
+  );
+
+  static const TextStyle authLinkBold = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 12.5,
+    fontWeight: FontWeight.w700,
+    color: ColorApp.authAccent,
+  );
+
+  static const TextStyle authMuted = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 12.5,
+    fontWeight: FontWeight.w500,
+    color: ColorApp.authLabel,
+  );
+
+  static const TextStyle authButton = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 15,
+    fontWeight: FontWeight.w600,
+    color: ColorApp.white,
+  );
+
+  static const TextStyle authDivider = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 11.5,
+    fontWeight: FontWeight.w500,
+    color: ColorApp.authLabel,
+  );
+
+  static const TextStyle authGoogle = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 14.5,
+    fontWeight: FontWeight.w600,
+    color: ColorApp.authText,
+  );
+
+  static const TextStyle authTerms = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 11,
+    fontWeight: FontWeight.w400,
+    height: 1.45,
+    color: ColorApp.authHint,
+  );
+
+  static const TextStyle authSecurity = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 11,
+    fontWeight: FontWeight.w500,
+    color: ColorApp.authHint,
+  );
+
+  static const TextStyle authFieldError = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 11,
+    fontWeight: FontWeight.w500,
+    color: ColorApp.authError,
+  );
+
+  static const TextStyle authFormError = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 12,
+    fontWeight: FontWeight.w500,
+    height: 1.4,
+    color: ColorApp.authError,
+  );
+
+  // Màn Khởi động
+  static const TextStyle splashMessage = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 14,
+    fontWeight: FontWeight.w500,
+    height: 1.4,
+    color: ColorApp.authSubtitle,
   );
 }

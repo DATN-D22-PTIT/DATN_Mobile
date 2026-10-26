@@ -52,7 +52,11 @@ class _WeatherSceneState extends State<WeatherScene>
     final HourlyItemModel? current = widget.current;
     final WeatherFamily family = weatherFamilyOf(current?.condition.code ?? '');
     final bool isDay = current?.isDay ?? true;
-    final List<Color> gradient = weatherGradientFor(current);
+    // Trời ít mây: nền trời quang + mặt trời + mây mềm (giống Figma Dự báo).
+    final bool partly = current?.condition.code == 'PARTLY_CLOUDY';
+    final List<Color> gradient = partly
+        ? weatherGradientOf(weatherPhaseOf(current))
+        : weatherGradientFor(current);
 
     return SizedBox.expand(
       child: Stack(
@@ -76,6 +80,7 @@ class _WeatherSceneState extends State<WeatherScene>
                 painter: _ScenePainter(
                   family: family,
                   isDay: isDay,
+                  partly: partly,
                   data: _data,
                   animation: _controller,
                 ),
@@ -201,13 +206,12 @@ class _SceneData {
       stormClouds: stormClouds,
       drops: List.generate(
         90,
-        (_) => _Drop(
-            r(), r(), 24 + r() * 10, 12 + r() * 16, 0.16 + r() * 0.24),
+        (_) => _Drop(r(), r(), 24 + r() * 10, 12 + r() * 16, 0.16 + r() * 0.24),
       ),
       flakes: List.generate(
         70,
-        (_) => _Flake(
-            r(), r(), 4 + r() * 3, 1.2 + r() * 2.2, 6 + r() * 14, cycles(6) * 1.0),
+        (_) => _Flake(r(), r(), 4 + r() * 3, 1.2 + r() * 2.2, 6 + r() * 14,
+            cycles(6) * 1.0),
       ),
       stars: List.generate(
         80,
@@ -216,8 +220,8 @@ class _SceneData {
       ),
       fog: List.generate(
         7,
-        (_) => _FogBand(0.1 + r() * 0.85, r(), cycles(2) * 1.0,
-            110 + r() * 150, 0.10 + r() * 0.16),
+        (_) => _FogBand(0.1 + r() * 0.85, r(), cycles(2) * 1.0, 110 + r() * 150,
+            0.10 + r() * 0.16),
       ),
       bolt: bolt,
     );
@@ -227,41 +231,52 @@ class _SceneData {
 class _ScenePainter extends CustomPainter {
   final WeatherFamily family;
   final bool isDay;
+  final bool partly;
   final _SceneData data;
   final Animation<double> animation;
 
   _ScenePainter({
     required this.family,
     required this.isDay,
+    required this.partly,
     required this.data,
     required this.animation,
   }) : super(repaint: animation);
 
+  /// Mây dày ban ngày nhạt bớt để chữ trắng phía trên vẫn đọc rõ.
+  double get _stormBoost => isDay ? 0.55 : 1.0;
+
   @override
   void paint(Canvas canvas, Size size) {
     final double t = animation.value;
+    if (isDay) _paintDecor(canvas, size);
     switch (family) {
       case WeatherFamily.clear:
         if (isDay) {
-          _paintClouds(canvas, size, t, data.clouds, thin: 0.3);
+          // Mặt trời phía sau, mây mềm trôi phía trước (thứ tự lớp như Figma).
           _paintSun(canvas, size, t);
+          _paintClouds(canvas, size, t, data.clouds, thin: 0.45, boost: 2.6);
         } else {
           _paintStars(canvas, size, t);
           _paintShootingStars(canvas, size, t);
           _paintMoon(canvas, size);
-          _paintClouds(canvas, size, t, data.clouds,
-              faint: true, thin: 0.3);
+          _paintClouds(canvas, size, t, data.clouds, faint: true, thin: 0.3);
         }
         break;
       case WeatherFamily.cloudy:
-        _paintClouds(canvas, size, t, data.stormClouds);
+        if (partly && isDay) {
+          _paintSun(canvas, size, t, strength: 0.85);
+          _paintClouds(canvas, size, t, data.clouds, thin: 0.45, boost: 2.4);
+        } else {
+          _paintClouds(canvas, size, t, data.stormClouds, boost: _stormBoost);
+        }
         break;
       case WeatherFamily.rain:
-        _paintClouds(canvas, size, t, data.stormClouds);
+        _paintClouds(canvas, size, t, data.stormClouds, boost: _stormBoost);
         _paintRain(canvas, size, t);
         break;
       case WeatherFamily.thunder:
-        _paintClouds(canvas, size, t, data.stormClouds);
+        _paintClouds(canvas, size, t, data.stormClouds, boost: _stormBoost);
         _paintRain(canvas, size, t);
         _paintLightning(canvas, size, t);
         break;
@@ -270,53 +285,54 @@ class _ScenePainter extends CustomPainter {
         _paintClouds(canvas, size, t, data.stormClouds, faint: true);
         break;
       case WeatherFamily.snow:
-        _paintClouds(canvas, size, t, data.stormClouds);
+        _paintClouds(canvas, size, t, data.stormClouds, boost: _stormBoost);
         _paintSnow(canvas, size, t);
         break;
     }
-    _paintVignette(canvas, size);
+    // Ban ngày không tối góc (Figma); ban đêm giữ để sao / trăng nổi hơn.
+    if (!isDay) _paintVignette(canvas, size);
   }
 
-  void _paintSun(Canvas canvas, Size size, double t) {
-    final Offset center = Offset(size.width * 0.80, size.height * 0.15);
+  /// Ba vòng sáng mờ trang trí (trắng 5-8%), vị trí theo khung Figma 393x852.
+  void _paintDecor(Canvas canvas, Size size) {
+    const List<List<double>> rings = [
+      [0.903, 0.059, 0.356, 0.08],
+      [0.076, 0.775, 0.254, 0.06],
+      [0.840, 0.722, 0.191, 0.05],
+    ];
+    final Paint paint = Paint();
+    for (final List<double> r in rings) {
+      paint.color = ColorApp.weatherStar.withValues(alpha: r[3]);
+      canvas.drawCircle(Offset(r[0] * size.width, r[1] * size.height),
+          r[2] * size.width, paint);
+    }
+  }
+
+  void _paintSun(Canvas canvas, Size size, double t, {double strength = 1}) {
+    final Offset center = Offset(size.width * 0.80, size.height * 0.146);
     final double pulse = 0.98 + 0.02 * math.sin(t * 2 * math.pi);
 
-    final double glowR = size.width * 0.80 * pulse;
+    final double glowR = size.width * 0.62 * pulse;
     canvas.drawCircle(
       center,
       glowR,
       Paint()
         ..shader = RadialGradient(
           colors: [
-            ColorApp.weatherSun.withValues(alpha: 0.55),
-            ColorApp.weatherSun.withValues(alpha: 0.22),
+            ColorApp.weatherSun.withValues(alpha: 0.5 * strength),
+            ColorApp.weatherSun.withValues(alpha: 0.26 * strength),
             ColorApp.weatherSun.withValues(alpha: 0.0),
           ],
-          stops: const [0.0, 0.32, 1.0],
+          stops: const [0.0, 0.38, 1.0],
         ).createShader(Rect.fromCircle(center: center, radius: glowR)),
     );
 
-    final double blindR = size.width * 0.20 * pulse;
     canvas.drawCircle(
       center,
-      blindR,
+      size.width * 0.1 * pulse,
       Paint()
-        ..shader = RadialGradient(
-          colors: [
-            ColorApp.weatherSunCore.withValues(alpha: 0.95),
-            ColorApp.weatherSunCore.withValues(alpha: 0.55),
-            ColorApp.weatherSun.withValues(alpha: 0.0),
-          ],
-          stops: const [0.0, 0.4, 1.0],
-        ).createShader(Rect.fromCircle(center: center, radius: blindR)),
-    );
-
-    canvas.drawCircle(
-      center,
-      size.width * 0.06,
-      Paint()
-        ..color = ColorApp.weatherStar.withValues(alpha: 1.0)
-        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 7),
+        ..color = ColorApp.weatherSunCore.withValues(alpha: 0.95 * strength)
+        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 6),
     );
   }
 
@@ -325,8 +341,7 @@ class _ScenePainter extends CustomPainter {
     for (final _Star star in data.stars) {
       final double wave =
           0.5 + 0.5 * math.sin(t * 2 * math.pi * star.freq + star.phase);
-      final Offset center =
-          Offset(star.x * size.width, star.y * size.height);
+      final Offset center = Offset(star.x * size.width, star.y * size.height);
       paint.color = ColorApp.weatherStar.withValues(alpha: 0.3 + 0.7 * wave);
       canvas.drawCircle(center, star.radius, paint);
       if (star.radius > 1.7) {
@@ -405,19 +420,22 @@ class _ScenePainter extends CustomPainter {
     List<_Cloud> clouds, {
     bool faint = false,
     double thin = 0.7,
+    double boost = 1,
   }) {
     final Color base =
         isDay ? ColorApp.weatherCloud : ColorApp.weatherCloudNight;
     const double wrap = 1.2;
     for (final _Cloud cloud in clouds) {
-      final double cx =
-          ((cloud.x + t * cloud.speed) % wrap - 0.1) * size.width;
+      final double cx = ((cloud.x + t * cloud.speed) % wrap - 0.1) * size.width;
       final double cy = cloud.y * size.height;
       final double unit = 58 * cloud.scale;
       final double alpha =
-          (cloud.alpha * (faint ? 0.6 : 1.0)).clamp(0.0, 1.0);
-      final MaskFilter soft =
-          MaskFilter.blur(BlurStyle.normal, 6.0 * cloud.scale);
+          (cloud.alpha * boost * (faint ? 0.6 : 1.0)).clamp(0.0, 1.0);
+      // Ban ngày: mây mềm như Figma (layer blur 18 ~ sigma 9); đêm giữ nét hơn.
+      final MaskFilter soft = MaskFilter.blur(
+        BlurStyle.normal,
+        isDay ? 9.0 : 6.0 * cloud.scale,
+      );
 
       final Paint paint = Paint()
         ..color = base.withValues(alpha: alpha)
@@ -436,6 +454,7 @@ class _ScenePainter extends CustomPainter {
         );
       }
 
+      if (isDay) continue;
       final _Blob top = cloud.blobs[1];
       canvas.drawOval(
         Rect.fromCenter(
@@ -552,6 +571,8 @@ class _ScenePainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant _ScenePainter oldDelegate) {
-    return oldDelegate.family != family || oldDelegate.isDay != isDay;
+    return oldDelegate.family != family ||
+        oldDelegate.isDay != isDay ||
+        oldDelegate.partly != partly;
   }
 }

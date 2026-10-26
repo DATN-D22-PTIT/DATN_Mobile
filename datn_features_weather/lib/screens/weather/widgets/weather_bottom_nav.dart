@@ -1,13 +1,17 @@
 import 'package:datn_utilities/index.dart';
 import 'package:flutter/material.dart';
 
+import '../../account/account_screen.dart';
 import '../../weather_map/weather_map_screen.dart';
 
 class WeatherBottomNav extends StatelessWidget {
-  const WeatherBottomNav({super.key});
+  final int activeIndex;
 
-  static const int _activeIndex = 1;
-  static const int _mapIndex = 0;
+  const WeatherBottomNav({super.key, this.activeIndex = forecastIndex});
+
+  static const int mapIndex = 0;
+  static const int forecastIndex = 1;
+  static const int accountIndex = 4;
 
   static const List<_NavItem> _items = [
     _NavItem(LocaleKeys.tabMap, AppSvgs.map),
@@ -41,7 +45,7 @@ class WeatherBottomNav extends StatelessWidget {
 
   Widget _buildItem(BuildContext context, int index) {
     final _NavItem item = _items[index];
-    final bool active = index == _activeIndex;
+    final bool active = index == activeIndex;
     final Color color = active ? ColorApp.navActive : ColorApp.navInactive;
     return InkWell(
       onTap: () => _onTap(context, index),
@@ -62,18 +66,22 @@ class WeatherBottomNav extends StatelessWidget {
   }
 
   void _onTap(BuildContext context, int index) {
-    if (index == _activeIndex) return;
-    if (index == _mapIndex) {
-      Navigator.of(context).push(
-        MaterialPageRoute(builder: (_) => const WeatherMapScreen()),
-      );
-      return;
+    if (index == activeIndex) return;
+    final NavigatorState navigator = Navigator.of(context);
+    switch (index) {
+      case mapIndex:
+        navigator.push(MaterialPageRoute(builder: (_) => const WeatherMapScreen()));
+      case forecastIndex:
+        navigator.popUntil((route) => route.isFirst);
+      case accountIndex:
+        navigator.push(MaterialPageRoute(builder: (_) => const AccountScreen()));
+      default:
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text(LocaleKeys.comingSoon, style: OneUiText.toast),
+          ),
+        );
     }
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text(LocaleKeys.comingSoon, style: OneUiText.common),
-      ),
-    );
   }
 }
 

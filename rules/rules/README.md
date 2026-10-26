@@ -49,3 +49,4 @@ Ban do rule cho Claude Code, chuyen tu `.cursor/rules`.
 - UI dung `ColorApp.*`, `OneUiText.*`, `LocaleKeys.*`, `UrlEOffice.*`.
 - Khong BLoC/Riverpod/GetX.
 - Khong log data nhay cam.
+- Ma `403` = access token het han (toan he thong): `AuthInterceptor` tu refresh + goi lai; feature khong tu xu ly token (xem `architecture/api.md`).

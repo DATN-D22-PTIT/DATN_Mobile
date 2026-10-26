@@ -6,13 +6,14 @@ import '../resources/app_svgs.dart';
 class AppSvgIcon extends StatelessWidget {
   final String asset;
   final double size;
-  final Color color;
+  /// null: giữ màu gốc của SVG (vd. logo Google nhiều màu).
+  final Color? color;
 
   const AppSvgIcon(
     this.asset, {
     super.key,
     required this.size,
-    required this.color,
+    this.color,
   });
 
   @override
@@ -22,7 +23,7 @@ class AppSvgIcon extends StatelessWidget {
       package: AppSvgs.package,
       width: size,
       height: size,
-      colorFilter: ColorFilter.mode(color, BlendMode.srcIn),
+      colorFilter: color == null ? null : ColorFilter.mode(color!, BlendMode.srcIn),
     );
   }
 }
