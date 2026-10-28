@@ -77,6 +77,16 @@ class LocaleKeys {
   static const String mapFeelsLike = 'Cảm giác như';
   static const String mapDataAt = 'Dữ liệu';
   static const String mapSource = 'Nguồn';
+  static const String mapForecastAt = 'Dự báo';
+  static const String mapTimelineTitle = 'Dự báo 12 giờ';
+  static const String mapTimelineHint = 'Bấm ▶ để xem 12 giờ tới';
+  static const String mapTimelinePlaying = 'Đang phát';
+  static const String mapTimelinePaused = 'Đang dừng';
+  static const String mapTimelineNow = 'Bây giờ';
+  static const String mapTimelineToday = 'Hôm nay';
+  static const String mapTimelineTomorrow = 'Ngày mai';
+  static const String mapTimelinePlay = 'Phát dự báo 12 giờ tới';
+  static const String mapTimelinePause = 'Tạm dừng';
   static const String mapDefaultSource = 'Open-Meteo';
   static const String mapSelectedPlace = 'Vị trí đã chọn';
   static const String mapMyLocation = 'Vị trí của tôi';
@@ -112,7 +122,6 @@ class LocaleKeys {
     'TB',
   ];
 
-  /// Mô tả mã thời tiết WMO (Open-Meteo weather_code), trùng bản dịch web.
   static const String wmoClearDay = 'Nắng';
   static const String wmoUnknown = 'Không rõ';
   static const Map<int, String> wmo = {
@@ -263,7 +272,6 @@ class LocaleKeys {
   static const String accountDiffAfter = 'Sau';
   static const String accountDiffNone = 'Thao tác này không kèm dữ liệu thay đổi.';
 
-  /// Hành động trong nhật ký (enum AuditAction của authen-service), trùng web.
   static const Map<String, String> auditActions = {
     'LOGIN': 'Đăng nhập',
     'LOGOUT': 'Đăng xuất',

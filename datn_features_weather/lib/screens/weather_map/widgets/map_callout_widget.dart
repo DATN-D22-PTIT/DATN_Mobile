@@ -7,7 +7,9 @@ import '../model/map_weather_model.dart';
 class MapCalloutWidget extends StatelessWidget {
   final MapSelectionModel selection;
 
-  const MapCalloutWidget({super.key, required this.selection});
+  final String? timeLabel;
+
+  const MapCalloutWidget({super.key, required this.selection, this.timeLabel});
 
   static const double width = 160;
   static const double pinSize = 26;
@@ -33,11 +35,18 @@ class MapCalloutWidget extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisSize: MainAxisSize.min,
               children: [
-                Text(
-                  selection.title,
-                  style: OneUiText.mapCalloutTitle,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
+                Row(
+                  children: [
+                    Flexible(
+                      child: Text(
+                        selection.title,
+                        style: OneUiText.mapCalloutTitle,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                    if (timeLabel != null) Text(' · $timeLabel', style: OneUiText.mapCalloutTitle),
+                  ],
                 ),
                 const SizedBox(height: 5),
                 Row(

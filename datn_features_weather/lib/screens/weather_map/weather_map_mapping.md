@@ -96,6 +96,8 @@ Base URL: `UrlDatn.baseUrl` (api-gateway). Tất cả là public path (`/api/v1/
 | Cấu hình bản đồ | `/map/config` | GET | `getConfig` | `mapApi.getConfig` |
 | Ranh giới 34 tỉnh | `/map/boundaries/provinces` | GET | `getProvinceBoundaries` | `mapApi.getProvinceBoundaries` |
 | Giá trị lớp theo tỉnh | `/map/weather?layer&level=province` | GET | `getLayerWeather` | `mapApi.getLayerWeather` |
+| Giá trị lớp theo giờ dự báo | `/map/weather?layer&level&province&time` | GET | `getLayerWeather(time:)` | `mapApi.getLayerWeather` |
+| Mốc giờ dự báo | `/map/weather/times` | GET | `getWeatherTimes` | `mapApi.getWeatherTimes` |
 | Chỉ số hiện tại 34 tỉnh | `/map/weather/all?level=province` | GET | `getAllWeather` | `mapApi.getAllWeather` |
 | Ranh giới xã/phường của tỉnh | `/map/boundaries/provinces/{code}/communes` | GET | `getCommuneBoundaries` | `mapApi.getCommuneBoundaries` |
 | Giá trị lớp theo xã | `/map/weather?layer&level=commune&province` | GET | `getLayerWeather(commune: true)` | `mapApi.getLayerWeather` |

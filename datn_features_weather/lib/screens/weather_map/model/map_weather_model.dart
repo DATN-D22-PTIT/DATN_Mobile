@@ -283,13 +283,36 @@ String describeWeatherCode(int? code, {bool? isDay}) {
   return LocaleKeys.wmo[code] ?? LocaleKeys.wmoUnknown;
 }
 
-String formatDataLine(DateTime? observedAt, String? source) {
+int? approxWeatherCode({double? rain, double? cloud}) {
+  if (rain != null && rain >= 7.6) return 65;
+  if (rain != null && rain >= 2.5) return 63;
+  if (rain != null && rain >= 0.2) return 61;
+  if (cloud == null) return rain == null ? null : 0;
+  if (cloud >= 85) return 3;
+  if (cloud >= 40) return 2;
+  if (cloud >= 10) return 1;
+  return 0;
+}
+
+String formatDataLine(DateTime? observedAt, String? source, {DateTime? forecastAt}) {
+  if (forecastAt != null) {
+    final String src = (source == null || source.isEmpty) ? LocaleKeys.mapDefaultSource : source;
+    return '${LocaleKeys.mapForecastAt} ${formatDayTime(forecastAt)} · ${LocaleKeys.mapSource}: $src';
+  }
+  return _formatObserved(observedAt, source);
+}
+
+String formatDayTime(DateTime t) {
+  String two(int v) => v.toString().padLeft(2, '0');
+  return '${two(t.hour)}:${two(t.minute)}, ${two(t.day)}/${two(t.month)}/${t.year}';
+}
+
+String formatHour(DateTime t) => '${t.hour.toString().padLeft(2, '0')}:00';
+
+String _formatObserved(DateTime? observedAt, String? source) {
   final String src = (source == null || source.isEmpty) ? LocaleKeys.mapDefaultSource : source;
   if (observedAt == null) return '${LocaleKeys.mapSource}: $src';
-  String two(int v) => v.toString().padLeft(2, '0');
-  final DateTime t = observedAt;
-  final String time = '${two(t.hour)}:${two(t.minute)}, ${two(t.day)}/${two(t.month)}/${t.year}';
-  return '${LocaleKeys.mapDataAt} $time · ${LocaleKeys.mapSource}: $src';
+  return '${LocaleKeys.mapDataAt} ${formatDayTime(observedAt)} · ${LocaleKeys.mapSource}: $src';
 }
 
 String formatCalloutLine(WeatherMetricsModel? m) {
@@ -300,3 +323,5 @@ String formatCalloutLine(WeatherMetricsModel? m) {
   ];
   return parts.isEmpty ? '--' : parts.join(' · ');
 }
+
+const Duration mapPlayTick = Duration(milliseconds: 50);

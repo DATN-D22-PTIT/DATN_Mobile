@@ -54,6 +54,27 @@ class WeatherMapRepositories extends BaseRepository<WeatherMapService> {
 
   String? notice;
 
+  static const int timelineHours = 12;
+  static const Duration playStep = Duration(milliseconds: 700);
+
+  static const Duration playTick = mapPlayTick;
+  List<DateTime> timeline = const [];
+  List<String> _timelineIso = const [];
+  int timeIndex = 0;
+  bool playing = false;
+
+  double phase = 0;
+
+  int colorVersion = 0;
+  Timer? _playTimer;
+
+  int _holdMs = 0;
+
+  final Stopwatch _clock = Stopwatch();
+  int _lastMs = 0;
+  final Map<String, Map<String, LayerValueModel>> _provinceAt = {};
+  final Map<String, Future<void>> _provinceAtPending = {};
+
   final Map<String, CommuneBoundariesModel> _communeGeo = {};
   final Set<String> _communeGeoPending = {};
   final Map<String, DateTime> _communeGeoFailedAt = {};
@@ -82,8 +103,76 @@ class WeatherMapRepositories extends BaseRepository<WeatherMapService> {
 
   bool get hasBasemap => config.basemap != null;
 
-  String? get styleUrl =>
-      config.basemap == null ? null : UrlDatn.resolve(config.basemap!.styleUrl);
+  bool get atNow => timeIndex == 0 || timeline.isEmpty;
+
+  DateTime? get forecastAt => atNow ? null : timeline[timeIndex];
+
+  String? get _timeIso => atNow ? null : _timelineIso[timeIndex];
+
+  double get position => timeIndex + phase;
+
+  String? _isoAt(int index) =>
+      index <= 0 || index >= _timelineIso.length ? null : _timelineIso[index];
+
+  Map<String, double>? get hourProvinceValues {
+    if (atNow && phase == 0) return null;
+    return _blend((t) => _provinceValuesAt(layerKey, t));
+  }
+
+  Map<String, double>? get hourCommuneValues {
+    if (atNow && phase == 0) return null;
+    return _blend((t) => _communeValuesAt(layerKey, t));
+  }
+
+  Map<String, double> _blend(Map<String, double> Function(String? time) at) {
+    final Map<String, double> a = at(_isoAt(timeIndex));
+    if (phase == 0) return a;
+    final Map<String, double> b = at(_isoAt(timeIndex + 1));
+    return {
+      for (final MapEntry<String, double> e in a.entries)
+        // Làm tròn 0.1: nhịp nào không đổi màu thì bản đồ bỏ qua.
+        e.key: b[e.key] == null
+            ? e.value
+            : ((e.value + (b[e.key]! - e.value) * phase) * 10).roundToDouble() / 10,
+    };
+  }
+
+  Map<String, double> _provinceValuesAt(String layer, String? time) {
+    final Map<String, LayerValueModel> src =
+        time == null ? layerByCode : (_provinceAt['$layer@$time'] ?? const {});
+    final Map<String, double> out = {};
+    if (time == null) {
+      for (final String code in boundaries?.byCode.keys ?? const <String>[]) {
+        final double? v = valueOf(code);
+        if (v != null) out[code] = v;
+      }
+      return out;
+    }
+    src.forEach((code, m) {
+      if (m.value != null) out[code] = m.value!;
+    });
+    return out;
+  }
+
+  Map<String, double> _communeValuesAt(String layer, String? time) {
+    final Map<String, double> out = {};
+    for (final String pc in communeProvinces) {
+      _communeValues[_communeKey(layer, pc, time)]?.byCode.forEach((code, m) {
+        if (m.value != null) out[code] = m.value!;
+      });
+    }
+    return out;
+  }
+
+  bool _hourReady(int index) {
+    final String? time = _isoAt(index);
+    if (time == null) return true;
+    if (!_provinceAt.containsKey('$layerKey@$time') || !_selectionReady(time)) return false;
+    return communeProvinces
+        .every((pc) => _communeValues.containsKey(_communeKey(layerKey, pc, time)));
+  }
+
+  String? get styleUrl => config.basemap == null ? null : UrlDatn.resolve(config.basemap!.styleUrl);
 
   Future<void> loadMap() async {
     startLoading(() => statusMap = Status.loading);
@@ -92,7 +181,9 @@ class WeatherMapRepositories extends BaseRepository<WeatherMapService> {
         _safe(service.getConfig),
         service.getProvinceBoundaries(),
         _safe(service.getAllWeather),
+        _safe(service.getWeatherTimes),
       ]);
+      _setTimeline(results[3] as List<String>?);
       config = (results[0] as MapConfigModel?) ?? MapConfigModel.defaults;
       boundaries = results[1] as ProvinceBoundariesModel;
       allWeather = (results[2] as AllWeatherModel?) ?? AllWeatherModel.empty;
@@ -223,6 +314,7 @@ class WeatherMapRepositories extends BaseRepository<WeatherMapService> {
     if (_isStale(token) || info == null) return;
     if (info.communeCode != null && info.communeCode != code) return;
     _selectionPoint = info.weather;
+    if (!atNow) return;
     final MapSelectionModel current = selection!;
     selection = current.copyWith(
       metrics: _composeMetrics(
@@ -520,16 +612,21 @@ class WeatherMapRepositories extends BaseRepository<WeatherMapService> {
     return merged.isEmpty ? null : merged;
   }
 
-  WeatherMetricsModel? _communeLayerMetrics(String communeCode, String provinceCode) {
+  WeatherMetricsModel? _communeLayerMetrics(
+    String communeCode,
+    String provinceCode, {
+    String? time,
+  }) {
     final Map<String, LayerValueModel?> byLayer = {
       for (final String k in _communeMetricLayerKeys)
-        k: _communeValues['$k:$provinceCode']?.byCode[communeCode],
+        k: _communeValues[_communeKey(k, provinceCode, time)]?.byCode[communeCode],
     };
     final WeatherMetricsModel m = WeatherMetricsModel.fromLayers(byLayer);
     return m.isEmpty ? null : m;
   }
 
   Future<void> _attachExtra(int token) async {
+    if (!atNow) return _refreshSelectionForTime();
     final MapSelectionModel? start = selection;
     if (start == null) return;
     final String? commune = start.communeCode;
@@ -589,7 +686,7 @@ class WeatherMapRepositories extends BaseRepository<WeatherMapService> {
       final CommuneBoundariesModel? geo = _communeGeo[pc];
       if (geo == null) continue;
       final Map<String, LayerValueModel>? values =
-          _communeValues['$layerKey:$pc']?.byCode;
+          _communeValues[_communeKey(layerKey, pc, null)]?.byCode;
       for (final Map<String, dynamic> f in geo.features) {
         final Map<String, dynamic> props = Map<String, dynamic>.of(
           f['properties'] as Map<String, dynamic>? ?? const {},
@@ -651,11 +748,20 @@ class WeatherMapRepositories extends BaseRepository<WeatherMapService> {
 
   void _ensureCommuneData() {
     final String key = layerKey;
+    final String? time = _timeIso;
     for (final String pc in _wantedCommuneProvinces) {
       _loadCommuneGeo(pc);
       _loadCommuneValues(key, pc).then((_) {
         if (_disposed || key != layerKey || !communeProvinces.contains(pc)) return;
         communeVersion++;
+        notifyListeners();
+      });
+      if (time == null) continue;
+      _loadCommuneValues(key, pc, time: time).then((_) {
+        if (_disposed || key != layerKey || time != _timeIso || !communeProvinces.contains(pc)) {
+          return;
+        }
+        colorVersion++;
         notifyListeners();
       });
     }
@@ -695,8 +801,11 @@ class WeatherMapRepositories extends BaseRepository<WeatherMapService> {
     _refreshShownCommunes();
   }
 
-  Future<void> _loadCommuneValues(String layer, String provinceCode) {
-    final String key = '$layer:$provinceCode';
+  static String _communeKey(String layer, String provinceCode, String? time) =>
+      time == null ? '$layer:$provinceCode' : '$layer:$provinceCode@$time';
+
+  Future<void> _loadCommuneValues(String layer, String provinceCode, {String? time}) {
+    final String key = _communeKey(layer, provinceCode, time);
     final _LayerCache? hit = _communeValues[key];
     if (hit != null && hit.isFresh(refreshInterval)) return Future.value();
     return _communeValuesPending[key] ??= (() async {
@@ -705,6 +814,7 @@ class WeatherMapRepositories extends BaseRepository<WeatherMapService> {
           layer,
           commune: true,
           province: provinceCode,
+          time: time,
         );
         _communeValues[key] = _LayerCache(DateTime.now(), res.byCode);
       } on DioException catch (_) {
@@ -716,8 +826,227 @@ class WeatherMapRepositories extends BaseRepository<WeatherMapService> {
         .whenComplete(() => _communeValuesPending.remove(key));
   }
 
-  Future<void> _ensureCommuneLayers(String provinceCode, List<String> layers) =>
-      Future.wait<void>(layers.map((k) => _loadCommuneValues(k, provinceCode)));
+  Future<void> _ensureCommuneLayers(String provinceCode, List<String> layers, {String? time}) =>
+      Future.wait<void>(layers.map((k) => _loadCommuneValues(k, provinceCode, time: time)));
+
+  void _setTimeline(List<String>? iso) {
+    final String? keep = _timeIso;
+    final List<String> list = (iso ?? const <String>[]).take(timelineHours).toList();
+    _timelineIso = list;
+    timeline = [for (final String t in list) DateTime.parse(t).toLocal()];
+    final int i = keep == null ? 0 : list.indexOf(keep);
+    timeIndex = i < 0 ? 0 : i;
+  }
+
+  void togglePlay() => playing ? pause() : play();
+
+  void play() {
+    if (playing || timeline.length < 2) return;
+    playing = true;
+    phase = 0;
+    _holdMs = 0;
+    _clock
+      ..reset()
+      ..start();
+    _lastMs = 0;
+    notifyListeners();
+    _prefetchAll();
+    _playTimer?.cancel();
+    _playTimer = Timer.periodic(playTick, (_) => _tick());
+  }
+
+  void pause() {
+    if (!playing) return;
+    playing = false;
+    _playTimer?.cancel();
+    _clock.stop();
+    // Dừng giữa hai giờ: về mốc gần nhất.
+    final bool forward = phase >= 0.5;
+    phase = 0;
+    if (forward) {
+      _goTo(timeIndex + 1);
+    } else {
+      colorVersion++;
+    }
+    notifyListeners();
+  }
+
+  Future<void> seek(int index) {
+    if (playing) {
+      playing = false;
+      _playTimer?.cancel();
+      _clock.stop();
+    }
+    if (phase != 0) {
+      phase = 0;
+      colorVersion++;
+    }
+    notifyListeners();
+    return _goTo(index);
+  }
+
+  void _tick() {
+    if (!playing || _disposed) return;
+    final int now = _clock.elapsedMilliseconds;
+    final int dt = now - _lastMs;
+    _lastMs = now;
+    final int next = timeIndex + 1;
+    if (next >= timeline.length) {
+      // Dừng ở giờ cuối một nhịp giờ rồi quay vòng về "Bây giờ".
+      _holdMs += dt;
+      if (_holdMs < playStep.inMilliseconds) return;
+      _holdMs = 0;
+      _goTo(0);
+      return;
+    }
+    // Chưa có số liệu giờ kế tiếp: đứng chờ ở mốc hiện tại.
+    if (!_hourReady(next)) {
+      _prefetch(next);
+      return;
+    }
+    phase += dt / playStep.inMilliseconds;
+    if (phase >= 1) {
+      phase = 0;
+      _goTo(next);
+    }
+    colorVersion++;
+    notifyListeners();
+  }
+
+  void _prefetchAll() {
+    for (int i = 1; i < _timelineIso.length; i++) {
+      _prefetch(i);
+    }
+  }
+
+  void _prefetch(int index) {
+    final String? time = _isoAt(index);
+    if (time == null) return;
+    _ensureProvinceAt(layerKey, time);
+    for (final String pc in communeProvinces) {
+      _loadCommuneValues(layerKey, pc, time: time);
+    }
+    _ensureSelectionAt(time);
+  }
+
+  Future<void> _goTo(int index) async {
+    if (timeline.isEmpty) return;
+    final int i = index.clamp(0, timeline.length - 1);
+    if (i == timeIndex) return;
+    timeIndex = i;
+    colorVersion++;
+    notifyListeners();
+    _ensureCommuneData();
+    await Future.wait<void>([_loadHourColors(), _refreshSelectionForTime()]);
+  }
+
+  Future<void> _loadHourColors() async {
+    final String key = layerKey;
+    final String? time = _timeIso;
+    if (time == null) return;
+    await Future.wait<void>([
+      _ensureProvinceAt(key, time),
+      for (final String pc in communeProvinces) _loadCommuneValues(key, pc, time: time),
+    ]);
+    if (_disposed || key != layerKey || time != _timeIso) return;
+    colorVersion++;
+    notifyListeners();
+  }
+
+  Future<void> _ensureProvinceAt(String layer, String time) {
+    final String key = '$layer@$time';
+    if (_provinceAt.containsKey(key)) return Future.value();
+    return _provinceAtPending[key] ??= (() async {
+      try {
+        _provinceAt[key] = (await service.getLayerWeather(layer, time: time)).byCode;
+      } on DioException catch (_) {
+        // Giờ này không tô màu (để khi phát không đứng chờ); làm mới sẽ thử lại.
+        _provinceAt[key] = const {};
+      } catch (_) {
+        _provinceAt[key] = const {};
+      }
+    })().whenComplete(() => _provinceAtPending.remove(key));
+  }
+
+  Future<void> _refreshSelectionForTime() async {
+    final MapSelectionModel? start = selection;
+    if (start == null || start.loading || start.outsideVietnam || start.provinceCode == null) {
+      return;
+    }
+    final int token = start.token;
+    final String province = start.provinceCode!;
+    final String? commune = start.communeCode;
+    final String? time = _timeIso;
+    if (time == null) {
+      await Future.wait<void>([
+        _ensureExtraLayers(),
+        if (commune != null) _ensureCommuneLayers(province, _communeDetailLayerKeys),
+      ]);
+      if (_isStale(token) || _timeIso != null) return;
+      final WeatherMetricsModel? metrics = _composeMetrics(
+        point: _selectionPoint,
+        communeCode: commune,
+        provinceCode: province,
+        provinceFallback: start.specialZone == null,
+      );
+      if (metrics == null) return;
+      selection = selection!.copyWith(metrics: metrics);
+      notifyListeners();
+      return;
+    }
+    await _ensureSelectionAt(time);
+    if (_isStale(token)) return;
+    _applySelectionHour();
+  }
+
+  Future<void> _ensureSelectionAt(String time) {
+    final MapSelectionModel? s = selection;
+    final String? province = s?.provinceCode;
+    if (s == null || province == null) return Future.value();
+    return Future.wait<void>([
+      for (final String k in _communeMetricLayerKeys) _ensureProvinceAt(k, time),
+      if (s.communeCode != null)
+        _ensureCommuneLayers(province, _communeMetricLayerKeys, time: time),
+    ]);
+  }
+
+  bool _selectionReady(String time) {
+    final MapSelectionModel? s = selection;
+    final String? province = s?.provinceCode;
+    if (s == null || province == null || s.loading || s.outsideVietnam) return true;
+    if (!_communeMetricLayerKeys.every((k) => _provinceAt.containsKey('$k@$time'))) return false;
+    return s.communeCode == null ||
+        _communeMetricLayerKeys
+            .every((k) => _communeValues.containsKey(_communeKey(k, province, time)));
+  }
+
+  void _applySelectionHour() {
+    final MapSelectionModel? start = selection;
+    final String? time = _timeIso;
+    if (start == null || time == null || start.provinceCode == null) return;
+    if (start.loading || start.outsideVietnam || !_selectionReady(time)) return;
+    final String province = start.provinceCode!;
+    final String? commune = start.communeCode;
+    final WeatherMetricsModel? byCommune =
+        commune != null ? _communeLayerMetrics(commune, province, time: time) : null;
+    final WeatherMetricsModel byProvince = WeatherMetricsModel.fromLayers({
+      for (final String k in _communeMetricLayerKeys) k: _provinceAt['$k@$time']?[province],
+    });
+    final WeatherMetricsModel merged = (byCommune ?? const WeatherMetricsModel()).mergeMissing(
+      start.specialZone == null ? byProvince : null,
+    );
+    if (merged.isEmpty) return;
+    final int hour = timeline[timeIndex].hour;
+    selection = selection!.copyWith(
+      metrics: merged.mergeMissing(
+        WeatherMetricsModel(
+          weatherCode: approxWeatherCode(rain: merged.precipitation, cloud: merged.cloudCover),
+          isDay: hour >= 6 && hour < 18,
+        ),
+      ),
+    );
+    notifyListeners();
+  }
 
   Future<void> suggest(String query, {double? lat, double? lon}) async {
     final String q = query.trim();
@@ -807,7 +1136,9 @@ class WeatherMapRepositories extends BaseRepository<WeatherMapService> {
     if (_disposed || key != layerKey) return;
     layerByCode = values;
     choroplethVersion++;
+    colorVersion++;
     if (notify) notifyListeners();
+    if (!atNow) await _loadHourColors();
   }
 
   void _startRefresh() {
@@ -817,8 +1148,11 @@ class WeatherMapRepositories extends BaseRepository<WeatherMapService> {
 
   Future<void> _refresh() async {
     final AllWeatherModel? all = await _safe(service.getAllWeather);
+    final List<String>? times = await _safe(service.getWeatherTimes);
     if (_disposed) return;
     if (all != null) allWeather = all;
+    if (times != null && times.isNotEmpty) _setTimeline(times);
+    _provinceAt.clear();
     _extraLoadedAt = null;
     _communeValues.clear();
     _ensureCommuneData();
@@ -845,6 +1179,7 @@ class WeatherMapRepositories extends BaseRepository<WeatherMapService> {
   void dispose() {
     _disposed = true;
     _refreshTimer?.cancel();
+    _playTimer?.cancel();
     super.dispose();
   }
 }

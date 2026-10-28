@@ -7,7 +7,6 @@ class MapSearchBarWidget extends StatelessWidget {
   final ValueChanged<String> onChanged;
   final ValueChanged<String> onSubmitted;
   final VoidCallback onClear;
-  final VoidCallback onFilterTap;
 
   const MapSearchBarWidget({
     super.key,
@@ -16,7 +15,6 @@ class MapSearchBarWidget extends StatelessWidget {
     required this.onChanged,
     required this.onSubmitted,
     required this.onClear,
-    required this.onFilterTap,
   });
 
   @override
@@ -54,15 +52,13 @@ class MapSearchBarWidget extends StatelessWidget {
           ),
           ValueListenableBuilder<TextEditingValue>(
             valueListenable: controller,
-            builder: (_, value, __) => IconButton(
-              onPressed: value.text.isEmpty ? onFilterTap : onClear,
-              splashRadius: 18,
-              icon: Icon(
-                value.text.isEmpty ? Icons.tune : Icons.close,
-                size: 18,
-                color: ColorApp.mapTextMuted,
-              ),
-            ),
+            builder: (_, value, __) => value.text.isEmpty
+                ? const SizedBox(width: 10)
+                : IconButton(
+                    onPressed: onClear,
+                    splashRadius: 18,
+                    icon: const Icon(Icons.close, size: 18, color: ColorApp.mapTextMuted),
+                  ),
           ),
         ],
       ),

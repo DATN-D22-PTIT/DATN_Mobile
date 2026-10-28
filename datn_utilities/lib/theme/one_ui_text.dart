@@ -2,18 +2,12 @@ import 'package:flutter/material.dart';
 
 import 'color_app.dart';
 
-/// Bộ text style dùng chung cho toàn bộ app.
-///
-/// Không khai báo [TextStyle] inline trong feature; dùng các style ở đây.
 class OneUiText {
   OneUiText._();
 
-  /// Font Inter được khai báo trong package `datn_utilities` nên family đầy đủ
-  /// có tiền tố `packages/`.
   static const String fontFamily = 'packages/datn_utilities/Inter';
 
   // Chung
-  /// Chữ trong toast (SnackBar), dùng cùng ColorApp.toastBackground.
   static const TextStyle toast = TextStyle(
     fontFamily: fontFamily,
     fontSize: 13.5,
@@ -259,8 +253,6 @@ class OneUiText {
     color: ColorApp.navActive,
   );
 
-  // Màn Bản đồ thời tiết
-  // Ô tìm kiếm + chú giải nằm trên nền trắng như các nút nổi.
   static const TextStyle mapSearchHint = TextStyle(
     fontFamily: fontFamily,
     fontSize: 13,
@@ -311,6 +303,35 @@ class OneUiText {
   );
 
   static const TextStyle mapCalloutValue = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 10,
+    fontWeight: FontWeight.w500,
+    color: ColorApp.mapTextMuted,
+  );
+
+  // Thanh thời gian 12 giờ (bản đồ)
+  static const TextStyle mapTimelineTitle = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 14,
+    fontWeight: FontWeight.w600,
+    color: ColorApp.mapTextPrimary,
+  );
+
+  static const TextStyle mapTimelineSub = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 11.5,
+    fontWeight: FontWeight.w500,
+    color: ColorApp.mapTextMuted,
+  );
+
+  static const TextStyle mapTimelinePill = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 13,
+    fontWeight: FontWeight.w700,
+    color: ColorApp.mapAccent,
+  );
+
+  static const TextStyle mapTimelineTick = TextStyle(
     fontFamily: fontFamily,
     fontSize: 10,
     fontWeight: FontWeight.w500,

@@ -9,10 +9,16 @@ class MapDetailSheetWidget extends StatelessWidget {
   final MapSelectionModel selection;
   final VoidCallback onClose;
 
+  final DateTime? forecastAt;
+
+  final Widget? timeline;
+
   const MapDetailSheetWidget({
     super.key,
     required this.selection,
     required this.onClose,
+    this.forecastAt,
+    this.timeline,
   });
 
   static const double _bottomGap = 17;
@@ -50,6 +56,12 @@ class MapDetailSheetWidget extends StatelessWidget {
               ),
               const SizedBox(height: 8),
               _buildHeader(),
+              if (timeline != null) ...[const SizedBox(height: 10), timeline!],
+              const SizedBox(height: 8),
+              Text(
+                formatDataLine(selection.observedAt, selection.source, forecastAt: forecastAt),
+                style: OneUiText.mapSheetMeta,
+              ),
               const SizedBox(height: 12),
               const Divider(height: 1, thickness: 1, color: ColorApp.mapDivider),
               ..._buildBody(),
@@ -86,11 +98,6 @@ class MapDetailSheetWidget extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                 ),
               ],
-              const SizedBox(height: 6),
-              Text(
-                formatDataLine(selection.observedAt, selection.source),
-                style: OneUiText.mapSheetMeta,
-              ),
             ],
           ),
         ),

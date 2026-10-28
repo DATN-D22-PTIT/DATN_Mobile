@@ -50,11 +50,12 @@ class WeatherMapService extends BaseService {
     return CommuneBoundariesModel.fromJson(provinceCode, result.data!);
   }
 
-  /// GET /map/weather?layer=&level=
+  /// GET /map/weather?layer=&level=&time= ([time] null = hiện tại; ISO giờ dự báo).
   Future<LayerValuesModel> getLayerWeather(
     String layer, {
     bool commune = false,
     String? province,
+    String? time,
   }) async {
     final result = await client.fetch<Map<String, dynamic>>(
       _setStreamType<LayerValuesModel>(
@@ -65,11 +66,28 @@ class WeatherMapService extends BaseService {
             'layer': layer,
             'level': commune ? 'commune' : 'province',
             if (commune && province != null) 'province': province,
+            if (time != null) 'time': time,
           },
         ),
       ),
     );
     return LayerValuesModel.fromJson(_data(result.data!));
+  }
+
+  /// GET /map/weather/times: các mốc giờ dự báo (bắt đầu từ giờ hiện tại).
+  Future<List<String>> getWeatherTimes() async {
+    final result = await client.fetch<Map<String, dynamic>>(
+      _setStreamType<Map<String, dynamic>>(
+        Options(method: 'GET').compose(client.options, UrlDatn.mapWeatherTimes),
+      ),
+    );
+    final dynamic times = _data(result.data!)['times'];
+    return times is List
+        ? [
+          for (final dynamic t in times)
+            if (t is String) t,
+        ]
+        : const [];
   }
 
   /// GET /map/weather/all?level=province

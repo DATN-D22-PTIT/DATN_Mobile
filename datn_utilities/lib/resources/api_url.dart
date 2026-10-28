@@ -1,12 +1,6 @@
-/// Hằng số URL dùng chung cho toàn bộ app.
-///
-/// Không hardcode URL trong service; mọi endpoint tham chiếu từ đây.
 class UrlDatn {
   UrlDatn._();
 
-  /// Base URL của api-gateway.
-  ///
-  /// `10.0.2.2` trỏ tới `localhost` của máy chủ khi chạy Android emulator.
   static const String baseUrl = 'http://10.0.2.2:8080/api/v1';
 
   // Module 2 - địa điểm
@@ -24,6 +18,7 @@ class UrlDatn {
   static const String mapProvinceBoundaries = '/map/boundaries/provinces';
   static const String mapWeather = '/map/weather';
   static const String mapWeatherAll = '/map/weather/all';
+  static const String mapWeatherTimes = '/map/weather/times';
 
   /// GeoJSON xã/phường/đặc khu của một tỉnh.
   static String mapCommuneBoundaries(String provinceCode) =>
@@ -45,8 +40,6 @@ class UrlDatn {
   static const String authChangePassword = '/auth/change-password';
   static const String authMyAuditLogs = '/auth/me/audit-logs';
 
-  /// Đổi đường dẫn tương đối của gateway (vd. `/api/v1/map/style.json`) thành
-  /// URL tuyệt đối theo host của [baseUrl]; URL tuyệt đối giữ nguyên.
   static String resolve(String path) {
     if (path.startsWith('http://') || path.startsWith('https://')) return path;
     return Uri.parse(baseUrl).resolve(path).toString();

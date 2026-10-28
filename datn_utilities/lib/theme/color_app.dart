@@ -1,8 +1,5 @@
 import 'package:flutter/material.dart';
 
-/// Bảng màu dùng chung cho toàn bộ app.
-///
-/// Mọi màu hiển thị phải tham chiếu từ đây, không hardcode hex trong feature.
 class ColorApp {
   ColorApp._();
 
@@ -146,6 +143,10 @@ class ColorApp {
   static const Color mapTextShadow = Color(0x66000000);
   static const Color mapSovereigntyLabel = Color(0xFF0B3C5D);
   static const Color mapSovereigntyHalo = Color(0xE6FFFFFF);
+  static const Color mapTimelineTrack = Color(0xFFDCE7EF);
+  static const Color mapTimelineTick = Color(0xFFA9BBCB);
+  static const Color mapTimelinePill = Color(0xFFE7F7F7);
+  static const Color mapTimelineCompactBg = Color(0xFFF7FAFC);
 
   // Toast (SnackBar) toàn app: nền xanh ngọc đậm, chữ trắng.
   static const Color toastBackground = Color(0xFF0F766E);
