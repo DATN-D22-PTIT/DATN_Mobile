@@ -55,7 +55,6 @@ class LocaleKeys {
   // Bottom navigation
   static const String tabMap = 'Bản đồ';
   static const String tabForecast = 'Dự báo';
-  static const String tabSimulation = 'Mô phỏng';
   static const String tabData = 'Dữ liệu';
   static const String tabAccount = 'Tài khoản';
 
@@ -109,6 +108,26 @@ class LocaleKeys {
   static const String mapSearchGroupLandmark = 'Địa danh';
   static const String mapSearchGroupPoi = 'Địa điểm';
   static const String mapSearchGroupAddress = 'Địa chỉ';
+
+  // Mô phỏng What-if trên bản đồ
+  static const String mapSimulate = 'Mô phỏng';
+  static const String mapSimulationHint = 'Chế độ mô phỏng · Chạm vào ô để sửa số liệu';
+  static const String mapSimulationReset = 'Khôi phục gốc';
+  static const String mapSimulationCancel = 'Hủy';
+  static const String mapSimulationStart = 'Bắt đầu';
+  static const String mapSimulationBase = 'gốc';
+  static const String mapSimulationBaseTitle = 'Gốc';
+  static const String mapSimulationVsBase = 'so với gốc';
+  static const String mapSimulationRestore = 'Về gốc';
+  static const String mapSimulationDone = 'Xong';
+  static const String mapSimulationRangeFrom = 'Nhập giá trị từ';
+  static const String mapSimulationRangeTo = 'đến';
+  static const String mapSimulationSuggest = 'Cộng / trừ nhanh';
+  static const String mapUnitCelsius = '°C';
+  static const String mapUnitPercent = '%';
+  static const String mapUnitKmh = 'km/h';
+  static const String mapUnitHpa = 'hPa';
+  static const String mapUnitMm = 'mm';
 
   /// Hướng gió viết tắt theo 8 hướng (bắt đầu từ Bắc, theo chiều kim đồng hồ).
   static const List<String> windDirectionsShort = [

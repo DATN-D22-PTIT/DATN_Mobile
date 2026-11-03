@@ -11,12 +11,11 @@ class WeatherBottomNav extends StatelessWidget {
 
   static const int mapIndex = 0;
   static const int forecastIndex = 1;
-  static const int accountIndex = 4;
+  static const int accountIndex = 3;
 
   static const List<_NavItem> _items = [
     _NavItem(LocaleKeys.tabMap, AppSvgs.map),
     _NavItem(LocaleKeys.tabForecast, AppSvgs.cloud),
-    _NavItem(LocaleKeys.tabSimulation, AppSvgs.sliders),
     _NavItem(LocaleKeys.tabData, AppSvgs.barChart),
     _NavItem(LocaleKeys.tabAccount, AppSvgs.user),
   ];

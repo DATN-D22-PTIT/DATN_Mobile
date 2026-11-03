@@ -5,6 +5,7 @@ import 'package:datn_utilities/index.dart';
 import '../model/map_config_model.dart';
 import '../model/map_place_model.dart';
 import '../model/map_selection_model.dart';
+import '../model/map_simulation_model.dart';
 import '../model/map_weather_model.dart';
 import '../model/province_boundary_model.dart';
 import '../service/weather_map_service.dart';
@@ -53,6 +54,8 @@ class WeatherMapRepositories extends BaseRepository<WeatherMapService> {
   bool searchCompleted = false;
 
   String? notice;
+
+  MapSimulationModel? _simulation;
 
   static const int timelineHours = 12;
   static const Duration playStep = Duration(milliseconds: 700);
@@ -512,6 +515,45 @@ class WeatherMapRepositories extends BaseRepository<WeatherMapService> {
     if (selection == null) return;
     _selectionToken++;
     selection = null;
+    _simulation = null;
+    notifyListeners();
+  }
+
+  /// Bản nháp mô phỏng của nơi đang chọn; chọn nơi khác thì tự hết hiệu lực.
+  MapSimulationModel? get simulation {
+    final MapSimulationModel? s = _simulation;
+    return s != null && s.selectionToken == selection?.token ? s : null;
+  }
+
+  /// Bấm "Mô phỏng": dừng phát dự báo, chốt số liệu đang xem làm gốc để sửa.
+  void startSimulationEdit() {
+    final MapSelectionModel? s = selection;
+    final WeatherMetricsModel? metrics = s?.metrics;
+    if (s == null || metrics == null || !s.hasWeather || s.loading) return;
+    pause();
+    _simulation = MapSimulationModel(selectionToken: s.token, base: metrics);
+    notifyListeners();
+  }
+
+  void setSimulationValue(SimulationParam param, double value) {
+    final MapSimulationModel? s = simulation;
+    if (s == null) return;
+    final MapSimulationModel next = s.withValue(param, value);
+    if (identical(next, s)) return;
+    _simulation = next;
+    notifyListeners();
+  }
+
+  void resetSimulation() {
+    final MapSimulationModel? s = simulation;
+    if (s == null || !s.hasChanges) return;
+    _simulation = s.cleared();
+    notifyListeners();
+  }
+
+  void cancelSimulation() {
+    if (_simulation == null) return;
+    _simulation = null;
     notifyListeners();
   }
 

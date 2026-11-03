@@ -2,6 +2,7 @@ import 'package:datn_utilities/index.dart';
 import 'package:flutter/material.dart';
 
 import '../model/map_selection_model.dart';
+import '../model/map_simulation_model.dart';
 import '../model/map_weather_model.dart';
 import 'item_map_metric.dart';
 
@@ -13,12 +14,24 @@ class MapDetailSheetWidget extends StatelessWidget {
 
   final Widget? timeline;
 
+  /// Khác null = đang ở chế độ mô phỏng (ô thông số sửa được).
+  final MapSimulationModel? simulation;
+  final ValueChanged<SimulationParam>? onEditParam;
+  final VoidCallback? onResetSimulation;
+
+  /// Nút cuối bảng (Mô phỏng / Hủy + Bắt đầu), chỉ hiện khi nơi chọn có số liệu.
+  final Widget? footer;
+
   const MapDetailSheetWidget({
     super.key,
     required this.selection,
     required this.onClose,
     this.forecastAt,
     this.timeline,
+    this.simulation,
+    this.onEditParam,
+    this.onResetSimulation,
+    this.footer,
   });
 
   static const double _bottomGap = 17;
@@ -58,10 +71,7 @@ class MapDetailSheetWidget extends StatelessWidget {
               _buildHeader(),
               if (timeline != null) ...[const SizedBox(height: 10), timeline!],
               const SizedBox(height: 8),
-              Text(
-                formatDataLine(selection.observedAt, selection.source, forecastAt: forecastAt),
-                style: OneUiText.mapSheetMeta,
-              ),
+              _buildMetaLine(),
               const SizedBox(height: 12),
               const Divider(height: 1, thickness: 1, color: ColorApp.mapDivider),
               ..._buildBody(),
@@ -113,6 +123,34 @@ class MapDetailSheetWidget extends StatelessWidget {
     );
   }
 
+  Widget _buildMetaLine() {
+    final MapSimulationModel? sim = simulation;
+    if (sim == null) {
+      return Text(
+        formatDataLine(selection.observedAt, selection.source, forecastAt: forecastAt),
+        style: OneUiText.mapSheetMeta,
+      );
+    }
+    return Row(
+      children: [
+        const Expanded(
+          child: Text(
+            LocaleKeys.mapSimulationHint,
+            style: OneUiText.mapSimHint,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
+        ),
+        if (sim.hasChanges)
+          GestureDetector(
+            onTap: onResetSimulation,
+            behavior: HitTestBehavior.opaque,
+            child: const Text(LocaleKeys.mapSimulationReset, style: OneUiText.mapSimHint),
+          ),
+      ],
+    );
+  }
+
   List<Widget> _buildBody() {
     if (selection.loading) {
       return [_buildMessage(LocaleKeys.mapLocating, loading: true)];
@@ -129,6 +167,7 @@ class MapDetailSheetWidget extends StatelessWidget {
       const Divider(height: 1, thickness: 1, color: ColorApp.mapDivider),
       const SizedBox(height: 13),
       _buildGrid(m),
+      if (footer != null) ...[const SizedBox(height: 16), footer!],
     ];
   }
 
@@ -169,44 +208,18 @@ class MapDetailSheetWidget extends StatelessWidget {
     );
   }
 
+  static const List<({SimulationParam param, IconData icon, Color color})> _tiles = [
+    (param: SimulationParam.temp, icon: Icons.thermostat, color: ColorApp.mapIconBlue),
+    (param: SimulationParam.humidity, icon: Icons.water_drop_outlined, color: ColorApp.mapAccent),
+    (param: SimulationParam.wind, icon: Icons.air, color: ColorApp.mapTextMuted),
+    (param: SimulationParam.uv, icon: Icons.wb_sunny_outlined, color: ColorApp.mapIconAmber),
+    (param: SimulationParam.pressure, icon: Icons.speed, color: ColorApp.mapTextMuted),
+    (param: SimulationParam.rain, icon: Icons.grain, color: ColorApp.mapIconBlue),
+  ];
+
   Widget _buildGrid(WeatherMetricsModel m) {
-    final List<ItemMapMetric> items = [
-      ItemMapMetric(
-        icon: Icons.thermostat,
-        iconColor: ColorApp.mapIconBlue,
-        label: LocaleKeys.mapMetricTemp,
-        value: formatTempUnit(m.temp),
-      ),
-      ItemMapMetric(
-        icon: Icons.water_drop_outlined,
-        iconColor: ColorApp.mapAccent,
-        label: LocaleKeys.mapMetricHumidity,
-        value: formatPercent(m.humidity),
-      ),
-      ItemMapMetric(
-        icon: Icons.air,
-        iconColor: ColorApp.mapTextMuted,
-        label: windLabel(m.windDirection),
-        value: formatWindKmh(m.windSpeed),
-      ),
-      ItemMapMetric(
-        icon: Icons.wb_sunny_outlined,
-        iconColor: ColorApp.mapIconAmber,
-        label: LocaleKeys.mapMetricUv,
-        value: formatUvLevel(m.uvIndex),
-      ),
-      ItemMapMetric(
-        icon: Icons.speed,
-        iconColor: ColorApp.mapTextMuted,
-        label: LocaleKeys.mapMetricPressure,
-        value: formatPressureHpa(m.pressure),
-      ),
-      ItemMapMetric(
-        icon: Icons.grain,
-        iconColor: ColorApp.mapIconBlue,
-        label: LocaleKeys.mapMetricRain,
-        value: formatPrecipMm(m.precipitation),
-      ),
+    final List<Widget> items = [
+      for (final t in _tiles) _buildTile(m, t.param, t.icon, t.color),
     ];
     return Column(
       children: [
@@ -221,6 +234,31 @@ class MapDetailSheetWidget extends StatelessWidget {
           ),
         ],
       ],
+    );
+  }
+
+  Widget _buildTile(WeatherMetricsModel m, SimulationParam p, IconData icon, Color color) {
+    final String label = p == SimulationParam.wind ? windLabel(m.windDirection) : p.label;
+    final MapSimulationModel? sim = simulation;
+    if (sim == null) {
+      return ItemMapMetric(
+        icon: icon,
+        iconColor: color,
+        label: label,
+        value: p.formatValue(p.baseOf(m)),
+      );
+    }
+    final double? delta = sim.deltaOf(p);
+    final double? base = sim.baseOf(p);
+    final ValueChanged<SimulationParam>? onEdit = onEditParam;
+    return ItemMapMetric(
+      icon: icon,
+      iconColor: color,
+      label: label,
+      value: p.formatValue(sim.valueOf(p)),
+      onTap: base == null || onEdit == null ? null : () => onEdit(p),
+      delta: delta == null ? null : p.formatDelta(delta),
+      baseValue: delta == null || base == null ? null : p.withUnit(base),
     );
   }
 

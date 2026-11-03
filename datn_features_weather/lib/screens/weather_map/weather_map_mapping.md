@@ -21,6 +21,7 @@ Status: Draft -> Approved
 | Screen | Figma file | Node ID |
 |---|---|---|
 | Bản đồ thời tiết | MayTicket (Copy) / frame "Bản đồ thời tiết" | `7005:30907` |
+| Mô phỏng What-if trên bản đồ | WeatherMobile / section "Bản đồ – Mô phỏng What-if theo tỉnh" | `7039:24673` |
 
 ### 1.3 User Stories
 
@@ -30,6 +31,8 @@ Status: Draft -> Approved
 - US-03: Tôi bấm một tỉnh để xem chỉ số hiện tại (callout + bảng chi tiết).
 - US-04: Tôi tìm tỉnh, phường/xã, địa danh và xem thời tiết tại điểm đó.
 - US-05: Tôi bấm nút định vị để xem thời tiết tại vị trí của mình.
+- US-06: Trong bảng chi tiết tỉnh/xã, tôi bấm "Mô phỏng" để sửa 6 thông số giả định, "Hủy" để thoát,
+  "Bắt đầu" để gửi về backend chạy mô phỏng (đang khoá chờ API).
 ```
 
 ## 2. DESIGN -> CODE MAPPING
@@ -52,6 +55,9 @@ Status: Draft -> Approved
 | Btn 3-layers + Popup | `MapRoundButton` + `MapLayerPopupWidget` | `layers`, `selectedKey` |
 | map-pin + Callout | `MapCalloutWidget` | `selection` |
 | Sheet | `MapDetailSheetWidget` + `ItemMapMetric` | `selection`, `onClose` |
+| Sheet – chế độ mô phỏng (ô có bút chì / viền xanh) | `MapDetailSheetWidget` (`simulation`) + `ItemMapMetric` (`onTap`, `delta`, `baseValue`) | `onEditParam`, `onResetSimulation` |
+| Nút Mô phỏng / Hủy + Bắt đầu | `MapSimulationActionsWidget` + `MapActionButton` | `footer` |
+| Sheet – nhập số Nhiệt độ (ô nhập 0,1, gợi ý cộng / trừ nhanh, báo lỗi ngoài khoảng, Về gốc / Xong) | `showMapSimulationEditor` -> `MapSimulationEditorSheet` | `param`, `base`, `value` |
 | Nhãn Hoàng Sa / Trường Sa / Biển Đông | `MapSovereigntyLabelWidget` | `config.sovereigntyLabels` (như `SovereigntyLabels` web) |
 | Loading | `BaseScreen` + `SelectorBase` (statusMap) | - |
 | Error | `BodyWeatherMapWidget._buildMessage` | retry |
@@ -68,6 +74,7 @@ Status: Draft -> Approved
 | Divider `#DCE7EF` | `ColorApp.mapDivider` |
 | Icon `#3B82F6` / `#F59E0B` | `ColorApp.mapIconBlue` / `ColorApp.mapIconAmber` |
 | Text map | `OneUiText.map*` |
+| Ô đã sửa `#E7F7F7` / nút khoá | `ColorApp.mapSimEditedBg` / `ColorApp.mapSimDisabled` |
 | Thang màu lớp | dữ liệu `/map/config` (`MapLayerModel.stops`), mặc định = `MAP_LAYERS` web |
 
 ## 3. DATA MODELS
@@ -117,6 +124,7 @@ WeatherMapScreen (StatefulWidget + MultiProvider + BaseScreen, showAppBar:false,
       -> WeatherMapViewWidget (MapLibreMap + overlay, context.select)
           -> WeatherMapRepositories extends BaseRepository<WeatherMapService>   (repository/)
               -> statusMap, config, boundaries, allWeather, layerByCode, selection, suggestions
+              -> simulation (MapSimulationModel: gốc + giá trị sửa, gắn token của selection)
               -> WeatherMapService extends BaseService -> Dio -> UrlDatn.*   (service/)
 ```
 
@@ -149,6 +157,7 @@ screens/weather_map/
 │   ├── map_config_model.dart
 │   ├── map_place_model.dart
 │   ├── map_selection_model.dart
+│   ├── map_simulation_model.dart
 │   ├── map_weather_model.dart
 │   └── province_boundary_model.dart
 └── widgets/
@@ -161,6 +170,9 @@ screens/weather_map/
     ├── map_callout_widget.dart
     ├── map_detail_sheet_widget.dart
     ├── map_round_button.dart
+    ├── map_action_button.dart
+    ├── map_simulation_actions_widget.dart
+    ├── map_simulation_editor_sheet.dart
     ├── map_sovereignty_label_widget.dart
     └── item_map_metric.dart
 ```

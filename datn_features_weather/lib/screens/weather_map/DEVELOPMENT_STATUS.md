@@ -1,7 +1,7 @@
 # DEVELOPMENT STATUS - Weather Map (Bản đồ)
 
 Feature: `weather_map`
-Last updated: `2026-10-28`
+Last updated: `2026-11-03`
 
 ## Status
 
@@ -39,13 +39,31 @@ Last updated: `2026-10-28`
     thì bỏ qua; chỉ thanh thời gian dựng lại mỗi nhịp. `setLayerProperties` gửi cả thuộc tính null nên luôn gửi kèm
     `fill-opacity`.
 
+- Mô phỏng What-if trên bản đồ (2026-11-03, theo Figma section "Bản đồ – Mô phỏng What-if theo tỉnh"):
+  - Bỏ tab "Mô phỏng" ở `WeatherBottomNav` (còn 4 tab) và icon `ic_sliders.svg`.
+  - Bảng chi tiết tỉnh/xã có nút "Mô phỏng": dừng phát dự báo, ẩn thanh thời gian, chốt số liệu đang xem làm gốc
+    (`MapSimulationModel`), 6 ô có bút chì; chạm ô -> khung NHẬP SỐ (bàn phím số, `,`/`.`, chính xác 0,1, kiểm tra khoảng hợp lệ
+    từng thông số, sai thì báo lỗi + khoá Xong; hàng gợi ý "Cộng / trừ nhanh" ±bước theo thông số,
+    VD nhiệt độ −1 −0.5 −0.1 +0.1 +0.5 +1; Về gốc / Xong). Không dùng thanh kéo: lệch 0,1 đã đổi kết quả nhiều.
+  - Số liệu bản đồ (callout, bảng chi tiết, ô mô phỏng) hiện đúng giá trị backend: tối đa 2 chữ số lẻ, bỏ số 0
+    thừa (`formatDecimal`: 27.00 -> 27, 2.80 -> 2.8); nhập mô phỏng chính xác 0,01.
+  - Ô đã sửa: viền xanh + nhãn chênh lệch + giá trị gốc; "Khôi phục gốc" xoá hết; "Hủy" thoát chế độ mô phỏng.
+  - Chọn nơi khác / đóng bảng: bản nháp tự hết hiệu lực (gắn `selection.token`).
+  - "Bắt đầu" đang khoá: backend chưa có API chạy mô phỏng (đang train model).
+
 ## Chưa làm / TODO
+
+- Mô phỏng: gọi API chạy mô phỏng khi bấm "Bắt đầu", hiện kết quả trên bản đồ + nút "Dừng mô phỏng" dưới timeline.
 
 - Bản đồ nhiệt nội suy, cảnh báo, bão, sóng biển, lũ, radar (web đã có).
 - Chế độ tối (dùng `darkStyleUrl`).
 - Nút "Xem dự báo" từ bảng chi tiết sang màn Dự báo của tỉnh.
 
 ## Verification
+
+- 2026-11-03 (Flutter 3.29.3, Dart 3.7.2): `flutter analyze` sạch `datn_features_weather` + `datn_utilities`;
+  `flutter test` 10/10 pass (`test/map_simulation_test.dart`: model, repository, bảng chi tiết, khung nhập số).
+  Chạy debug trên emulator Medium_Phone + backend local: Hà Nội -> Mô phỏng -> nhập 29.3 (gốc 29.2) -> Xong -> Hủy.
 
 - 2026-10-28 (Flutter 3.29.3): `flutter analyze` sạch phần weather_map; chạy bản debug + profile trên emulator:
   phát / tạm dừng / tua / quay vòng, chọn Hà Nội số liệu đổi theo giờ.

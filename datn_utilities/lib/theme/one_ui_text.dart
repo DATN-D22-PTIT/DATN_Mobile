@@ -388,6 +388,78 @@ class OneUiText {
     color: ColorApp.mapTextPrimary,
   );
 
+  // Mô phỏng What-if trên bản đồ
+  static const TextStyle mapSimHint = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 11,
+    fontWeight: FontWeight.w600,
+    color: ColorApp.mapAccent,
+  );
+
+  static const TextStyle mapSimBadge = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 10,
+    fontWeight: FontWeight.w700,
+    color: ColorApp.white,
+  );
+
+  static const TextStyle mapSimBase = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 9.5,
+    fontWeight: FontWeight.w500,
+    color: ColorApp.mapTextMuted,
+  );
+
+  static const TextStyle mapSimValue = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 48,
+    height: 1.1,
+    fontWeight: FontWeight.w700,
+    color: ColorApp.mapTextPrimary,
+  );
+
+  static const TextStyle mapSimUnit = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 20,
+    fontWeight: FontWeight.w600,
+    color: ColorApp.mapTextMuted,
+  );
+
+  static const TextStyle mapSimDelta = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 11.5,
+    fontWeight: FontWeight.w600,
+    color: ColorApp.mapAccent,
+  );
+
+  static const TextStyle mapSimQuick = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 12,
+    fontWeight: FontWeight.w600,
+    color: ColorApp.mapTextPrimary,
+  );
+
+  static const TextStyle mapSimError = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 11.5,
+    fontWeight: FontWeight.w600,
+    color: ColorApp.mapSimError,
+  );
+
+  static const TextStyle mapButtonPrimary = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 15,
+    fontWeight: FontWeight.w600,
+    color: ColorApp.white,
+  );
+
+  static const TextStyle mapButtonSecondary = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 14,
+    fontWeight: FontWeight.w600,
+    color: ColorApp.mapTextPrimary,
+  );
+
   static const TextStyle mapSuggestName = TextStyle(
     fontFamily: fontFamily,
     fontSize: 13,

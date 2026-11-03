@@ -24,7 +24,6 @@ class AppSvgs {
 
   // Bottom navigation
   static const String map = '$_dir/ic_map.svg';
-  static const String sliders = '$_dir/ic_sliders.svg';
   static const String barChart = '$_dir/ic_bar_chart_2.svg';
   static const String user = '$_dir/ic_user.svg';
 

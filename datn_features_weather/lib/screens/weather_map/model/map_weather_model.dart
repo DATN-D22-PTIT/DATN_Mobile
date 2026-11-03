@@ -232,22 +232,31 @@ class AllWeatherModel {
   }
 }
 
+/// Số liệu giữ đúng giá trị backend trả: tối đa 2 chữ số lẻ, bỏ số 0 thừa
+/// (27.00 -> "27", 2.80 -> "2.8", 29.134 -> "29.13").
+String formatDecimal(double value) {
+  final String trimmed = value.toStringAsFixed(2).replaceFirst(_trailingZeros, '');
+  return trimmed == '-0' ? '0' : trimmed;
+}
+
+final RegExp _trailingZeros = RegExp(r'\.?0+$');
+
 String formatTempUnit(double? celsius) =>
-    celsius == null ? '--' : '${celsius.round()}°C';
+    celsius == null ? '--' : '${formatDecimal(celsius)}°C';
 
 String formatTempDegree(double? celsius) =>
-    celsius == null ? '--' : '${celsius.round()}°';
+    celsius == null ? '--' : '${formatDecimal(celsius)}°';
 
 String formatPercent(double? value) =>
-    value == null ? '--' : '${value.round()}%';
+    value == null ? '--' : '${formatDecimal(value)}%';
 
-String formatWindKmh(double? kmh) => kmh == null ? '--' : '${kmh.round()} km/h';
+String formatWindKmh(double? kmh) => kmh == null ? '--' : '${formatDecimal(kmh)} km/h';
 
 String formatPressureHpa(double? hpa) =>
-    hpa == null ? '--' : '${hpa.round()} hPa';
+    hpa == null ? '--' : '${formatDecimal(hpa)} hPa';
 
 String formatPrecipMm(double? mm) =>
-    mm == null ? '--' : '${mm.toStringAsFixed(1)} mm';
+    mm == null ? '--' : '${formatDecimal(mm)} mm';
 
 String formatUvLevel(double? uv) {
   if (uv == null) return '--';
@@ -263,7 +272,7 @@ String formatUvLevel(double? uv) {
   } else {
     level = LocaleKeys.uvLevelExtreme;
   }
-  return '${uv.round()} ($level)';
+  return '${formatDecimal(uv)} ($level)';
 }
 
 String? windDirectionShort(double? degrees) {

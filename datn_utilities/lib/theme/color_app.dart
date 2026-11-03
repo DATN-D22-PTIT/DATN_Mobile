@@ -148,6 +148,11 @@ class ColorApp {
   static const Color mapTimelinePill = Color(0xFFE7F7F7);
   static const Color mapTimelineCompactBg = Color(0xFFF7FAFC);
 
+  // Mô phỏng What-if trên bản đồ
+  static const Color mapSimEditedBg = Color(0xFFE7F7F7);
+  static const Color mapSimDisabled = Color(0xFF9FD9D8);
+  static const Color mapSimError = Color(0xFFDC2626);
+
   // Toast (SnackBar) toàn app: nền xanh ngọc đậm, chữ trắng.
   static const Color toastBackground = Color(0xFF0F766E);
 
