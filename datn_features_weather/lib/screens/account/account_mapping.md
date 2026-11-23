@@ -117,3 +117,12 @@ screens/account/
     ├── item_account_activity.dart
     └── account_activity_sheets.dart
 ```
+
+### Tùy chọn, thông báo và giờ đi làm (mobile)
+
+- `AccountPreferencesScreen`: lưu ngay bằng `PersonalPreferences`, khóa SharedPreferences `weather.preferences.<JWT sub>`. Không gọi `/preferences`; khôi phục theo tài khoản khi đăng nhập hoặc mở lại app trên cùng thiết bị. Không đồng bộ giữa các thiết bị.
+- Ngôn ngữ `vi/en` áp dụng qua `PreferencesScope`, các getter `LocaleKeys`, Flutter localization delegates và header `Accept-Language` của từng request. Nội dung API đang có giữ nguyên cho tới lần tải lại; trang thông báo tự tải lại khi thay đổi tùy chọn.
+- Đơn vị chỉ đổi ở tầng hiển thị: dự báo nhận gió m/s, bản đồ nhận km/h; dữ liệu vật lý và thang màu bản đồ giữ nguyên. Trình sửa mô phỏng đổi đầu vào về °C/km/h trước khi tính toán.
+- `AccountNotificationsScreen`: GET `/notifications`, lọc trạng thái/loại, phân trang, POST `/{id}/read`, POST `/read-all`, DELETE `/{id}`. Đây là thông báo trong ứng dụng, không đăng ký FCM.
+- `AccountSettingsScreen`: GET/PUT `/notifications/settings`, giữ các trường scope/defaultRegionCode từ server, nút Lưu riêng; giờ yên lặng có thể qua nửa đêm.
+- Giờ đi làm: GET `/geo/favorites` đọc `commuteWindows`; PUT `/geo/favorites/commute` gửi `{windows: [{start,end}]}`. Backend hiện không có GET `/geo/favorites/commute`. Từ 1–3 khung, start < end; mặc định 07:00–09:00 và 17:00–19:00. Chi tiết bản đồ mở `/map/advisories/{regionCode}` để xem mưa theo khung giờ tài khoản trong 48 giờ tới.

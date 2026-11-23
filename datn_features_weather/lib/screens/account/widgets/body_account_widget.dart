@@ -23,12 +23,13 @@ class _BodyAccountWidgetState extends State<BodyAccountWidget> {
 
   @override
   Widget build(BuildContext context) {
+    PersonalPreferences.watch(context);
     return SelectorBase<AccountRepositories>(
       selector: (ctx, p) => p.statusAccount,
       contextParrent: context,
-      onRepositorySuccess: (repo) => const AccountContentWidget(),
+      onRepositorySuccess: (repo) => AccountContentWidget(),
       onRepositoryError: (repo) => _buildError(repo as AccountRepositories),
-      onRepository: (repo) => const SizedBox.shrink(),
+      onRepository: (repo) => SizedBox.shrink(),
     );
   }
 

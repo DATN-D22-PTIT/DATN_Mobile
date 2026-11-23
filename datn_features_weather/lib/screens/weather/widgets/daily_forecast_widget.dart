@@ -15,7 +15,8 @@ class DailyForecastWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (items.isEmpty) return const SizedBox.shrink();
+    PersonalPreferences.watch(context);
+    if (items.isEmpty) return SizedBox.shrink();
 
     final lows = items.map((e) => e.tempMin).whereType<double>().toList();
     final highs = items.map((e) => e.tempMax).whereType<double>().toList();
@@ -28,11 +29,11 @@ class DailyForecastWidget extends StatelessWidget {
       onTap: onTap,
       behavior: HitTestBehavior.opaque,
       child: WeatherGlassCard(
-        padding: const EdgeInsets.fromLTRB(16, 10, 16, 12),
+        padding: EdgeInsets.fromLTRB(16, 10, 16, 12),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Row(
+            Row(
               children: [
                 Text(LocaleKeys.dailyTitle,
                     style: OneUiText.weatherSectionTitle),
@@ -44,11 +45,11 @@ class DailyForecastWidget extends StatelessWidget {
                 ),
               ],
             ),
-            const SizedBox(height: 8),
+            SizedBox(height: 8),
             for (int i = 0; i < items.length; i++) ...[
               _buildDayRow(items[i], i, globalMin, range),
               if (i != items.length - 1)
-                const Divider(
+                Divider(
                   height: 18,
                   thickness: 1,
                   color: ColorApp.weatherDivider,
@@ -89,9 +90,9 @@ class DailyForecastWidget extends StatelessWidget {
               overflow: TextOverflow.ellipsis,
             ),
           ),
-          const SizedBox(width: 6),
+          SizedBox(width: 6),
           WeatherConditionIcon(condition: item.condition, size: 22),
-          const SizedBox(width: 12),
+          SizedBox(width: 12),
           SizedBox(
             width: 30,
             child: Text(
@@ -100,7 +101,7 @@ class DailyForecastWidget extends StatelessWidget {
               style: OneUiText.weatherDayTemperatureLow,
             ),
           ),
-          const SizedBox(width: 8),
+          SizedBox(width: 8),
           Expanded(
             child: LayoutBuilder(
               builder: (context, constraints) {
@@ -123,7 +124,7 @@ class DailyForecastWidget extends StatelessWidget {
                             width: widthFraction * constraints.maxWidth,
                             height: 5,
                             decoration: BoxDecoration(
-                              gradient: const LinearGradient(
+                              gradient: LinearGradient(
                                 colors: [
                                   ColorApp.weatherRangeStart,
                                   ColorApp.weatherRangeEnd,
@@ -140,7 +141,7 @@ class DailyForecastWidget extends StatelessWidget {
               },
             ),
           ),
-          const SizedBox(width: 8),
+          SizedBox(width: 8),
           SizedBox(
             width: 30,
             child: Text(

@@ -15,7 +15,7 @@ class AccountScreen extends StatefulWidget {
 }
 
 class _AccountScreenState extends State<AccountScreen> {
-  static const SystemUiOverlayStyle _overlayStyle = SystemUiOverlayStyle(
+  static SystemUiOverlayStyle _overlayStyle = SystemUiOverlayStyle(
     statusBarColor: Colors.transparent,
     statusBarIconBrightness: Brightness.dark,
     statusBarBrightness: Brightness.light,
@@ -25,19 +25,21 @@ class _AccountScreenState extends State<AccountScreen> {
 
   @override
   Widget build(BuildContext context) {
+    PersonalPreferences.watch(context);
     return MultiProvider(
       providers: [
         ChangeNotifierProvider(
           create: (_) => AccountRepositories(AccountService(_dio)),
         ),
       ],
-      child: const AnnotatedRegion<SystemUiOverlayStyle>(
+      child: AnnotatedRegion<SystemUiOverlayStyle>(
         value: _overlayStyle,
         child: BaseScreen(
           title: LocaleKeys.accountTitle,
           showAppBar: false,
           backgroundColorBody: ColorApp.accountBackground,
-          bottomNavigationBar: WeatherBottomNav(activeIndex: WeatherBottomNav.accountIndex),
+          bottomNavigationBar:
+              WeatherBottomNav(activeIndex: WeatherBottomNav.accountIndex),
           body: BodyAccountWidget(),
         ),
       ),

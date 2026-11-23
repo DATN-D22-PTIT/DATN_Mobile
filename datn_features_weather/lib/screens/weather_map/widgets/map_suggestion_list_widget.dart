@@ -17,7 +17,7 @@ class MapSuggestionListWidget extends StatelessWidget {
     required this.onPick,
   });
 
-  static const Map<String, String> _groupLabels = {
+  static Map<String, String> get _groupLabels => {
     SearchItemType.province: LocaleKeys.mapSearchGroupProvince,
     SearchItemType.commune: LocaleKeys.mapSearchGroupCommune,
     SearchItemType.landmark: LocaleKeys.mapSearchGroupLandmark,
@@ -25,7 +25,7 @@ class MapSuggestionListWidget extends StatelessWidget {
     SearchItemType.address: LocaleKeys.mapSearchGroupAddress,
   };
 
-  static const Map<String, IconData> _groupIcons = {
+  static Map<String, IconData> _groupIcons = {
     SearchItemType.province: Icons.map_outlined,
     SearchItemType.commune: Icons.apartment_outlined,
     SearchItemType.landmark: Icons.flag_outlined,
@@ -35,16 +35,18 @@ class MapSuggestionListWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    PersonalPreferences.watch(context);
     if (items.isEmpty && !searching && !completed) {
-      return const SizedBox.shrink();
+      return SizedBox.shrink();
     }
     return Container(
-      constraints: const BoxConstraints(maxHeight: 360),
+      constraints: BoxConstraints(maxHeight: 360),
       decoration: BoxDecoration(
         color: ColorApp.white,
         borderRadius: BorderRadius.circular(14),
-        boxShadow: const [
-          BoxShadow(color: ColorApp.mapShadow, blurRadius: 24, offset: Offset(0, 8)),
+        boxShadow: [
+          BoxShadow(
+              color: ColorApp.mapShadow, blurRadius: 24, offset: Offset(0, 8)),
         ],
       ),
       child: ClipRRect(
@@ -57,9 +59,9 @@ class MapSuggestionListWidget extends StatelessWidget {
   Widget _buildBody() {
     if (items.isEmpty) {
       return Padding(
-        padding: const EdgeInsets.all(16),
+        padding: EdgeInsets.all(16),
         child: searching
-            ? const Center(
+            ? Center(
                 child: SizedBox(
                   width: 18,
                   height: 18,
@@ -69,20 +71,25 @@ class MapSuggestionListWidget extends StatelessWidget {
                   ),
                 ),
               )
-            : const Text(LocaleKeys.mapSearchEmpty, style: OneUiText.mapSuggestSubtitle),
+            : Text(LocaleKeys.mapSearchEmpty,
+                style: OneUiText.mapSuggestSubtitle),
       );
     }
     final List<Widget> rows = [];
     for (final String type in SearchItemType.order) {
       final List<SearchItemModel> group = items
-          .where((it) => (SearchItemType.order.contains(it.type) ? it.type : SearchItemType.poi) == type)
+          .where((it) =>
+              (SearchItemType.order.contains(it.type)
+                  ? it.type
+                  : SearchItemType.poi) ==
+              type)
           .toList();
       if (group.isEmpty) continue;
       rows.add(_buildGroupHeader(type));
       rows.addAll(group.map(_buildItem));
     }
     return ListView(
-      padding: const EdgeInsets.symmetric(vertical: 6),
+      padding: EdgeInsets.symmetric(vertical: 6),
       shrinkWrap: true,
       children: rows,
     );
@@ -90,11 +97,11 @@ class MapSuggestionListWidget extends StatelessWidget {
 
   Widget _buildGroupHeader(String type) {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(14, 8, 14, 4),
+      padding: EdgeInsets.fromLTRB(14, 8, 14, 4),
       child: Row(
         children: [
           Icon(_groupIcons[type], size: 14, color: ColorApp.mapTextMuted),
-          const SizedBox(width: 6),
+          SizedBox(width: 6),
           Text(
             (_groupLabels[type] ?? '').toUpperCase(),
             style: OneUiText.mapSuggestGroup,
@@ -108,7 +115,7 @@ class MapSuggestionListWidget extends StatelessWidget {
     return InkWell(
       onTap: () => onPick(item),
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+        padding: EdgeInsets.symmetric(horizontal: 14, vertical: 8),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -119,7 +126,7 @@ class MapSuggestionListWidget extends StatelessWidget {
               overflow: TextOverflow.ellipsis,
             ),
             if (item.subtitle?.isNotEmpty ?? false) ...[
-              const SizedBox(height: 2),
+              SizedBox(height: 2),
               Text(
                 item.subtitle!,
                 style: OneUiText.mapSuggestSubtitle,

@@ -16,6 +16,7 @@ class MapCalloutWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    PersonalPreferences.watch(context);
     return SizedBox(
       width: width,
       child: Column(
@@ -23,12 +24,15 @@ class MapCalloutWidget extends StatelessWidget {
         children: [
           Container(
             width: width,
-            padding: const EdgeInsets.fromLTRB(12, 8, 12, 7),
+            padding: EdgeInsets.fromLTRB(12, 8, 12, 7),
             decoration: BoxDecoration(
               color: ColorApp.white,
               borderRadius: BorderRadius.circular(13),
-              boxShadow: const [
-                BoxShadow(color: ColorApp.mapShadow, blurRadius: 16, offset: Offset(0, 6)),
+              boxShadow: [
+                BoxShadow(
+                    color: ColorApp.mapShadow,
+                    blurRadius: 16,
+                    offset: Offset(0, 6)),
               ],
             ),
             child: Column(
@@ -45,14 +49,15 @@ class MapCalloutWidget extends StatelessWidget {
                         overflow: TextOverflow.ellipsis,
                       ),
                     ),
-                    if (timeLabel != null) Text(' · $timeLabel', style: OneUiText.mapCalloutTitle),
+                    if (timeLabel != null)
+                      Text(' · $timeLabel', style: OneUiText.mapCalloutTitle),
                   ],
                 ),
-                const SizedBox(height: 5),
+                SizedBox(height: 5),
                 Row(
                   children: [
-                    const Icon(Icons.thermostat, size: 14, color: ColorApp.mapAccent),
-                    const SizedBox(width: 4),
+                    Icon(Icons.thermostat, size: 14, color: ColorApp.mapAccent),
+                    SizedBox(width: 4),
                     Expanded(
                       child: Text(
                         selection.loading
@@ -68,8 +73,9 @@ class MapCalloutWidget extends StatelessWidget {
               ],
             ),
           ),
-          const SizedBox(height: 8),
-          const Icon(Icons.location_on_outlined, size: pinSize, color: ColorApp.mapAccent),
+          SizedBox(height: 8),
+          Icon(Icons.location_on_outlined,
+              size: pinSize, color: ColorApp.mapAccent),
         ],
       ),
     );

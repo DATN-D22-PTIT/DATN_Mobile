@@ -10,7 +10,9 @@ class MapSimulationActionsWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final bool editing = context.select((WeatherMapRepositories p) => p.simulation != null);
+    PersonalPreferences.watch(context);
+    final bool editing =
+        context.select((WeatherMapRepositories p) => p.simulation != null);
     final WeatherMapRepositories repo = context.read<WeatherMapRepositories>();
     if (!editing) {
       return MapActionButton(
@@ -29,9 +31,9 @@ class MapSimulationActionsWidget extends StatelessWidget {
             onTap: repo.cancelSimulation,
           ),
         ),
-        const SizedBox(width: 12),
+        SizedBox(width: 12),
         // Khoá tới khi backend có API chạy mô phỏng (đang train model).
-        const Expanded(
+        Expanded(
           child: MapActionButton(
             label: LocaleKeys.mapSimulationStart,
             icon: Icons.play_arrow_outlined,

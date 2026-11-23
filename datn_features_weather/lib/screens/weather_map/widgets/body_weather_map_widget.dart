@@ -24,12 +24,15 @@ class _BodyWeatherMapWidgetState extends State<BodyWeatherMapWidget> {
 
   @override
   Widget build(BuildContext context) {
+    PersonalPreferences.watch(context);
     return SelectorBase<WeatherMapRepositories>(
       selector: (ctx, p) => p.statusMap,
       contextParrent: context,
-      onRepositorySuccess: (repo) => const WeatherMapViewWidget(),
-      onRepositoryNoData: (repo) => _buildMessage(repo as WeatherMapRepositories),
-      onRepositoryError: (repo) => _buildMessage(repo as WeatherMapRepositories),
+      onRepositorySuccess: (repo) => WeatherMapViewWidget(),
+      onRepositoryNoData: (repo) =>
+          _buildMessage(repo as WeatherMapRepositories),
+      onRepositoryError: (repo) =>
+          _buildMessage(repo as WeatherMapRepositories),
       onRepository: (repo) => _buildBackOnly(),
     );
   }
@@ -39,7 +42,7 @@ class _BodyWeatherMapWidgetState extends State<BodyWeatherMapWidget> {
       child: Align(
         alignment: Alignment.topLeft,
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(16, 11, 16, 0),
+          padding: EdgeInsets.fromLTRB(16, 11, 16, 0),
           child: MapRoundButton(
             icon: Icons.chevron_left,
             iconColor: ColorApp.mapTextPrimary,
@@ -56,12 +59,13 @@ class _BodyWeatherMapWidgetState extends State<BodyWeatherMapWidget> {
       children: [
         Center(
           child: Padding(
-            padding: const EdgeInsets.all(24),
+            padding: EdgeInsets.all(24),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const Icon(Icons.map_outlined, size: 56, color: ColorApp.weatherTextFrost),
-                const SizedBox(height: 12),
+                Icon(Icons.map_outlined,
+                    size: 56, color: ColorApp.weatherTextFrost),
+                SizedBox(height: 12),
                 Text(
                   provider.error?.isNotEmpty == true
                       ? provider.error!
@@ -69,11 +73,11 @@ class _BodyWeatherMapWidgetState extends State<BodyWeatherMapWidget> {
                   textAlign: TextAlign.center,
                   style: OneUiText.weatherCondition,
                 ),
-                const SizedBox(height: 16),
+                SizedBox(height: 16),
                 ElevatedButton.icon(
                   onPressed: provider.retry,
-                  icon: const Icon(Icons.refresh),
-                  label: const Text(LocaleKeys.retry),
+                  icon: Icon(Icons.refresh),
+                  label: Text(LocaleKeys.retry),
                 ),
               ],
             ),

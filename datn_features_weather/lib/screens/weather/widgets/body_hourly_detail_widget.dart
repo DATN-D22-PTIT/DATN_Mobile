@@ -16,28 +16,29 @@ class BodyHourlyDetailWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    PersonalPreferences.watch(context);
     final List<HourlyItemModel> items = weather.visibleHourly;
     return WeatherScene(
       current: weather.current,
       child: SafeArea(
         bottom: false,
         child: CustomScrollView(
-          physics: const AlwaysScrollableScrollPhysics(),
+          physics: AlwaysScrollableScrollPhysics(),
           slivers: [
             SliverToBoxAdapter(
               child: Padding(
-                padding: const EdgeInsets.fromLTRB(20, 8, 20, 0),
+                padding: EdgeInsets.fromLTRB(20, 8, 20, 0),
                 child: _buildHeader(context),
               ),
             ),
-            const SliverToBoxAdapter(child: SizedBox(height: 24)),
+            SliverToBoxAdapter(child: SizedBox(height: 24)),
             SliverToBoxAdapter(
               child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 20),
+                padding: EdgeInsets.symmetric(horizontal: 20),
                 child: HourlyTemperatureChartWidget(items: items),
               ),
             ),
-            const SliverToBoxAdapter(child: SizedBox(height: 12)),
+            SliverToBoxAdapter(child: SizedBox(height: 12)),
             SliverList.builder(
               itemCount: items.length,
               itemBuilder: (context, index) => ItemHourlyDetail(
@@ -46,7 +47,7 @@ class BodyHourlyDetailWidget extends StatelessWidget {
                 isLast: index == items.length - 1,
               ),
             ),
-            const SliverToBoxAdapter(child: SizedBox(height: 16)),
+            SliverToBoxAdapter(child: SizedBox(height: 16)),
           ],
         ),
       ),
@@ -62,14 +63,14 @@ class BodyHourlyDetailWidget extends StatelessWidget {
           title: LocaleKeys.hourlyDetailTitle,
           subtitle: '${weather.location.name} · ${LocaleKeys.today}',
         ),
-        const SizedBox(height: 6),
+        SizedBox(height: 6),
         Row(
           children: [
             Text(
               formatTemp(current?.temperature),
               style: OneUiText.weatherDetailTemperature,
             ),
-            const SizedBox(width: 12),
+            SizedBox(width: 12),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -80,7 +81,7 @@ class BodyHourlyDetailWidget extends StatelessWidget {
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                   ),
-                  const SizedBox(height: 8),
+                  SizedBox(height: 8),
                   Text(
                     formatDetailHighLow(weather.tempMax, weather.tempMin),
                     style: OneUiText.weatherDetailHighLow,
@@ -88,7 +89,7 @@ class BodyHourlyDetailWidget extends StatelessWidget {
                 ],
               ),
             ),
-            const SizedBox(width: 8),
+            SizedBox(width: 8),
             _WeatherArt(current: current),
           ],
         ),
@@ -104,9 +105,10 @@ class _WeatherArt extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    PersonalPreferences.watch(context);
     return WeatherConditionIcon(
       condition:
-          current?.condition ?? const ConditionModel(code: '', description: ''),
+          current?.condition ?? ConditionModel(code: '', description: ''),
       isDay: current?.isDay ?? true,
       size: 56,
     );

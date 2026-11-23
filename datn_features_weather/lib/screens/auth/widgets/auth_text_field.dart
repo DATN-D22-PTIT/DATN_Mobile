@@ -38,6 +38,7 @@ class _AuthTextFieldState extends State<AuthTextField> {
 
   @override
   Widget build(BuildContext context) {
+    PersonalPreferences.watch(context);
     final String? error =
         context.select((AuthRepositories p) => p.fieldErrors[widget.fieldKey]);
     return Column(
@@ -60,7 +61,8 @@ class _AuthTextFieldState extends State<AuthTextField> {
       decoration: BoxDecoration(
         color: ColorApp.authFieldBg,
         borderRadius: BorderRadius.circular(widget.compact ? 14 : 16),
-        border: Border.all(color: hasError ? ColorApp.authError : ColorApp.authBorder),
+        border: Border.all(
+            color: hasError ? ColorApp.authError : ColorApp.authBorder),
       ),
       child: Row(
         children: [
@@ -74,14 +76,18 @@ class _AuthTextFieldState extends State<AuthTextField> {
               keyboardType: widget.keyboardType,
               textInputAction: widget.textInputAction,
               onSubmitted: widget.onSubmitted,
-              onChanged: (_) =>
-                  context.read<AuthRepositories>().clearFieldError(widget.fieldKey),
-              style: widget.compact ? OneUiText.authInputCompact : OneUiText.authInput,
+              onChanged: (_) => context
+                  .read<AuthRepositories>()
+                  .clearFieldError(widget.fieldKey),
+              style: widget.compact
+                  ? OneUiText.authInputCompact
+                  : OneUiText.authInput,
               cursorColor: ColorApp.authAccent,
               decoration: InputDecoration.collapsed(
                 hintText: widget.hint,
-                hintStyle:
-                    widget.compact ? OneUiText.authHintCompact : OneUiText.authHint,
+                hintStyle: widget.compact
+                    ? OneUiText.authHintCompact
+                    : OneUiText.authHint,
               ),
             ),
           ),
@@ -89,7 +95,8 @@ class _AuthTextFieldState extends State<AuthTextField> {
             GestureDetector(
               onTap: () => setState(() => _obscure = !_obscure),
               child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
                 child: AppSvgIcon(
                   AppSvgs.eye,
                   size: 18,

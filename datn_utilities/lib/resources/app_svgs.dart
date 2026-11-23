@@ -27,6 +27,9 @@ class AppSvgs {
   static const String barChart = '$_dir/ic_bar_chart_2.svg';
   static const String user = '$_dir/ic_user.svg';
 
+  static const String sliders = '$_dir/ic_sliders.svg';
+  static const String bell = '$_dir/ic_bell.svg';
+
   // Tài khoản
   static const String lock = '$_dir/ic_lock.svg';
   static const String refreshCw = '$_dir/ic_refresh_cw.svg';

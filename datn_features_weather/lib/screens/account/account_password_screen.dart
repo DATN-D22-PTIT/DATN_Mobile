@@ -22,6 +22,7 @@ class _AccountPasswordScreenState extends State<AccountPasswordScreen> {
 
   @override
   Widget build(BuildContext context) {
+    PersonalPreferences.watch(context);
     return MultiProvider(
       providers: [
         ChangeNotifierProvider(
@@ -39,7 +40,7 @@ class _AccountPasswordScreenState extends State<AccountPasswordScreen> {
               : LocaleKeys.accountPasswordSetTitle,
           showAppBar: false,
           backgroundColorBody: ColorApp.accountBackground,
-          body: const BodyAccountPasswordWidget(),
+          body: BodyAccountPasswordWidget(),
         ),
       ),
     );

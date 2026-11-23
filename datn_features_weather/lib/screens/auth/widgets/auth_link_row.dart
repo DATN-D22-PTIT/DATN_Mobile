@@ -17,6 +17,7 @@ class AuthLinkRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    PersonalPreferences.watch(context);
     return Row(
       mainAxisAlignment: MainAxisAlignment.center,
       children: [

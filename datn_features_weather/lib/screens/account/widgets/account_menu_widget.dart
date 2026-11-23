@@ -10,6 +10,7 @@ class AccountMenuWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    PersonalPreferences.watch(context);
     return Container(
       clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
@@ -25,7 +26,8 @@ class AccountMenuWidget extends StatelessWidget {
               if (i > 0)
                 const Padding(
                   padding: EdgeInsets.symmetric(horizontal: 16),
-                  child: Divider(height: 1, thickness: 1, color: ColorApp.accountBorder),
+                  child: Divider(
+                      height: 1, thickness: 1, color: ColorApp.accountBorder),
                 ),
               ItemAccountMenu(entry: items[i]),
             ],

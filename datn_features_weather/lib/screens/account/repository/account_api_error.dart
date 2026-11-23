@@ -9,10 +9,10 @@ class AccountApiError {
   const AccountApiError(this.message, [this.fields = const {}]);
 
   factory AccountApiError.from(Object error) {
-    if (error is! DioException) return const AccountApiError(LocaleKeys.commonError);
+    if (error is! DioException) return AccountApiError(LocaleKeys.commonError);
     final dynamic data = error.response?.data;
     String? message;
-    Map<String, String> fields = const {};
+    Map<String, String> fields = {};
     if (data is Map) {
       final dynamic text = data['message'];
       if (text is String && text.trim().isNotEmpty) message = text;
@@ -36,5 +36,6 @@ class AccountApiError {
   /// Lỗi phiên (403 hết hạn / 401 do token): SessionManager đã đưa về Đăng nhập.
   static bool isSession(Object error) =>
       error is DioException &&
-      ApiStatusCode.isSessionError(error.response?.statusCode, error.response?.data);
+      ApiStatusCode.isSessionError(
+          error.response?.statusCode, error.response?.data);
 }

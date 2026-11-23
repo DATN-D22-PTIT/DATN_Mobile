@@ -94,29 +94,32 @@ class SovereigntyZone {
   });
 
   bool contains(double lat, double lon) =>
-      lat >= bounds[0] && lat <= bounds[2] && lon >= bounds[1] && lon <= bounds[3];
+      lat >= bounds[0] &&
+      lat <= bounds[2] &&
+      lon >= bounds[1] &&
+      lon <= bounds[3];
 }
 
-const List<SovereigntyZone> kSovereigntyZones = [
-  SovereigntyZone(
-    code: 'HOANG_SA',
-    name: LocaleKeys.mapIslandHoangSa,
-    subtitle: LocaleKeys.mapZoneHoangSa,
-    provinceCode: '48',
-    bounds: [15.5, 110.9, 17.4, 113.2],
-    lat: 16.6,
-    lon: 112.0,
-  ),
-  SovereigntyZone(
-    code: 'TRUONG_SA',
-    name: LocaleKeys.mapIslandTruongSa,
-    subtitle: LocaleKeys.mapZoneTruongSa,
-    provinceCode: '56',
-    bounds: [6.5, 111.2, 12.0, 117.0],
-    lat: 8.6,
-    lon: 111.8,
-  ),
-];
+List<SovereigntyZone> get kSovereigntyZones => [
+      SovereigntyZone(
+        code: 'HOANG_SA',
+        name: LocaleKeys.mapIslandHoangSa,
+        subtitle: LocaleKeys.mapZoneHoangSa,
+        provinceCode: '48',
+        bounds: [15.5, 110.9, 17.4, 113.2],
+        lat: 16.6,
+        lon: 112.0,
+      ),
+      SovereigntyZone(
+        code: 'TRUONG_SA',
+        name: LocaleKeys.mapIslandTruongSa,
+        subtitle: LocaleKeys.mapZoneTruongSa,
+        provinceCode: '56',
+        bounds: [6.5, 111.2, 12.0, 117.0],
+        lat: 8.6,
+        lon: 111.8,
+      ),
+    ];
 
 SovereigntyZone? sovereigntyZoneAt(double lat, double lon) {
   for (final SovereigntyZone z in kSovereigntyZones) {

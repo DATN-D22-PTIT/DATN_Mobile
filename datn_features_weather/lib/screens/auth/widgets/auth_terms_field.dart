@@ -8,10 +8,12 @@ class AuthTermsField extends StatelessWidget {
   final bool value;
   final ValueChanged<bool> onChanged;
 
-  const AuthTermsField({super.key, required this.value, required this.onChanged});
+  const AuthTermsField(
+      {super.key, required this.value, required this.onChanged});
 
   @override
   Widget build(BuildContext context) {
+    PersonalPreferences.watch(context);
     final String? error = context.select(
       (AuthRepositories p) => p.fieldErrors[AuthRepositories.fieldAcceptTerms],
     );
@@ -23,11 +25,13 @@ class AuthTermsField extends StatelessWidget {
           label: LocaleKeys.authAcceptTerms,
           onChanged: (v) {
             onChanged(v);
-            context.read<AuthRepositories>().clearFieldError(AuthRepositories.fieldAcceptTerms);
+            context
+                .read<AuthRepositories>()
+                .clearFieldError(AuthRepositories.fieldAcceptTerms);
           },
         ),
         if (error != null) ...[
-          const SizedBox(height: 4),
+          SizedBox(height: 4),
           Text(error, style: OneUiText.authFieldError),
         ],
       ],

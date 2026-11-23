@@ -21,6 +21,7 @@ class WeatherGlassCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    PersonalPreferences.watch(context);
     final BorderRadius shape = BorderRadius.circular(radius);
     return ClipRRect(
       borderRadius: shape,

@@ -22,13 +22,15 @@ class _AccountProfileScreenState extends State<AccountProfileScreen> {
 
   @override
   Widget build(BuildContext context) {
+    PersonalPreferences.watch(context);
     return MultiProvider(
       providers: [
         ChangeNotifierProvider(
-          create: (_) => AccountProfileRepositories(AccountService(_dio), widget.user),
+          create: (_) =>
+              AccountProfileRepositories(AccountService(_dio), widget.user),
         ),
       ],
-      child: const AnnotatedRegion<SystemUiOverlayStyle>(
+      child: AnnotatedRegion<SystemUiOverlayStyle>(
         value: SystemUiOverlayStyle.dark,
         child: BaseScreen(
           title: LocaleKeys.accountProfileTitle,

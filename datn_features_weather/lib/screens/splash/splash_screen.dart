@@ -20,13 +20,14 @@ class _SplashScreenState extends State<SplashScreen> {
 
   @override
   Widget build(BuildContext context) {
+    PersonalPreferences.watch(context);
     return MultiProvider(
       providers: [
         ChangeNotifierProvider(
           create: (_) => SplashRepositories(SplashService(_dio)),
         ),
       ],
-      child: const AnnotatedRegion<SystemUiOverlayStyle>(
+      child: AnnotatedRegion<SystemUiOverlayStyle>(
         value: SystemUiOverlayStyle.light,
         child: BaseScreen(
           title: LocaleKeys.splashTitle,

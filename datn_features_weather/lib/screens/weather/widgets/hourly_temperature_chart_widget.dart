@@ -14,14 +14,13 @@ class HourlyTemperatureChartWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final data = items
-        .where((e) => e.temperature != null)
-        .take(_maxPoints)
-        .toList();
-    if (data.length < 2) return const SizedBox.shrink();
+    PersonalPreferences.watch(context);
+    final data =
+        items.where((e) => e.temperature != null).take(_maxPoints).toList();
+    if (data.length < 2) return SizedBox.shrink();
 
     return Container(
-      padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
+      padding: EdgeInsets.fromLTRB(16, 12, 16, 16),
       decoration: BoxDecoration(
         color: ColorApp.weatherCardOverlay,
         borderRadius: BorderRadius.circular(22),
@@ -30,7 +29,7 @@ class HourlyTemperatureChartWidget extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Row(
+          Row(
             children: [
               Text(LocaleKeys.hourlyChartTitle,
                   style: OneUiText.weatherChartTitle),
@@ -42,7 +41,7 @@ class HourlyTemperatureChartWidget extends StatelessWidget {
               ),
             ],
           ),
-          const SizedBox(height: 22),
+          SizedBox(height: 22),
           SizedBox(
             height: 128,
             child: CustomPaint(

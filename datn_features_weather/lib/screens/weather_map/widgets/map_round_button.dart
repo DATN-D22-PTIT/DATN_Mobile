@@ -23,6 +23,7 @@ class MapRoundButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    PersonalPreferences.watch(context);
     return Material(
       color: Colors.transparent,
       shape: const CircleBorder(),

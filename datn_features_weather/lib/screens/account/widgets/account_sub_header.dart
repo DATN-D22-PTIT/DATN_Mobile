@@ -6,17 +6,20 @@ class AccountSubHeader extends StatelessWidget {
   final String title;
   final String subtitle;
 
-  const AccountSubHeader({super.key, required this.title, required this.subtitle});
+  const AccountSubHeader(
+      {super.key, required this.title, required this.subtitle});
 
   @override
   Widget build(BuildContext context) {
+    PersonalPreferences.watch(context);
     return Padding(
       padding: const EdgeInsets.fromLTRB(20, 10, 20, 14),
       child: Row(
         children: [
           Material(
             color: ColorApp.white,
-            shape: const CircleBorder(side: BorderSide(color: ColorApp.accountBorder)),
+            shape: const CircleBorder(
+                side: BorderSide(color: ColorApp.accountBorder)),
             child: InkWell(
               customBorder: const CircleBorder(),
               onTap: () => Navigator.of(context).maybePop(),

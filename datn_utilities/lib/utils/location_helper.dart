@@ -33,20 +33,20 @@ class LocationHelper {
     }
     try {
       return await Geolocator.getCurrentPosition(
-        locationSettings: const LocationSettings(
+        locationSettings: LocationSettings(
           accuracy: LocationAccuracy.medium,
           timeLimit: Duration(seconds: 8),
         ),
       );
     } catch (_) {
-      throw const LocationException(LocaleKeys.locationFailed);
+      throw LocationException(LocaleKeys.locationFailed);
     }
   }
 
   static Future<void> _ensurePermission() async {
     final bool serviceEnabled = await Geolocator.isLocationServiceEnabled();
     if (!serviceEnabled) {
-      throw const LocationException(LocaleKeys.locationServiceDisabled);
+      throw LocationException(LocaleKeys.locationServiceDisabled);
     }
 
     LocationPermission permission = await Geolocator.checkPermission();
@@ -55,14 +55,14 @@ class LocationHelper {
     }
     if (permission == LocationPermission.denied ||
         permission == LocationPermission.deniedForever) {
-      throw const LocationException(LocaleKeys.locationPermissionDenied);
+      throw LocationException(LocaleKeys.locationPermissionDenied);
     }
   }
 
   static Future<Position> getCurrentPosition() async {
     final bool serviceEnabled = await Geolocator.isLocationServiceEnabled();
     if (!serviceEnabled) {
-      throw const LocationException(LocaleKeys.locationServiceDisabled);
+      throw LocationException(LocaleKeys.locationServiceDisabled);
     }
 
     LocationPermission permission = await Geolocator.checkPermission();
@@ -71,18 +71,18 @@ class LocationHelper {
     }
     if (permission == LocationPermission.denied ||
         permission == LocationPermission.deniedForever) {
-      throw const LocationException(LocaleKeys.locationPermissionDenied);
+      throw LocationException(LocaleKeys.locationPermissionDenied);
     }
 
     try {
       return await Geolocator.getCurrentPosition(
-        locationSettings: const LocationSettings(
+        locationSettings: LocationSettings(
           accuracy: LocationAccuracy.high,
           timeLimit: Duration(seconds: 15),
         ),
       );
     } catch (_) {
-      throw const LocationException(LocaleKeys.locationFailed);
+      throw LocationException(LocaleKeys.locationFailed);
     }
   }
 }

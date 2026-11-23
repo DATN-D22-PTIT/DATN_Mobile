@@ -33,11 +33,16 @@ class AccountActivityModel {
       result: json['result'] as String? ?? 'SUCCESS',
       errorCode: json['errorCode'] as String?,
       targetName: json['targetName'] as String?,
-      before: json['before'] is Map ? Map<String, dynamic>.from(json['before'] as Map) : null,
-      after: json['after'] is Map ? Map<String, dynamic>.from(json['after'] as Map) : null,
+      before: json['before'] is Map
+          ? Map<String, dynamic>.from(json['before'] as Map)
+          : null,
+      after: json['after'] is Map
+          ? Map<String, dynamic>.from(json['after'] as Map)
+          : null,
       ipAddress: json['ipAddress'] as String?,
       userAgent: json['userAgent'] as String?,
-      createdAt: DateTime.tryParse(json['createdAt']?.toString() ?? '')?.toLocal(),
+      createdAt:
+          DateTime.tryParse(json['createdAt']?.toString() ?? '')?.toLocal(),
     );
   }
 
@@ -46,17 +51,22 @@ class AccountActivityModel {
   String get actionLabel => LocaleKeys.auditActions[action] ?? action;
 
   /// Lý do thất bại bằng tiếng Việt (null khi thành công).
-  String? get failureReason =>
-      failed ? (LocaleKeys.auditErrors[errorCode] ?? LocaleKeys.accountFailureUnknown) : null;
+  String? get failureReason => failed
+      ? (LocaleKeys.auditErrors[errorCode] ?? LocaleKeys.accountFailureUnknown)
+      : null;
 
-  String get resultLabel =>
-      failed ? LocaleKeys.accountResultFailure : LocaleKeys.accountResultSuccess;
+  String get resultLabel => failed
+      ? LocaleKeys.accountResultFailure
+      : LocaleKeys.accountResultSuccess;
 
   /// Các trường khác nhau giữa before / after (giống `auditChanges` của web).
   List<AccountActivityChange> get changes {
-    final Map<String, dynamic> b = before ?? const {};
-    final Map<String, dynamic> a = after ?? const {};
-    final List<String> keys = [...b.keys, ...a.keys.where((k) => !b.containsKey(k))];
+    final Map<String, dynamic> b = before ?? {};
+    final Map<String, dynamic> a = after ?? {};
+    final List<String> keys = [
+      ...b.keys,
+      ...a.keys.where((k) => !b.containsKey(k))
+    ];
     return [
       for (final String k in keys)
         if (_text(k, b[k]) != _text(k, a[k]))
@@ -83,7 +93,8 @@ class AccountActivityModel {
       case 'LOGIN':
       case 'REGISTER':
         final String? method = after?['method'] as String?;
-        if (method != null) parts.add(LocaleKeys.auditLoginMethods[method] ?? method);
+        if (method != null)
+          parts.add(LocaleKeys.auditLoginMethods[method] ?? method);
         final String? device = deviceLabel;
         if (device != null) parts.add(device);
         return parts.join(' · ');
@@ -129,30 +140,32 @@ class AccountActivityModel {
   }
 
   // Thứ tự quan trọng: mẫu cụ thể đứng trước (Edge, Opera chứa "Chrome"...).
-  static final Map<String, RegExp> _browsers = {
-    'Edge': RegExp(r'Edg(e|A|iOS)?/'),
-    'Opera': RegExp(r'OPR/|Opera'),
-    'Cốc Cốc': RegExp(r'coc_coc_browser', caseSensitive: false),
-    'Samsung Internet': RegExp(r'SamsungBrowser/'),
-    'Firefox': RegExp(r'Firefox/|FxiOS/'),
-    'Chrome': RegExp(r'Chrome/|CriOS/'),
-    'Safari': RegExp(r'Safari/'),
-  };
+  static Map<String, RegExp> get _browsers => {
+        'Edge': RegExp(r'Edg(e|A|iOS)?/'),
+        'Opera': RegExp(r'OPR/|Opera'),
+        'Cốc Cốc': RegExp(r'coc_coc_browser', caseSensitive: false),
+        'Samsung Internet': RegExp(r'SamsungBrowser/'),
+        'Firefox': RegExp(r'Firefox/|FxiOS/'),
+        'Chrome': RegExp(r'Chrome/|CriOS/'),
+        'Safari': RegExp(r'Safari/'),
+      };
 
-  static final Map<String, RegExp> _systems = {
-    'Windows': RegExp(r'Windows'),
-    'Android': RegExp(r'Android'),
-    'iOS': RegExp(r'iPhone|iPad|iPod'),
-    'macOS': RegExp(r'Mac OS X|Macintosh'),
-    'Linux': RegExp(r'Linux|X11'),
-  };
+  static Map<String, RegExp> get _systems => {
+        'Windows': RegExp(r'Windows'),
+        'Android': RegExp(r'Android'),
+        'iOS': RegExp(r'iPhone|iPad|iPod'),
+        'macOS': RegExp(r'Mac OS X|Macintosh'),
+        'Linux': RegExp(r'Linux|X11'),
+      };
 
   /// Giá trị before / after dạng chữ: mã đã biết dịch sang tiếng Việt, đúng / sai
   /// thành Có / Không, mảng nối bằng dấu phẩy.
   static String? _text(String field, dynamic value) {
     if (value == null || value == '') return null;
-    if (value is List) return value.map((v) => _text(field, v) ?? '-').join(', ');
-    if (value is bool) return value ? LocaleKeys.accountYes : LocaleKeys.accountNo;
+    if (value is List)
+      return value.map((v) => _text(field, v) ?? '-').join(', ');
+    if (value is bool)
+      return value ? LocaleKeys.accountYes : LocaleKeys.accountNo;
     final String s = value.toString();
     return switch (field) {
       'method' => LocaleKeys.auditLoginMethods[s] ?? s,
@@ -199,7 +212,7 @@ class AccountActivityPageModel {
               for (final dynamic e in list)
                 if (e is Map<String, dynamic>) AccountActivityModel.fromJson(e),
             ]
-          : const [],
+          : [],
       page: (json['page'] as num?)?.toInt() ?? 0,
       total: (json['total'] as num?)?.toInt() ?? 0,
     );

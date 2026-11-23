@@ -3,6 +3,7 @@ import 'package:flutter/foundation.dart';
 
 import '../../resources/api_url.dart';
 import 'auth_interceptor.dart';
+import '../../utils/personal_preferences.dart';
 
 class DioClient {
   DioClient._();
@@ -26,6 +27,8 @@ class DioClient {
     dio.interceptors.add(
       InterceptorsWrapper(
         onRequest: (options, handler) {
+          options.headers['Accept-Language'] =
+              PersonalPreferences.instance.language;
           options.extra[_startKey] = DateTime.now().microsecondsSinceEpoch;
           _logRequest(options);
           return handler.next(options);

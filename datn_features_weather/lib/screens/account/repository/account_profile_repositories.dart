@@ -20,7 +20,7 @@ class AccountProfileRepositories extends BaseRepository<AccountService> {
 
   AccountUserModel user;
   Status statusSave = Status.none;
-  Map<String, String> fieldErrors = const {};
+  Map<String, String> fieldErrors = {};
   String? formError;
 
   /// Hồ sơ đã lưu thành công trong phiên này (màn Tài khoản cập nhật lại).
@@ -47,9 +47,11 @@ class AccountProfileRepositories extends BaseRepository<AccountService> {
         fieldFullName: LocaleKeys.accountFullNameRequired
       else if (name.length > fullNameMax)
         fieldFullName: LocaleKeys.accountFullNameTooLong,
-      if (tel.isNotEmpty && !_phonePattern.hasMatch(tel.replaceAll(_phoneNoise, '')))
+      if (tel.isNotEmpty &&
+          !_phonePattern.hasMatch(tel.replaceAll(_phoneNoise, '')))
         fieldPhone: LocaleKeys.accountPhoneInvalid,
-      if (org.length > organizationMax) fieldOrganization: LocaleKeys.accountOrganizationTooLong,
+      if (org.length > organizationMax)
+        fieldOrganization: LocaleKeys.accountOrganizationTooLong,
     };
     fieldErrors = errors;
     formError = null;

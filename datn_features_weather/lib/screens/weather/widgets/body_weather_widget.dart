@@ -30,6 +30,7 @@ class _BodyWeatherWidgetState extends State<BodyWeatherWidget> {
 
   @override
   Widget build(BuildContext context) {
+    PersonalPreferences.watch(context);
     final WeatherModel? weather =
         context.select<WeatherRepositories, WeatherModel?>((p) => p.weather);
     return WeatherScene(
@@ -41,7 +42,7 @@ class _BodyWeatherWidgetState extends State<BodyWeatherWidget> {
           contextParrent: context,
           onRepositorySuccess: (repo) =>
               _buildContent(repo as WeatherRepositories),
-          onRepositoryNoData: (repo) => const Center(
+          onRepositoryNoData: (repo) => Center(
             child: EmptyListIndicator(title: LocaleKeys.noDataWeather),
           ),
           onRepositoryError: (repo) => _buildError(repo as WeatherRepositories),
@@ -53,19 +54,19 @@ class _BodyWeatherWidgetState extends State<BodyWeatherWidget> {
   Widget _buildContent(WeatherRepositories provider) {
     final WeatherModel? weather = provider.weather;
     if (weather == null) {
-      return const Center(
+      return Center(
         child:
             Text(LocaleKeys.noDataWeather, style: OneUiText.weatherCondition),
       );
     }
     return SingleChildScrollView(
-      physics: const AlwaysScrollableScrollPhysics(),
-      padding: const EdgeInsets.fromLTRB(20, 8, 20, 16),
+      physics: AlwaysScrollableScrollPhysics(),
+      padding: EdgeInsets.fromLTRB(20, 8, 20, 16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           CurrentWeatherWidget(weather: weather),
-          const SizedBox(height: 24),
+          SizedBox(height: 24),
           HourlyForecastWidget(
             items: weather.visibleHourly,
             onTap: () => Navigator.of(context).push(
@@ -74,7 +75,7 @@ class _BodyWeatherWidgetState extends State<BodyWeatherWidget> {
               ),
             ),
           ),
-          const SizedBox(height: 12),
+          SizedBox(height: 12),
           DailyForecastWidget(
             items: weather.visibleDaily,
             onTap: () => Navigator.of(context).push(
@@ -83,7 +84,7 @@ class _BodyWeatherWidgetState extends State<BodyWeatherWidget> {
               ),
             ),
           ),
-          const SizedBox(height: 12),
+          SizedBox(height: 12),
           MetricGridWidget(current: weather.current),
         ],
       ),
@@ -93,26 +94,26 @@ class _BodyWeatherWidgetState extends State<BodyWeatherWidget> {
   Widget _buildError(WeatherRepositories provider) {
     return Center(
       child: Padding(
-        padding: const EdgeInsets.all(24),
+        padding: EdgeInsets.all(24),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            const Icon(
+            Icon(
               Icons.location_off,
               size: 56,
               color: ColorApp.weatherTextFrost,
             ),
-            const SizedBox(height: 12),
+            SizedBox(height: 12),
             Text(
               provider.error ?? LocaleKeys.commonError,
               textAlign: TextAlign.center,
               style: OneUiText.weatherCondition,
             ),
-            const SizedBox(height: 16),
+            SizedBox(height: 16),
             ElevatedButton.icon(
               onPressed: provider.retry,
-              icon: const Icon(Icons.refresh),
-              label: const Text(LocaleKeys.retry),
+              icon: Icon(Icons.refresh),
+              label: Text(LocaleKeys.retry),
             ),
           ],
         ),

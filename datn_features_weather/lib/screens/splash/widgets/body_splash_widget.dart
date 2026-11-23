@@ -29,6 +29,7 @@ class _BodySplashWidgetState extends State<BodySplashWidget> {
 
   @override
   Widget build(BuildContext context) {
+    PersonalPreferences.watch(context);
     return SelectorBase<SplashRepositories>(
       selector: (ctx, p) => p.statusSession,
       contextParrent: context,
@@ -48,7 +49,7 @@ class _BodySplashWidgetState extends State<BodySplashWidget> {
       child: SafeArea(
         child: Center(
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 32),
+            padding: EdgeInsets.symmetric(horizontal: 32),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
@@ -56,19 +57,18 @@ class _BodySplashWidgetState extends State<BodySplashWidget> {
                   width: 88,
                   height: 88,
                   alignment: Alignment.center,
-                  decoration: const BoxDecoration(
+                  decoration: BoxDecoration(
                     shape: BoxShape.circle,
                     color: ColorApp.authGlass,
                   ),
-                  child: const AppSvgIcon(AppSvgs.cloud,
+                  child: AppSvgIcon(AppSvgs.cloud,
                       size: 36, color: ColorApp.white),
                 ),
-                const SizedBox(height: 18),
-                const Text(LocaleKeys.authBrand, style: OneUiText.authBrand),
-                const SizedBox(height: 4),
-                const Text(LocaleKeys.authBrandSub,
-                    style: OneUiText.authBrandSub),
-                const SizedBox(height: 40),
+                SizedBox(height: 18),
+                Text(LocaleKeys.authBrand, style: OneUiText.authBrand),
+                SizedBox(height: 4),
+                Text(LocaleKeys.authBrandSub, style: OneUiText.authBrandSub),
+                SizedBox(height: 40),
                 if (error == null)
                   ..._buildLoading()
                 else
@@ -82,7 +82,7 @@ class _BodySplashWidgetState extends State<BodySplashWidget> {
   }
 
   List<Widget> _buildLoading() {
-    return const [
+    return [
       SizedBox(
         width: 28,
         height: 28,
@@ -97,7 +97,7 @@ class _BodySplashWidgetState extends State<BodySplashWidget> {
   List<Widget> _buildError(String error) {
     return [
       Text(error, style: OneUiText.splashMessage, textAlign: TextAlign.center),
-      const SizedBox(height: 20),
+      SizedBox(height: 20),
       SizedBox(
         width: 200,
         child: AuthPrimaryButton(
@@ -118,8 +118,8 @@ class _BodySplashWidgetState extends State<BodySplashWidget> {
       Navigator.of(context).pushAndRemoveUntil(
         MaterialPageRoute(
           builder: (_) => destination == SplashDestination.forecast
-              ? const WeatherScreen()
-              : const LoginScreen(),
+              ? WeatherScreen()
+              : LoginScreen(),
         ),
         (_) => false,
       );

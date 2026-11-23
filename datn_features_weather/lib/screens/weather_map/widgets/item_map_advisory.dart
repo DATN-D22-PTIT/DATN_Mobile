@@ -15,6 +15,7 @@ class ItemMapAdvisory extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    PersonalPreferences.watch(context);
     final first = items.first;
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       Semantics(

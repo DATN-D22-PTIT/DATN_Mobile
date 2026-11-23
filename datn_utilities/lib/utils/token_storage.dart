@@ -1,3 +1,4 @@
+import 'personal_preferences.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// Lưu cặp token đăng nhập (access + refresh) của authen-service, như
@@ -16,10 +17,12 @@ class TokenStorage {
   static String? _memoryRefresh;
 
   static Future<String?> accessToken() async =>
-      _memoryAccess ?? (await SharedPreferences.getInstance()).getString(_accessKey);
+      _memoryAccess ??
+      (await SharedPreferences.getInstance()).getString(_accessKey);
 
   static Future<String?> refreshToken() async =>
-      _memoryRefresh ?? (await SharedPreferences.getInstance()).getString(_refreshKey);
+      _memoryRefresh ??
+      (await SharedPreferences.getInstance()).getString(_refreshKey);
 
   static Future<bool> hasSession() async =>
       (await accessToken()) != null || (await refreshToken()) != null;
@@ -30,13 +33,16 @@ class TokenStorage {
     String? refreshToken,
     bool? persist,
   }) async {
+    if (accessToken != null)
+      await PersonalPreferences.instance.activateToken(accessToken);
     if (persist != null) _persist = persist;
     final SharedPreferences prefs = await SharedPreferences.getInstance();
     if (_persist) {
       _memoryAccess = null;
       _memoryRefresh = null;
       if (accessToken != null) await prefs.setString(_accessKey, accessToken);
-      if (refreshToken != null) await prefs.setString(_refreshKey, refreshToken);
+      if (refreshToken != null)
+        await prefs.setString(_refreshKey, refreshToken);
       return;
     }
     await prefs.remove(_accessKey);
@@ -46,6 +52,7 @@ class TokenStorage {
   }
 
   static Future<void> clear() async {
+    await PersonalPreferences.instance.activateToken(null);
     _memoryAccess = null;
     _memoryRefresh = null;
     _persist = true;

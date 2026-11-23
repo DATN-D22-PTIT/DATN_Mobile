@@ -22,8 +22,8 @@ extension AccountActivityRangeLabel on AccountActivityRange {
     return switch (this) {
       AccountActivityRange.all => null,
       AccountActivityRange.today => today,
-      AccountActivityRange.days7 => today.subtract(const Duration(days: 6)),
-      AccountActivityRange.days30 => today.subtract(const Duration(days: 29)),
+      AccountActivityRange.days7 => today.subtract(Duration(days: 6)),
+      AccountActivityRange.days30 => today.subtract(Duration(days: 29)),
     };
   }
 }
@@ -37,7 +37,7 @@ class AccountActivityRepositories extends BaseRepository<AccountService> {
 
   /// Hành động người dùng tự thực hiện được (lọc); các hành động quản trị khác
   /// vẫn hiện trong danh sách nếu có.
-  static const List<String> actions = [
+  static List<String> actions = [
     'LOGIN',
     'LOGOUT',
     'REGISTER',
@@ -46,7 +46,7 @@ class AccountActivityRepositories extends BaseRepository<AccountService> {
   ];
 
   Status statusList = Status.none;
-  List<AccountActivityModel> items = const [];
+  List<AccountActivityModel> items = [];
   int _page = 0;
   int total = 0;
   bool loadingMore = false;
@@ -74,7 +74,8 @@ class AccountActivityRepositories extends BaseRepository<AccountService> {
   Future<void> load({bool silent = false}) async {
     if (!silent) startLoading(() => statusList = Status.loading);
     try {
-      final AccountActivityPageModel page = await service.getActivities(_query(0));
+      final AccountActivityPageModel page =
+          await service.getActivities(_query(0));
       items = page.items;
       total = page.total;
       _page = 0;
@@ -82,7 +83,8 @@ class AccountActivityRepositories extends BaseRepository<AccountService> {
           ? finishLoading(() => statusList = Status.noData)
           : finishLoading(() => statusList = Status.loaded);
     } catch (e) {
-      errorMessage = AccountApiError.isSession(e) ? null : AccountApiError.from(e).message;
+      errorMessage =
+          AccountApiError.isSession(e) ? null : AccountApiError.from(e).message;
       receivedError(() => statusList = Status.error);
     }
   }
@@ -92,7 +94,8 @@ class AccountActivityRepositories extends BaseRepository<AccountService> {
     loadingMore = true;
     notifyListeners();
     try {
-      final AccountActivityPageModel page = await service.getActivities(_query(_page + 1));
+      final AccountActivityPageModel page =
+          await service.getActivities(_query(_page + 1));
       items = [...items, ...page.items];
       total = page.total;
       _page = page.page;

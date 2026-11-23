@@ -8,11 +8,13 @@ class AuthFormError extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    PersonalPreferences.watch(context);
     final String? error = context.select((AuthRepositories p) => p.formError);
     if (error == null) return const SizedBox.shrink();
     return Padding(
       padding: const EdgeInsets.only(bottom: 12),
-      child: Text(error, style: OneUiText.authFormError, textAlign: TextAlign.center),
+      child: Text(error,
+          style: OneUiText.authFormError, textAlign: TextAlign.center),
     );
   }
 }

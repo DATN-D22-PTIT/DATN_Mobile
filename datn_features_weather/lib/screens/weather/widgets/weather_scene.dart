@@ -49,6 +49,7 @@ class _WeatherSceneState extends State<WeatherScene>
 
   @override
   Widget build(BuildContext context) {
+    PersonalPreferences.watch(context);
     final HourlyItemModel? current = widget.current;
     final WeatherFamily family = weatherFamilyOf(current?.condition.code ?? '');
     final bool isDay = current?.isDay ?? true;

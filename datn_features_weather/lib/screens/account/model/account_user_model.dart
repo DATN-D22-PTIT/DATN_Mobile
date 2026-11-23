@@ -54,16 +54,20 @@ class AccountUserModel {
   }
 
   static List<String> _strings(dynamic value, {String? key}) {
-    if (value is! List) return const [];
+    if (value is! List) return [];
     return [
       for (final dynamic e in value)
-        if (e is String) e else if (key != null && e is Map && e[key] is String) e[key] as String,
+        if (e is String)
+          e
+        else if (key != null && e is Map && e[key] is String)
+          e[key] as String,
     ];
   }
 
-  static const List<String> _rolePriority = ['ADMIN', 'RESEARCHER', 'USER'];
+  static List<String> _rolePriority = ['ADMIN', 'RESEARCHER', 'USER'];
 
-  String get primaryRole => _rolePriority.firstWhere(roles.contains, orElse: () => 'USER');
+  String get primaryRole =>
+      _rolePriority.firstWhere(roles.contains, orElse: () => 'USER');
 
   String get roleLabel => switch (primaryRole) {
         'ADMIN' => LocaleKeys.accountRoleAdmin,
@@ -77,8 +81,9 @@ class AccountUserModel {
         _ => LocaleKeys.accountRoleUser,
       };
 
-  String get statusLabel =>
-      status == 'LOCKED' ? LocaleKeys.accountStatusLocked : LocaleKeys.accountStatusActive;
+  String get statusLabel => status == 'LOCKED'
+      ? LocaleKeys.accountStatusLocked
+      : LocaleKeys.accountStatusActive;
 
   String get contact {
     if (email != null && email!.isNotEmpty) return email!;
@@ -93,6 +98,7 @@ class AccountUserModel {
         name.trim().split(RegExp(r'\s+')).where((w) => w.isNotEmpty).toList();
     if (words.isEmpty) return '?';
     if (words.length == 1) return words.first.substring(0, 1).toUpperCase();
-    return (words.first.substring(0, 1) + words.last.substring(0, 1)).toUpperCase();
+    return (words.first.substring(0, 1) + words.last.substring(0, 1))
+        .toUpperCase();
   }
 }

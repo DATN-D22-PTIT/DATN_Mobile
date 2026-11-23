@@ -127,6 +127,7 @@ class _WeatherMapViewWidgetState extends State<WeatherMapViewWidget> {
 
   @override
   Widget build(BuildContext context) {
+    PersonalPreferences.watch(context);
     final MapLayerModel layer =
         context.select((WeatherMapRepositories p) => p.layer);
     final List<MapLayerModel> layers =
@@ -1220,6 +1221,7 @@ class _TimelineHost extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    PersonalPreferences.watch(context);
     final List<DateTime> times =
         context.select((WeatherMapRepositories p) => p.timeline);
     final int index = context.select((WeatherMapRepositories p) => p.timeIndex);

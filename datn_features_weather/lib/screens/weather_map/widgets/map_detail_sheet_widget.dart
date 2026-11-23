@@ -5,6 +5,7 @@ import '../model/map_selection_model.dart';
 import '../model/map_simulation_model.dart';
 import '../model/map_weather_model.dart';
 import 'item_map_metric.dart';
+import 'map_commute_outlook_widget.dart';
 
 class MapDetailSheetWidget extends StatelessWidget {
   final MapSelectionModel selection;
@@ -38,6 +39,7 @@ class MapDetailSheetWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    PersonalPreferences.watch(context);
     final double inset = MediaQuery.paddingOf(context).bottom;
     final double bottomGap = inset > _bottomGap ? inset : _bottomGap;
     return Padding(
@@ -47,12 +49,15 @@ class MapDetailSheetWidget extends StatelessWidget {
         decoration: BoxDecoration(
           color: ColorApp.white,
           borderRadius: BorderRadius.circular(28),
-          boxShadow: const [
-            BoxShadow(color: ColorApp.mapShadow, blurRadius: 34, offset: Offset(0, 16)),
+          boxShadow: [
+            BoxShadow(
+                color: ColorApp.mapShadow,
+                blurRadius: 34,
+                offset: Offset(0, 16)),
           ],
         ),
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(20, 12, 20, 16),
+          padding: EdgeInsets.fromLTRB(20, 12, 20, 16),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -67,14 +72,16 @@ class MapDetailSheetWidget extends StatelessWidget {
                   ),
                 ),
               ),
-              const SizedBox(height: 8),
+              SizedBox(height: 8),
               _buildHeader(),
-              if (timeline != null) ...[const SizedBox(height: 10), timeline!],
-              const SizedBox(height: 8),
+              if (timeline != null) ...[SizedBox(height: 10), timeline!],
+              SizedBox(height: 8),
               _buildMetaLine(),
-              const SizedBox(height: 12),
-              const Divider(height: 1, thickness: 1, color: ColorApp.mapDivider),
+              SizedBox(height: 12),
+              Divider(height: 1, thickness: 1, color: ColorApp.mapDivider),
               ..._buildBody(),
+              if (selection.provinceCode != null && simulation == null)
+                MapCommuteOutlookWidget(regionCode: selection.provinceCode!),
             ],
           ),
         ),
@@ -83,9 +90,8 @@ class MapDetailSheetWidget extends StatelessWidget {
   }
 
   Widget _buildHeader() {
-    final String? subtitle = selection.kind == MapSelectionKind.province
-        ? null
-        : selection.subtitle;
+    final String? subtitle =
+        selection.kind == MapSelectionKind.province ? null : selection.subtitle;
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -100,7 +106,7 @@ class MapDetailSheetWidget extends StatelessWidget {
                 overflow: TextOverflow.ellipsis,
               ),
               if (subtitle != null && subtitle != selection.title) ...[
-                const SizedBox(height: 2),
+                SizedBox(height: 2),
                 Text(
                   subtitle,
                   style: OneUiText.mapSheetMeta,
@@ -113,8 +119,8 @@ class MapDetailSheetWidget extends StatelessWidget {
         ),
         InkWell(
           onTap: onClose,
-          customBorder: const CircleBorder(),
-          child: const Padding(
+          customBorder: CircleBorder(),
+          child: Padding(
             padding: EdgeInsets.all(4),
             child: Icon(Icons.close, size: 18, color: ColorApp.mapTextMuted),
           ),
@@ -127,13 +133,14 @@ class MapDetailSheetWidget extends StatelessWidget {
     final MapSimulationModel? sim = simulation;
     if (sim == null) {
       return Text(
-        formatDataLine(selection.observedAt, selection.source, forecastAt: forecastAt),
+        formatDataLine(selection.observedAt, selection.source,
+            forecastAt: forecastAt),
         style: OneUiText.mapSheetMeta,
       );
     }
     return Row(
       children: [
-        const Expanded(
+        Expanded(
           child: Text(
             LocaleKeys.mapSimulationHint,
             style: OneUiText.mapSimHint,
@@ -145,7 +152,8 @@ class MapDetailSheetWidget extends StatelessWidget {
           GestureDetector(
             onTap: onResetSimulation,
             behavior: HitTestBehavior.opaque,
-            child: const Text(LocaleKeys.mapSimulationReset, style: OneUiText.mapSimHint),
+            child: Text(LocaleKeys.mapSimulationReset,
+                style: OneUiText.mapSimHint),
           ),
       ],
     );
@@ -164,20 +172,20 @@ class MapDetailSheetWidget extends StatelessWidget {
     }
     return [
       _buildCurrent(m),
-      const Divider(height: 1, thickness: 1, color: ColorApp.mapDivider),
-      const SizedBox(height: 13),
+      Divider(height: 1, thickness: 1, color: ColorApp.mapDivider),
+      SizedBox(height: 13),
       _buildGrid(m),
-      if (footer != null) ...[const SizedBox(height: 16), footer!],
+      if (footer != null) ...[SizedBox(height: 16), footer!],
     ];
   }
 
   Widget _buildCurrent(WeatherMetricsModel m) {
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 8),
+      padding: EdgeInsets.symmetric(vertical: 8),
       child: Row(
         children: [
           Text(formatTempDegree(m.temp), style: OneUiText.mapSheetTemperature),
-          const SizedBox(width: 18),
+          SizedBox(width: 18),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -189,7 +197,7 @@ class MapDetailSheetWidget extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                 ),
                 if (m.feelsLike != null) ...[
-                  const SizedBox(height: 6),
+                  SizedBox(height: 6),
                   Text(
                     '${LocaleKeys.mapFeelsLike} ${formatTempDegree(m.feelsLike)}',
                     style: OneUiText.mapSheetFeelsLike,
@@ -208,13 +216,37 @@ class MapDetailSheetWidget extends StatelessWidget {
     );
   }
 
-  static const List<({SimulationParam param, IconData icon, Color color})> _tiles = [
-    (param: SimulationParam.temp, icon: Icons.thermostat, color: ColorApp.mapIconBlue),
-    (param: SimulationParam.humidity, icon: Icons.water_drop_outlined, color: ColorApp.mapAccent),
-    (param: SimulationParam.wind, icon: Icons.air, color: ColorApp.mapTextMuted),
-    (param: SimulationParam.uv, icon: Icons.wb_sunny_outlined, color: ColorApp.mapIconAmber),
-    (param: SimulationParam.pressure, icon: Icons.speed, color: ColorApp.mapTextMuted),
-    (param: SimulationParam.rain, icon: Icons.grain, color: ColorApp.mapIconBlue),
+  static List<({SimulationParam param, IconData icon, Color color})> _tiles = [
+    (
+      param: SimulationParam.temp,
+      icon: Icons.thermostat,
+      color: ColorApp.mapIconBlue
+    ),
+    (
+      param: SimulationParam.humidity,
+      icon: Icons.water_drop_outlined,
+      color: ColorApp.mapAccent
+    ),
+    (
+      param: SimulationParam.wind,
+      icon: Icons.air,
+      color: ColorApp.mapTextMuted
+    ),
+    (
+      param: SimulationParam.uv,
+      icon: Icons.wb_sunny_outlined,
+      color: ColorApp.mapIconAmber
+    ),
+    (
+      param: SimulationParam.pressure,
+      icon: Icons.speed,
+      color: ColorApp.mapTextMuted
+    ),
+    (
+      param: SimulationParam.rain,
+      icon: Icons.grain,
+      color: ColorApp.mapIconBlue
+    ),
   ];
 
   Widget _buildGrid(WeatherMetricsModel m) {
@@ -224,11 +256,11 @@ class MapDetailSheetWidget extends StatelessWidget {
     return Column(
       children: [
         for (int row = 0; row < items.length; row += 2) ...[
-          if (row > 0) const SizedBox(height: 4),
+          if (row > 0) SizedBox(height: 4),
           Row(
             children: [
               Expanded(child: items[row]),
-              const SizedBox(width: 9),
+              SizedBox(width: 9),
               Expanded(child: items[row + 1]),
             ],
           ),
@@ -237,8 +269,10 @@ class MapDetailSheetWidget extends StatelessWidget {
     );
   }
 
-  Widget _buildTile(WeatherMetricsModel m, SimulationParam p, IconData icon, Color color) {
-    final String label = p == SimulationParam.wind ? windLabel(m.windDirection) : p.label;
+  Widget _buildTile(
+      WeatherMetricsModel m, SimulationParam p, IconData icon, Color color) {
+    final String label =
+        p == SimulationParam.wind ? windLabel(m.windDirection) : p.label;
     final MapSimulationModel? sim = simulation;
     if (sim == null) {
       return ItemMapMetric(
@@ -264,18 +298,19 @@ class MapDetailSheetWidget extends StatelessWidget {
 
   Widget _buildMessage(String text, {bool loading = false}) {
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 20),
+      padding: EdgeInsets.symmetric(vertical: 20),
       child: Row(
         children: [
           if (loading)
-            const SizedBox(
+            SizedBox(
               width: 16,
               height: 16,
-              child: CircularProgressIndicator(strokeWidth: 2, color: ColorApp.mapAccent),
+              child: CircularProgressIndicator(
+                  strokeWidth: 2, color: ColorApp.mapAccent),
             )
           else
-            const Icon(Icons.cloud_outlined, size: 18, color: ColorApp.mapTextMuted),
-          const SizedBox(width: 10),
+            Icon(Icons.cloud_outlined, size: 18, color: ColorApp.mapTextMuted),
+          SizedBox(width: 10),
           Expanded(child: Text(text, style: OneUiText.mapSheetCondition)),
         ],
       ),
@@ -286,9 +321,12 @@ class MapDetailSheetWidget extends StatelessWidget {
 IconData weatherCodeIcon(int? code, {bool? isDay}) {
   final bool day = isDay ?? true;
   if (code == null) return Icons.cloud_outlined;
-  if (code == 0) return day ? Icons.wb_sunny_outlined : Icons.nightlight_outlined;
-  if (code == 1 || code == 2) return day ? Icons.wb_cloudy_outlined : Icons.cloud_outlined;
+  if (code == 0)
+    return day ? Icons.wb_sunny_outlined : Icons.nightlight_outlined;
+  if (code == 1 || code == 2)
+    return day ? Icons.wb_cloudy_outlined : Icons.cloud_outlined;
   if (code >= 95 || code == 82) return Icons.thunderstorm_outlined;
-  if ((code >= 51 && code <= 67) || code == 80 || code == 81) return Icons.grain;
+  if ((code >= 51 && code <= 67) || code == 80 || code == 81)
+    return Icons.grain;
   return Icons.cloud_outlined;
 }

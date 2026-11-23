@@ -24,6 +24,7 @@ class ItemDailyDetail extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    PersonalPreferences.watch(context);
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 20),
       child: DecoratedBox(

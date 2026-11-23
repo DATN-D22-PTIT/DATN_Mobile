@@ -11,7 +11,8 @@ class BodyAccountActivityWidget extends StatefulWidget {
   const BodyAccountActivityWidget({super.key});
 
   @override
-  State<BodyAccountActivityWidget> createState() => _BodyAccountActivityWidgetState();
+  State<BodyAccountActivityWidget> createState() =>
+      _BodyAccountActivityWidgetState();
 }
 
 class _BodyAccountActivityWidgetState extends State<BodyAccountActivityWidget> {
@@ -41,28 +42,30 @@ class _BodyAccountActivityWidgetState extends State<BodyAccountActivityWidget> {
 
   @override
   Widget build(BuildContext context) {
+    PersonalPreferences.watch(context);
     return SafeArea(
       bottom: false,
       child: Column(
         children: [
-          const AccountSubHeader(
+          AccountSubHeader(
             title: LocaleKeys.accountActivityTitle,
             subtitle: LocaleKeys.accountActivitySubtitle,
           ),
           _buildFilters(),
-          const SizedBox(height: 6),
+          SizedBox(height: 6),
           Expanded(
             child: SelectorBase<AccountActivityRepositories>(
               selector: (ctx, p) => p.statusList,
               contextParrent: context,
               onRepositorySuccess: (repo) => _buildList(),
-              onRepositoryNoData: (repo) => _buildMessage(LocaleKeys.accountActivityEmpty),
+              onRepositoryNoData: (repo) =>
+                  _buildMessage(LocaleKeys.accountActivityEmpty),
               onRepositoryError: (repo) => ErrorIndicator(
                 error: (repo as AccountActivityRepositories).error ??
                     LocaleKeys.accountActivityLoadError,
                 onTryAgain: repo.load,
               ),
-              onRepository: (repo) => const SizedBox.shrink(),
+              onRepository: (repo) => SizedBox.shrink(),
             ),
           ),
         ],
@@ -71,12 +74,13 @@ class _BodyAccountActivityWidgetState extends State<BodyAccountActivityWidget> {
   }
 
   Widget _buildFilters() {
-    final AccountActivityRepositories repo = context.watch<AccountActivityRepositories>();
+    final AccountActivityRepositories repo =
+        context.watch<AccountActivityRepositories>();
     return SizedBox(
       height: 34,
       child: ListView(
         scrollDirection: Axis.horizontal,
-        padding: const EdgeInsets.symmetric(horizontal: 20),
+        padding: EdgeInsets.symmetric(horizontal: 20),
         children: [
           _FilterChip(
             icon: AppSvgs.calendar,
@@ -84,7 +88,7 @@ class _BodyAccountActivityWidgetState extends State<BodyAccountActivityWidget> {
             active: repo.range != AccountActivityRange.all,
             onTap: _pickRange,
           ),
-          const SizedBox(width: 8),
+          SizedBox(width: 8),
           _FilterChip(
             icon: AppSvgs.filter,
             label: repo.action == null
@@ -99,26 +103,28 @@ class _BodyAccountActivityWidgetState extends State<BodyAccountActivityWidget> {
   }
 
   Widget _buildList() {
-    final AccountActivityRepositories repo = context.watch<AccountActivityRepositories>();
+    final AccountActivityRepositories repo =
+        context.watch<AccountActivityRepositories>();
     final List<_Group> groups = _group(repo.items);
     return RefreshIndicator(
       color: ColorApp.accountAccent,
       onRefresh: () => repo.load(silent: true),
       child: ListView(
         controller: _scroll,
-        physics: const AlwaysScrollableScrollPhysics(),
-        padding: EdgeInsets.fromLTRB(20, 10, 20, MediaQuery.paddingOf(context).bottom + 20),
+        physics: AlwaysScrollableScrollPhysics(),
+        padding: EdgeInsets.fromLTRB(
+            20, 10, 20, MediaQuery.paddingOf(context).bottom + 20),
         children: [
           for (final _Group g in groups) ...[
             Padding(
-              padding: const EdgeInsets.only(bottom: 8),
+              padding: EdgeInsets.only(bottom: 8),
               child: Text(g.label, style: OneUiText.accountGroupLabel),
             ),
             _buildCard(g.items),
-            const SizedBox(height: 18),
+            SizedBox(height: 18),
           ],
           if (repo.loadingMore)
-            const Center(
+            Center(
               child: SizedBox(
                 width: 22,
                 height: 22,
@@ -147,9 +153,10 @@ class _BodyAccountActivityWidgetState extends State<BodyAccountActivityWidget> {
           children: [
             for (int i = 0; i < items.length; i++) ...[
               if (i > 0)
-                const Padding(
+                Padding(
                   padding: EdgeInsets.only(left: 60, right: 14),
-                  child: Divider(height: 1, thickness: 1, color: ColorApp.accountDivider),
+                  child: Divider(
+                      height: 1, thickness: 1, color: ColorApp.accountDivider),
                 ),
               ItemAccountActivity(
                 item: items[i],
@@ -167,8 +174,10 @@ class _BodyAccountActivityWidgetState extends State<BodyAccountActivityWidget> {
   }
 
   Future<void> _pickRange() async {
-    final AccountActivityRepositories repo = context.read<AccountActivityRepositories>();
-    final AccountSheetOption<AccountActivityRange>? picked = await showAccountOptionSheet(
+    final AccountActivityRepositories repo =
+        context.read<AccountActivityRepositories>();
+    final AccountSheetOption<AccountActivityRange>? picked =
+        await showAccountOptionSheet(
       context,
       title: LocaleKeys.accountRangeTitle,
       selected: repo.range,
@@ -181,13 +190,15 @@ class _BodyAccountActivityWidgetState extends State<BodyAccountActivityWidget> {
   }
 
   Future<void> _pickAction() async {
-    final AccountActivityRepositories repo = context.read<AccountActivityRepositories>();
-    final AccountSheetOption<String?>? picked = await showAccountOptionSheet<String?>(
+    final AccountActivityRepositories repo =
+        context.read<AccountActivityRepositories>();
+    final AccountSheetOption<String?>? picked =
+        await showAccountOptionSheet<String?>(
       context,
       title: LocaleKeys.accountActionTitle,
       selected: repo.action,
       options: [
-        const AccountSheetOption(null, LocaleKeys.accountActionAll),
+        AccountSheetOption(null, LocaleKeys.accountActionAll),
         for (final String a in AccountActivityRepositories.actions)
           AccountSheetOption(a, LocaleKeys.auditActions[a] ?? a),
       ],
@@ -209,7 +220,8 @@ class _BodyAccountActivityWidgetState extends State<BodyAccountActivityWidget> {
       final String label = diff == 0
           ? LocaleKeys.accountGroupToday
           : (diff == 1 ? '${LocaleKeys.accountGroupYesterday}$date' : date);
-      if (groups.isEmpty || groups.last.label != label) groups.add(_Group(label, []));
+      if (groups.isEmpty || groups.last.label != label)
+        groups.add(_Group(label, []));
       groups.last.items.add(it);
     }
     return groups;
@@ -238,23 +250,29 @@ class _FilterChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final Color color = active ? ColorApp.accountAccent : ColorApp.accountTextMuted;
+    PersonalPreferences.watch(context);
+    final Color color =
+        active ? ColorApp.accountAccent : ColorApp.accountTextMuted;
     return Material(
       color: active ? ColorApp.accountPopupIconBg : ColorApp.white,
       shape: StadiumBorder(
-        side: BorderSide(color: active ? ColorApp.accountAccent : ColorApp.accountBorder),
+        side: BorderSide(
+            color: active ? ColorApp.accountAccent : ColorApp.accountBorder),
       ),
       child: InkWell(
-        customBorder: const StadiumBorder(),
+        customBorder: StadiumBorder(),
         onTap: onTap,
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 12),
+          padding: EdgeInsets.symmetric(horizontal: 12),
           child: Row(
             children: [
               AppSvgIcon(icon, size: 14, color: color),
-              const SizedBox(width: 6),
-              Text(label, style: active ? OneUiText.accountChipActive : OneUiText.accountChip),
-              const SizedBox(width: 4),
+              SizedBox(width: 6),
+              Text(label,
+                  style: active
+                      ? OneUiText.accountChipActive
+                      : OneUiText.accountChip),
+              SizedBox(width: 4),
               AppSvgIcon(AppSvgs.chevronDown, size: 14, color: color),
             ],
           ),

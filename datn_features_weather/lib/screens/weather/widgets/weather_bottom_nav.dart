@@ -13,17 +13,18 @@ class WeatherBottomNav extends StatelessWidget {
   static const int forecastIndex = 1;
   static const int accountIndex = 3;
 
-  static const List<_NavItem> _items = [
-    _NavItem(LocaleKeys.tabMap, AppSvgs.map),
-    _NavItem(LocaleKeys.tabForecast, AppSvgs.cloud),
-    _NavItem(LocaleKeys.tabData, AppSvgs.barChart),
-    _NavItem(LocaleKeys.tabAccount, AppSvgs.user),
-  ];
+  static List<_NavItem> get _items => [
+        _NavItem(LocaleKeys.tabMap, AppSvgs.map),
+        _NavItem(LocaleKeys.tabForecast, AppSvgs.cloud),
+        _NavItem(LocaleKeys.tabData, AppSvgs.barChart),
+        _NavItem(LocaleKeys.tabAccount, AppSvgs.user),
+      ];
 
   @override
   Widget build(BuildContext context) {
+    PersonalPreferences.watch(context);
     return Container(
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         color: ColorApp.white,
         border: Border(top: BorderSide(color: ColorApp.navBorder)),
       ),
@@ -52,7 +53,7 @@ class WeatherBottomNav extends StatelessWidget {
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           AppSvgIcon(item.icon, size: 24, color: color),
-          const SizedBox(height: 6),
+          SizedBox(height: 6),
           Text(
             item.label,
             style: active
@@ -69,14 +70,14 @@ class WeatherBottomNav extends StatelessWidget {
     final NavigatorState navigator = Navigator.of(context);
     switch (index) {
       case mapIndex:
-        navigator.push(MaterialPageRoute(builder: (_) => const WeatherMapScreen()));
+        navigator.push(MaterialPageRoute(builder: (_) => WeatherMapScreen()));
       case forecastIndex:
         navigator.popUntil((route) => route.isFirst);
       case accountIndex:
-        navigator.push(MaterialPageRoute(builder: (_) => const AccountScreen()));
+        navigator.push(MaterialPageRoute(builder: (_) => AccountScreen()));
       default:
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
+          SnackBar(
             content: Text(LocaleKeys.comingSoon, style: OneUiText.toast),
           ),
         );

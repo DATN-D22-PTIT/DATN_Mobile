@@ -6,38 +6,49 @@ import 'map_weather_model.dart';
 /// Người dùng nhập số trực tiếp, chính xác tới [precision] (2 chữ số lẻ, như số backend trả);
 /// [min]..[max] là khoảng hợp lệ.
 enum SimulationParam {
-  temp(LocaleKeys.mapMetricTemp, LocaleKeys.mapUnitCelsius,
-      min: -40, max: 60, steps: [0.1, 0.5, 1]),
-  humidity(LocaleKeys.mapMetricHumidity, LocaleKeys.mapUnitPercent,
-      min: 0, max: 100, steps: [1, 5, 10]),
-  wind(LocaleKeys.mapMetricWind, LocaleKeys.mapUnitKmh, min: 0, max: 300, steps: [1, 5, 10]),
-  uv(LocaleKeys.mapMetricUv, '', min: 0, max: 20, steps: [0.1, 0.5, 1]),
-  pressure(LocaleKeys.mapMetricPressure, LocaleKeys.mapUnitHpa,
-      min: 850, max: 1100, steps: [1, 5, 10]),
-  rain(LocaleKeys.mapMetricRain, LocaleKeys.mapUnitMm, min: 0, max: 500, steps: [0.1, 1, 5]);
+  temp(min: -40, max: 60, steps: [0.1, 0.5, 1]),
+  humidity(min: 0, max: 100, steps: [1, 5, 10]),
+  wind(min: 0, max: 300, steps: [1, 5, 10]),
+  uv(min: 0, max: 20, steps: [0.1, 0.5, 1]),
+  pressure(min: 850, max: 1100, steps: [1, 5, 10]),
+  rain(min: 0, max: 500, steps: [0.1, 1, 5]);
 
   static const double precision = 0.01;
 
-  final String label;
-  final String unit;
+  String get label => switch (this) {
+        temp => LocaleKeys.mapMetricTemp,
+        humidity => LocaleKeys.mapMetricHumidity,
+        wind => LocaleKeys.mapMetricWind,
+        uv => LocaleKeys.mapMetricUv,
+        pressure => LocaleKeys.mapMetricPressure,
+        rain => LocaleKeys.mapMetricRain
+      };
+  String get unit => switch (this) {
+        temp => PersonalPreferences.instance.temperatureUnit,
+        humidity => '%',
+        wind => PersonalPreferences.instance.windLabel,
+        uv => '',
+        pressure => 'hPa',
+        rain => 'mm'
+      };
   final double min;
   final double max;
 
   /// Mức gợi ý cộng / trừ nhanh (tăng dần), hiện thành −lớn … −nhỏ, +nhỏ … +lớn.
   final List<double> steps;
 
-  const SimulationParam(
-    this.label,
-    this.unit, {
+  const SimulationParam({
     required this.min,
     required this.max,
     required this.steps,
   });
 
-  List<double> get suggestedDeltas => [for (final d in steps.reversed) -d, ...steps];
+  List<double> get suggestedDeltas =>
+      [for (final d in steps.reversed) -d, ...steps];
 
   /// Cộng [delta] vào [value], làm tròn 0,1 và giữ trong khoảng hợp lệ.
-  double shift(double value, double delta) => round(value + delta).clamp(min, max).toDouble();
+  double shift(double value, double delta) =>
+      round(value + delta).clamp(min, max).toDouble();
 
   bool get allowsNegative => min < 0;
 
@@ -55,20 +66,38 @@ enum SimulationParam {
   double? parse(String input) {
     final double? v = double.tryParse(input.trim().replaceAll(',', '.'));
     if (v == null) return null;
-    final double rounded = round(v);
+    final double physical =
+        this == temp && PersonalPreferences.instance.tempUnit == 'F'
+            ? (v - 32) * 5 / 9
+            : this == wind && PersonalPreferences.instance.windUnit == 'ms'
+                ? v * 3.6
+                : v;
+    final double rounded = round(physical);
     return rounded < min || rounded > max ? null : rounded;
   }
 
   static double round(double v) => (v * 100).round() / 100;
 
   /// Số gọn tối đa 2 chữ số lẻ: 27 / 29.3 / 29.13.
+  double displayNumber(double value) => this == temp
+      ? PersonalPreferences.instance.temperature(value)
+      : this == wind
+          ? PersonalPreferences.instance.windFromKmh(value)
+          : value;
+  String formatInput(double value) => formatDecimal(displayNumber(value));
   String formatNumber(double value) => formatDecimal(value);
 
   /// "29.13°C", "68%", "13 km/h" (đơn vị chữ thì cách một khoảng như các ô hiện có).
   String withUnit(double value) {
-    final bool isWord = unit.isNotEmpty && unit[0].toLowerCase() != unit[0].toUpperCase();
+    final bool isWord =
+        unit.isNotEmpty && unit[0].toLowerCase() != unit[0].toUpperCase();
     final String sep = isWord ? ' ' : '';
-    return '${formatNumber(value)}$sep$unit';
+    final display = this == temp
+        ? PersonalPreferences.instance.temperature(value)
+        : this == wind
+            ? PersonalPreferences.instance.windFromKmh(value)
+            : value;
+    return '${formatNumber(display)}$sep$unit';
   }
 
   /// "+0.5", "−10" (không đơn vị, dùng cho nút gợi ý).
@@ -77,7 +106,8 @@ enum SimulationParam {
     return '$sign${formatNumber(delta.abs())}';
   }
 
-  String formatDelta(double delta) => '${formatStep(delta)}$unit';
+  String formatDelta(double delta) =>
+      '${formatStep(this == temp && PersonalPreferences.instance.tempUnit == 'F' ? delta * 9 / 5 : this == wind ? PersonalPreferences.instance.windFromKmh(delta) : delta)}$unit';
 
   String formatValue(double? value) => switch (this) {
         temp => formatTempUnit(value),
@@ -121,15 +151,18 @@ class MapSimulationModel {
   MapSimulationModel withValue(SimulationParam p, double value) {
     final double? b = p.baseOf(base);
     if (b == null) return this;
-    final double v = SimulationParam.round(value).clamp(p.min, p.max).toDouble();
+    final double v =
+        SimulationParam.round(value).clamp(p.min, p.max).toDouble();
     final Map<SimulationParam, double> next = Map.of(values);
     if ((v - b).abs() < SimulationParam.precision / 2) {
       next.remove(p);
     } else {
       next[p] = v;
     }
-    return MapSimulationModel(selectionToken: selectionToken, base: base, values: next);
+    return MapSimulationModel(
+        selectionToken: selectionToken, base: base, values: next);
   }
 
-  MapSimulationModel cleared() => MapSimulationModel(selectionToken: selectionToken, base: base);
+  MapSimulationModel cleared() =>
+      MapSimulationModel(selectionToken: selectionToken, base: base);
 }

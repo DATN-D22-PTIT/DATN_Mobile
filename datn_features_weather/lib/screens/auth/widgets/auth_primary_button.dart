@@ -15,6 +15,7 @@ class AuthPrimaryButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    PersonalPreferences.watch(context);
     return GestureDetector(
       onTap: onTap,
       child: Container(

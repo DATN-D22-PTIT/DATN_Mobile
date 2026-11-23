@@ -17,6 +17,7 @@ class BodyDailyDetailWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    PersonalPreferences.watch(context);
     final List<DailyItemModel> items = weather.visibleDaily;
     final List<double> lows =
         items.map((e) => e.tempMin).whereType<double>().toList();
@@ -32,11 +33,11 @@ class BodyDailyDetailWidget extends StatelessWidget {
       child: SafeArea(
         bottom: false,
         child: CustomScrollView(
-          physics: const AlwaysScrollableScrollPhysics(),
+          physics: AlwaysScrollableScrollPhysics(),
           slivers: [
             SliverToBoxAdapter(
               child: Padding(
-                padding: const EdgeInsets.fromLTRB(20, 8, 20, 0),
+                padding: EdgeInsets.fromLTRB(20, 8, 20, 0),
                 child: DetailHeaderWidget(
                   title: LocaleKeys.dailyDetailTitle,
                   subtitle: '${weather.location.name} · '
@@ -45,7 +46,7 @@ class BodyDailyDetailWidget extends StatelessWidget {
                 ),
               ),
             ),
-            const SliverToBoxAdapter(child: SizedBox(height: 16)),
+            SliverToBoxAdapter(child: SizedBox(height: 16)),
             SliverToBoxAdapter(child: _buildListHeader()),
             SliverList.builder(
               itemCount: items.length,
@@ -57,14 +58,14 @@ class BodyDailyDetailWidget extends StatelessWidget {
                 globalMax: globalMax,
               ),
             ),
-            const SliverToBoxAdapter(child: SizedBox(height: 12)),
+            SliverToBoxAdapter(child: SizedBox(height: 12)),
             SliverToBoxAdapter(
               child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 20),
+                padding: EdgeInsets.symmetric(horizontal: 20),
                 child: HighlightIndicesWidget(current: weather.current),
               ),
             ),
-            const SliverToBoxAdapter(child: SizedBox(height: 16)),
+            SliverToBoxAdapter(child: SizedBox(height: 16)),
           ],
         ),
       ),
@@ -73,9 +74,9 @@ class BodyDailyDetailWidget extends StatelessWidget {
 
   Widget _buildListHeader() {
     return Container(
-      margin: const EdgeInsets.symmetric(horizontal: 20),
-      padding: const EdgeInsets.fromLTRB(16, 12, 16, 10),
-      decoration: const BoxDecoration(
+      margin: EdgeInsets.symmetric(horizontal: 20),
+      padding: EdgeInsets.fromLTRB(16, 12, 16, 10),
+      decoration: BoxDecoration(
         color: ColorApp.weatherCardOverlay,
         border: Border(
           top: BorderSide(color: ColorApp.weatherCardBorder),
@@ -84,10 +85,9 @@ class BodyDailyDetailWidget extends StatelessWidget {
         ),
         borderRadius: BorderRadius.vertical(top: Radius.circular(22)),
       ),
-      child: const Row(
+      child: Row(
         children: [
-          Text(LocaleKeys.dailyColumnDay,
-              style: OneUiText.weatherColumnLabel),
+          Text(LocaleKeys.dailyColumnDay, style: OneUiText.weatherColumnLabel),
           Spacer(),
           Padding(
             padding: EdgeInsets.only(right: 12),

@@ -17,9 +17,11 @@ class WeatherConditionIcon extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    PersonalPreferences.watch(context);
     switch (condition.code) {
       case 'CLEAR':
-        return _single(isDay ? AppSvgs.sun : AppSvgs.moon, ColorApp.weatherSunIcon);
+        return _single(
+            isDay ? AppSvgs.sun : AppSvgs.moon, ColorApp.weatherSunIcon);
       case 'MAINLY_CLEAR':
       case 'PARTLY_CLOUDY':
         return _partlyCloudy();
@@ -50,7 +52,8 @@ class WeatherConditionIcon extends StatelessWidget {
             left: 0,
             right: 0,
             bottom: -size * 0.12,
-            child: AppSvgIcon(AppSvgs.cloud, size: size, color: ColorApp.weatherTextPrimary),
+            child: AppSvgIcon(AppSvgs.cloud,
+                size: size, color: ColorApp.weatherTextPrimary),
           ),
           Positioned(
             top: -size * 0.18,

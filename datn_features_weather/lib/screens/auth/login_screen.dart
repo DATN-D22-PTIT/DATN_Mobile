@@ -18,11 +18,13 @@ class _LoginScreenState extends State<LoginScreen> {
 
   @override
   Widget build(BuildContext context) {
+    PersonalPreferences.watch(context);
     return MultiProvider(
       providers: [
-        ChangeNotifierProvider(create: (_) => AuthRepositories(AuthService(_dio))),
+        ChangeNotifierProvider(
+            create: (_) => AuthRepositories(AuthService(_dio))),
       ],
-      child: const AnnotatedRegion<SystemUiOverlayStyle>(
+      child: AnnotatedRegion<SystemUiOverlayStyle>(
         value: SystemUiOverlayStyle.light,
         child: BaseScreen(
           title: LocaleKeys.authLoginTitle,

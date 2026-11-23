@@ -56,6 +56,7 @@ class _AccountInputFieldState extends State<AccountInputField> {
 
   @override
   Widget build(BuildContext context) {
+    PersonalPreferences.watch(context);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -95,18 +96,21 @@ class _AccountInputFieldState extends State<AccountInputField> {
           if (_readOnly)
             const Padding(
               padding: EdgeInsets.symmetric(horizontal: 14),
-              child: AppSvgIcon(AppSvgs.lock, size: 16, color: ColorApp.accountHint),
+              child: AppSvgIcon(AppSvgs.lock,
+                  size: 16, color: ColorApp.accountHint),
             )
           else if (widget.password)
             GestureDetector(
               behavior: HitTestBehavior.opaque,
               onTap: () => setState(() => _obscure = !_obscure),
               child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
                 child: AppSvgIcon(
                   AppSvgs.eye,
                   size: 18,
-                  color: _obscure ? ColorApp.accountHint : ColorApp.accountAccent,
+                  color:
+                      _obscure ? ColorApp.accountHint : ColorApp.accountAccent,
                 ),
               ),
             )

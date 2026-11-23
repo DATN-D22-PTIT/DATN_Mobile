@@ -14,7 +14,7 @@ class WeatherMapScreen extends StatefulWidget {
 }
 
 class _WeatherMapScreenState extends State<WeatherMapScreen> {
-  static const SystemUiOverlayStyle _overlayStyle = SystemUiOverlayStyle(
+  static SystemUiOverlayStyle _overlayStyle = SystemUiOverlayStyle(
     statusBarColor: Colors.transparent,
     statusBarIconBrightness: Brightness.dark,
     statusBarBrightness: Brightness.light,
@@ -28,13 +28,14 @@ class _WeatherMapScreenState extends State<WeatherMapScreen> {
 
   @override
   Widget build(BuildContext context) {
+    PersonalPreferences.watch(context);
     return MultiProvider(
       providers: [
         ChangeNotifierProvider(
           create: (_) => WeatherMapRepositories(WeatherMapService(_dio)),
         ),
       ],
-      child: const AnnotatedRegion<SystemUiOverlayStyle>(
+      child: AnnotatedRegion<SystemUiOverlayStyle>(
         value: _overlayStyle,
         child: BaseScreen(
           title: LocaleKeys.mapTitle,

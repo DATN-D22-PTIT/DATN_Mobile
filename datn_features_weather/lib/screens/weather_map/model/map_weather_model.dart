@@ -53,7 +53,7 @@ class LayerValuesModel {
   });
 
   factory LayerValuesModel.fromJson(Map<String, dynamic> json) {
-    final List<dynamic> values = json['values'] as List<dynamic>? ?? const [];
+    final List<dynamic> values = json['values'] as List<dynamic>? ?? [];
     return LayerValuesModel(
       layer: json['layer'] as String? ?? '',
       unit: json['unit'] as String?,
@@ -164,7 +164,8 @@ class WeatherMetricsModel {
     );
   }
 
-  factory WeatherMetricsModel.fromLayers(Map<String, LayerValueModel?> byLayer) {
+  factory WeatherMetricsModel.fromLayers(
+      Map<String, LayerValueModel?> byLayer) {
     return WeatherMetricsModel(
       temp: byLayer['temp']?.value,
       feelsLike: byLayer['feelsLike']?.value,
@@ -211,15 +212,16 @@ class AllWeatherModel {
     this.source,
   });
 
-  static const AllWeatherModel empty = AllWeatherModel(byCode: {});
+  static AllWeatherModel empty = AllWeatherModel(byCode: {});
 
   factory AllWeatherModel.fromJson(Map<String, dynamic> json) {
-    final List<dynamic> values = json['values'] as List<dynamic>? ?? const [];
+    final List<dynamic> values = json['values'] as List<dynamic>? ?? [];
     final Map<String, WeatherMetricsModel> byCode = {};
     for (final Map<String, dynamic> v
         in values.whereType<Map<String, dynamic>>()) {
       final String? code = v['code'] as String?;
-      final Map<String, dynamic>? metrics = v['metrics'] as Map<String, dynamic>?;
+      final Map<String, dynamic>? metrics =
+          v['metrics'] as Map<String, dynamic>?;
       if (code == null || metrics == null) continue;
       byCode[code] = WeatherMetricsModel.fromJson(metrics);
     }
@@ -235,22 +237,27 @@ class AllWeatherModel {
 /// Số liệu giữ đúng giá trị backend trả: tối đa 2 chữ số lẻ, bỏ số 0 thừa
 /// (27.00 -> "27", 2.80 -> "2.8", 29.134 -> "29.13").
 String formatDecimal(double value) {
-  final String trimmed = value.toStringAsFixed(2).replaceFirst(_trailingZeros, '');
+  final String trimmed =
+      value.toStringAsFixed(2).replaceFirst(_trailingZeros, '');
   return trimmed == '-0' ? '0' : trimmed;
 }
 
 final RegExp _trailingZeros = RegExp(r'\.?0+$');
 
-String formatTempUnit(double? celsius) =>
-    celsius == null ? '--' : '${formatDecimal(celsius)}°C';
+String formatTempUnit(double? celsius) => celsius == null
+    ? '--'
+    : '${formatDecimal(PersonalPreferences.instance.temperature(celsius))}${PersonalPreferences.instance.temperatureUnit}';
 
-String formatTempDegree(double? celsius) =>
-    celsius == null ? '--' : '${formatDecimal(celsius)}°';
+String formatTempDegree(double? celsius) => celsius == null
+    ? '--'
+    : '${formatDecimal(PersonalPreferences.instance.temperature(celsius))}${PersonalPreferences.instance.temperatureUnit}';
 
 String formatPercent(double? value) =>
     value == null ? '--' : '${formatDecimal(value)}%';
 
-String formatWindKmh(double? kmh) => kmh == null ? '--' : '${formatDecimal(kmh)} km/h';
+String formatWindKmh(double? kmh) => kmh == null
+    ? '--'
+    : '${formatDecimal(PersonalPreferences.instance.windFromKmh(kmh))} ${PersonalPreferences.instance.windLabel}';
 
 String formatPressureHpa(double? hpa) =>
     hpa == null ? '--' : '${formatDecimal(hpa)} hPa';
@@ -283,7 +290,9 @@ String? windDirectionShort(double? degrees) {
 
 String windLabel(double? degrees) {
   final String? dir = windDirectionShort(degrees);
-  return dir == null ? LocaleKeys.mapMetricWind : '${LocaleKeys.mapMetricWind} ($dir)';
+  return dir == null
+      ? LocaleKeys.mapMetricWind
+      : '${LocaleKeys.mapMetricWind} ($dir)';
 }
 
 String describeWeatherCode(int? code, {bool? isDay}) {
@@ -303,9 +312,12 @@ int? approxWeatherCode({double? rain, double? cloud}) {
   return 0;
 }
 
-String formatDataLine(DateTime? observedAt, String? source, {DateTime? forecastAt}) {
+String formatDataLine(DateTime? observedAt, String? source,
+    {DateTime? forecastAt}) {
   if (forecastAt != null) {
-    final String src = (source == null || source.isEmpty) ? LocaleKeys.mapDefaultSource : source;
+    final String src = (source == null || source.isEmpty)
+        ? LocaleKeys.mapDefaultSource
+        : source;
     return '${LocaleKeys.mapForecastAt} ${formatDayTime(forecastAt)} · ${LocaleKeys.mapSource}: $src';
   }
   return _formatObserved(observedAt, source);
@@ -319,7 +331,8 @@ String formatDayTime(DateTime t) {
 String formatHour(DateTime t) => '${t.hour.toString().padLeft(2, '0')}:00';
 
 String _formatObserved(DateTime? observedAt, String? source) {
-  final String src = (source == null || source.isEmpty) ? LocaleKeys.mapDefaultSource : source;
+  final String src =
+      (source == null || source.isEmpty) ? LocaleKeys.mapDefaultSource : source;
   if (observedAt == null) return '${LocaleKeys.mapSource}: $src';
   return '${LocaleKeys.mapDataAt} ${formatDayTime(observedAt)} · ${LocaleKeys.mapSource}: $src';
 }
@@ -328,9 +341,10 @@ String formatCalloutLine(WeatherMetricsModel? m) {
   if (m == null) return '--';
   final List<String> parts = [
     if (m.temp != null) formatTempUnit(m.temp),
-    if (m.humidity != null) '${LocaleKeys.mapMetricHumidity} ${formatPercent(m.humidity)}',
+    if (m.humidity != null)
+      '${LocaleKeys.mapMetricHumidity} ${formatPercent(m.humidity)}',
   ];
   return parts.isEmpty ? '--' : parts.join(' · ');
 }
 
-const Duration mapPlayTick = Duration(milliseconds: 50);
+Duration mapPlayTick = Duration(milliseconds: 50);

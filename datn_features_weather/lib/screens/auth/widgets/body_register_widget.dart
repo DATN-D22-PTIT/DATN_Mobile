@@ -34,6 +34,7 @@ class _BodyRegisterWidgetState extends State<BodyRegisterWidget> {
 
   @override
   Widget build(BuildContext context) {
+    PersonalPreferences.watch(context);
     return SelectorBase<AuthRepositories>(
       selector: (ctx, p) => p.statusRegister,
       contextParrent: context,
@@ -66,7 +67,8 @@ class _BodyRegisterWidgetState extends State<BodyRegisterWidget> {
 
   Widget _buildHeader() {
     return Padding(
-      padding: EdgeInsets.fromLTRB(20, MediaQuery.paddingOf(context).top + 11, 24, 29),
+      padding: EdgeInsets.fromLTRB(
+          20, MediaQuery.paddingOf(context).top + 11, 24, 29),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -76,22 +78,25 @@ class _BodyRegisterWidgetState extends State<BodyRegisterWidget> {
               width: 38,
               height: 38,
               alignment: Alignment.center,
-              decoration: const BoxDecoration(
+              decoration: BoxDecoration(
                 shape: BoxShape.circle,
                 color: ColorApp.authGlass,
               ),
-              child: const AppSvgIcon(AppSvgs.chevronLeft, size: 22, color: ColorApp.white),
+              child: AppSvgIcon(AppSvgs.chevronLeft,
+                  size: 22, color: ColorApp.white),
             ),
           ),
-          const SizedBox(height: 16),
-          const Padding(
+          SizedBox(height: 16),
+          Padding(
             padding: EdgeInsets.only(left: 4),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(LocaleKeys.authRegisterTitle, style: OneUiText.authRegisterTitle),
+                Text(LocaleKeys.authRegisterTitle,
+                    style: OneUiText.authRegisterTitle),
                 SizedBox(height: 5),
-                Text(LocaleKeys.authRegisterSubtitle, style: OneUiText.authRegisterSubtitle),
+                Text(LocaleKeys.authRegisterSubtitle,
+                    style: OneUiText.authRegisterSubtitle),
               ],
             ),
           ),
@@ -102,8 +107,8 @@ class _BodyRegisterWidgetState extends State<BodyRegisterWidget> {
 
   Widget _buildCard() {
     return Container(
-      padding: const EdgeInsets.fromLTRB(24, 28, 24, 24),
-      decoration: const BoxDecoration(
+      padding: EdgeInsets.fromLTRB(24, 28, 24, 24),
+      decoration: BoxDecoration(
         color: ColorApp.white,
         borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
       ),
@@ -119,7 +124,7 @@ class _BodyRegisterWidgetState extends State<BodyRegisterWidget> {
             compact: true,
             keyboardType: TextInputType.name,
           ),
-          const SizedBox(height: 14),
+          SizedBox(height: 14),
           AuthTextField(
             fieldKey: AuthRepositories.fieldEmail,
             label: LocaleKeys.authEmail,
@@ -129,7 +134,7 @@ class _BodyRegisterWidgetState extends State<BodyRegisterWidget> {
             compact: true,
             keyboardType: TextInputType.emailAddress,
           ),
-          const SizedBox(height: 14),
+          SizedBox(height: 14),
           AuthTextField(
             fieldKey: AuthRepositories.fieldPassword,
             label: LocaleKeys.authPassword,
@@ -139,7 +144,7 @@ class _BodyRegisterWidgetState extends State<BodyRegisterWidget> {
             password: true,
             compact: true,
           ),
-          const SizedBox(height: 14),
+          SizedBox(height: 14),
           AuthTextField(
             fieldKey: AuthRepositories.fieldConfirmPassword,
             label: LocaleKeys.authConfirmPassword,
@@ -151,19 +156,19 @@ class _BodyRegisterWidgetState extends State<BodyRegisterWidget> {
             textInputAction: TextInputAction.done,
             onSubmitted: (_) => _submit(),
           ),
-          const SizedBox(height: 18),
+          SizedBox(height: 18),
           AuthTermsField(
             value: _acceptTerms,
             onChanged: (v) => setState(() => _acceptTerms = v),
           ),
-          const SizedBox(height: 22),
-          const AuthFormError(),
+          SizedBox(height: 22),
+          AuthFormError(),
           AuthPrimaryButton(
             label: LocaleKeys.authRegisterButton,
             onTap: _submit,
             compact: true,
           ),
-          const SizedBox(height: 24),
+          SizedBox(height: 24),
           AuthLinkRow(
             text: LocaleKeys.authHaveAccount,
             link: LocaleKeys.authLoginLink,

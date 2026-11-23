@@ -14,6 +14,7 @@ class MapLegendWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    PersonalPreferences.watch(context);
     final List<MapColorStop> stops = layer.stops;
     return IgnorePointer(
       child: Container(
@@ -22,48 +23,56 @@ class MapLegendWidget extends StatelessWidget {
           color: ColorApp.mapButton,
           borderRadius: BorderRadius.circular(14),
           boxShadow: const [
-            BoxShadow(color: ColorApp.mapShadow, blurRadius: 12, offset: Offset(0, 4)),
+            BoxShadow(
+                color: ColorApp.mapShadow,
+                blurRadius: 12,
+                offset: Offset(0, 4)),
           ],
         ),
         child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Text(layer.legendTitle, style: OneUiText.mapLegendTitle),
-          const SizedBox(height: 7),
-          SizedBox(
-            height: _barHeight,
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Container(
-                  width: _barWidth,
-                  height: _barHeight,
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(_barWidth / 2),
-                    gradient: LinearGradient(
-                      begin: Alignment.bottomCenter,
-                      end: Alignment.topCenter,
-                      colors: [for (final MapColorStop s in stops) _parseHex(s.hex)],
-                      stops: [for (final MapColorStop s in stops) layerFraction(layer, s.value)],
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(layer.legendTitle, style: OneUiText.mapLegendTitle),
+            const SizedBox(height: 7),
+            SizedBox(
+              height: _barHeight,
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Container(
+                    width: _barWidth,
+                    height: _barHeight,
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(_barWidth / 2),
+                      gradient: LinearGradient(
+                        begin: Alignment.bottomCenter,
+                        end: Alignment.topCenter,
+                        colors: [
+                          for (final MapColorStop s in stops) _parseHex(s.hex)
+                        ],
+                        stops: [
+                          for (final MapColorStop s in stops)
+                            layerFraction(layer, s.value)
+                        ],
+                      ),
                     ),
                   ),
-                ),
-                const SizedBox(width: 6),
-                SizedBox(
-                  width: 28,
-                  height: _barHeight,
-                  child: Stack(
-                    clipBehavior: Clip.none,
-                    children: [
-                      for (final double tick in layer.ticks) _buildTick(tick),
-                    ],
+                  const SizedBox(width: 6),
+                  SizedBox(
+                    width: 28,
+                    height: _barHeight,
+                    child: Stack(
+                      clipBehavior: Clip.none,
+                      children: [
+                        for (final double tick in layer.ticks) _buildTick(tick),
+                      ],
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
-          ),
-        ],
+          ],
         ),
       ),
     );
@@ -77,7 +86,9 @@ class MapLegendWidget extends StatelessWidget {
       top: top,
       left: 0,
       child: Text(
-        isMax ? '${formatTick(tick)}+' : formatTick(tick),
+        isMax
+            ? '${formatTick(layer.displayValue(tick))}+'
+            : formatTick(layer.displayValue(tick)),
         style: OneUiText.mapLegendTick,
       ),
     );
@@ -93,5 +104,6 @@ double layerFraction(MapLayerModel layer, double value) {
   return ((value - layer.minValue) / span).clamp(0.0, 1.0);
 }
 
-String formatTick(double value) =>
-    value == value.roundToDouble() ? value.toInt().toString() : value.toStringAsFixed(1);
+String formatTick(double value) => value == value.roundToDouble()
+    ? value.toInt().toString()
+    : value.toStringAsFixed(1);

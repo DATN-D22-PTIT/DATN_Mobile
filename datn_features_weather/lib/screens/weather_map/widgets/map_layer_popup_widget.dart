@@ -26,6 +26,7 @@ class MapLayerPopupWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    PersonalPreferences.watch(context);
     return Container(
       width: 150,
       padding: const EdgeInsets.fromLTRB(6, 8, 6, 14),

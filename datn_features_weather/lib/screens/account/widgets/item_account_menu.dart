@@ -28,6 +28,7 @@ class ItemAccountMenu extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    PersonalPreferences.watch(context);
     return InkWell(
       onTap: entry.busy ? null : entry.onTap,
       child: SizedBox(

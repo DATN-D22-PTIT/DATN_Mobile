@@ -20,7 +20,7 @@ class MapAdvisoryFilterWidget extends StatelessWidget {
           children: [
             Container(
                 width: 190,
-                padding: const EdgeInsets.all(4),
+                padding: EdgeInsets.all(4),
                 decoration: BoxDecoration(
                     color: ColorApp.mapAlertSegmentBg,
                     borderRadius: BorderRadius.circular(10)),
@@ -37,31 +37,31 @@ class MapAdvisoryFilterWidget extends StatelessWidget {
                   onTap: () => onDangerChanged(!dangerOnly),
                   borderRadius: BorderRadius.circular(10),
                   child: Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 8),
+                      padding: EdgeInsets.symmetric(vertical: 8),
                       child: Row(mainAxisSize: MainAxisSize.min, children: [
                         AnimatedContainer(
-                            duration: const Duration(milliseconds: 150),
+                            duration: Duration(milliseconds: 150),
                             width: 34,
                             height: 20,
-                            padding: const EdgeInsets.all(2),
+                            padding: EdgeInsets.all(2),
                             decoration: BoxDecoration(
                                 color: dangerOnly
                                     ? ColorApp.mapAccent
                                     : ColorApp.mapAlertSwitchOff,
                                 borderRadius: BorderRadius.circular(10)),
                             child: AnimatedAlign(
-                                duration: const Duration(milliseconds: 150),
+                                duration: Duration(milliseconds: 150),
                                 alignment: dangerOnly
                                     ? Alignment.centerRight
                                     : Alignment.centerLeft,
                                 child: Container(
                                     width: 16,
                                     height: 16,
-                                    decoration: const BoxDecoration(
+                                    decoration: BoxDecoration(
                                         color: ColorApp.white,
                                         shape: BoxShape.circle)))),
-                        const SizedBox(width: 7),
-                        const Text(LocaleKeys.mapDangerOnly,
+                        SizedBox(width: 7),
+                        Text(LocaleKeys.mapDangerOnly,
                             style: OneUiText.mapAlertFilter),
                       ])),
                 )),
@@ -78,7 +78,7 @@ class MapAdvisoryFilterWidget extends StatelessWidget {
                 onTap: onTap,
                 borderRadius: BorderRadius.circular(7),
                 child: Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 7),
+                    padding: EdgeInsets.symmetric(vertical: 7),
                     child: Text(label,
                         textAlign: TextAlign.center,
                         style: OneUiText.mapAlertFilter.copyWith(

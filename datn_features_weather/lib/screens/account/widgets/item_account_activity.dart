@@ -21,17 +21,18 @@ class AccountActivityVisual {
       _ => AppSvgs.userCheck,
     };
     if (item.failed) {
-      return AccountActivityVisual(icon, ColorApp.accountIconRed, ColorApp.accountIconRedBg);
+      return AccountActivityVisual(
+          icon, ColorApp.accountIconRed, ColorApp.accountIconRedBg);
     }
     return switch (item.action) {
-      'LOGIN' ||
-      'REGISTER' =>
-        AccountActivityVisual(icon, ColorApp.accountAccent, ColorApp.accountPopupIconBg),
-      'PASSWORD_CHANGE' =>
-        AccountActivityVisual(icon, ColorApp.accountIconAmber, ColorApp.accountIconAmberBg),
-      'PROFILE_UPDATE' =>
-        AccountActivityVisual(icon, ColorApp.accountIconBlue, ColorApp.accountIconTealBg),
-      _ => AccountActivityVisual(icon, ColorApp.accountTextMuted, ColorApp.accountFieldDisabledBg),
+      'LOGIN' || 'REGISTER' => AccountActivityVisual(
+          icon, ColorApp.accountAccent, ColorApp.accountPopupIconBg),
+      'PASSWORD_CHANGE' => AccountActivityVisual(
+          icon, ColorApp.accountIconAmber, ColorApp.accountIconAmberBg),
+      'PROFILE_UPDATE' => AccountActivityVisual(
+          icon, ColorApp.accountIconBlue, ColorApp.accountIconTealBg),
+      _ => AccountActivityVisual(
+          icon, ColorApp.accountTextMuted, ColorApp.accountFieldDisabledBg),
     };
   }
 }
@@ -44,15 +45,19 @@ class AccountResultPill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    PersonalPreferences.watch(context);
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+      padding: EdgeInsets.symmetric(horizontal: 8, vertical: 3),
       decoration: BoxDecoration(
         color: failed ? ColorApp.accountIconRedBg : ColorApp.accountSuccessBg,
         borderRadius: BorderRadius.circular(9999),
       ),
       child: Text(
-        failed ? LocaleKeys.accountResultFailure : LocaleKeys.accountResultSuccess,
-        style: failed ? OneUiText.accountPillError : OneUiText.accountPillSuccess,
+        failed
+            ? LocaleKeys.accountResultFailure
+            : LocaleKeys.accountResultSuccess,
+        style:
+            failed ? OneUiText.accountPillError : OneUiText.accountPillSuccess,
       ),
     );
   }
@@ -62,16 +67,18 @@ class ItemAccountActivity extends StatelessWidget {
   final AccountActivityModel item;
   final VoidCallback onTap;
 
-  const ItemAccountActivity({super.key, required this.item, required this.onTap});
+  const ItemAccountActivity(
+      {super.key, required this.item, required this.onTap});
 
   @override
   Widget build(BuildContext context) {
+    PersonalPreferences.watch(context);
     final AccountActivityVisual v = AccountActivityVisual.of(item);
     final String summary = item.summary;
     return InkWell(
       onTap: onTap,
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(12, 12, 14, 12),
+        padding: EdgeInsets.fromLTRB(12, 12, 14, 12),
         child: Row(
           children: [
             Container(
@@ -84,7 +91,7 @@ class ItemAccountActivity extends StatelessWidget {
               ),
               child: AppSvgIcon(v.icon, size: 18, color: v.color),
             ),
-            const SizedBox(width: 12),
+            SizedBox(width: 12),
             // Hai hàng: tiêu đề / giờ thẳng baseline; mô tả / nhãn kết quả thẳng tâm.
             Expanded(
               child: Column(
@@ -101,11 +108,12 @@ class ItemAccountActivity extends StatelessWidget {
                           overflow: TextOverflow.ellipsis,
                         ),
                       ),
-                      const SizedBox(width: 8),
-                      Text(_time(item.createdAt), style: OneUiText.accountItemTime),
+                      SizedBox(width: 8),
+                      Text(_time(item.createdAt),
+                          style: OneUiText.accountItemTime),
                     ],
                   ),
-                  const SizedBox(height: 4),
+                  SizedBox(height: 4),
                   Row(
                     children: [
                       Expanded(
@@ -116,7 +124,7 @@ class ItemAccountActivity extends StatelessWidget {
                           overflow: TextOverflow.ellipsis,
                         ),
                       ),
-                      const SizedBox(width: 8),
+                      SizedBox(width: 8),
                       AccountResultPill(failed: item.failed),
                     ],
                   ),

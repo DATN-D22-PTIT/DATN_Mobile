@@ -14,13 +14,14 @@ class DailyDetailScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    PersonalPreferences.watch(context);
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle.light,
       child: BaseScreen(
         title: LocaleKeys.dailyDetailTitle,
         showAppBar: false,
         backgroundColorBody: weatherGradientFor(weather.current).first,
-        bottomNavigationBar: const WeatherBottomNav(),
+        bottomNavigationBar: WeatherBottomNav(),
         body: BodyDailyDetailWidget(weather: weather),
       ),
     );

@@ -11,6 +11,7 @@ class CurrentWeatherWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    PersonalPreferences.watch(context);
     final current = weather.current;
     return Column(
       children: [

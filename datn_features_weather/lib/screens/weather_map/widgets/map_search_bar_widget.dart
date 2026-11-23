@@ -19,20 +19,22 @@ class MapSearchBarWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    PersonalPreferences.watch(context);
     return Container(
       height: 44,
-      padding: const EdgeInsets.only(left: 14, right: 4),
+      padding: EdgeInsets.only(left: 14, right: 4),
       decoration: BoxDecoration(
         color: ColorApp.mapButton,
         borderRadius: BorderRadius.circular(14),
-        boxShadow: const [
-          BoxShadow(color: ColorApp.mapShadow, blurRadius: 12, offset: Offset(0, 4)),
+        boxShadow: [
+          BoxShadow(
+              color: ColorApp.mapShadow, blurRadius: 12, offset: Offset(0, 4)),
         ],
       ),
       child: Row(
         children: [
-          const Icon(Icons.search, size: 18, color: ColorApp.mapTextMuted),
-          const SizedBox(width: 8),
+          Icon(Icons.search, size: 18, color: ColorApp.mapTextMuted),
+          SizedBox(width: 8),
           Expanded(
             child: TextField(
               controller: controller,
@@ -42,7 +44,7 @@ class MapSearchBarWidget extends StatelessWidget {
               textInputAction: TextInputAction.search,
               style: OneUiText.mapSearchInput,
               cursorColor: ColorApp.mapAccent,
-              decoration: const InputDecoration(
+              decoration: InputDecoration(
                 isCollapsed: true,
                 border: InputBorder.none,
                 hintText: LocaleKeys.mapSearchHint,
@@ -53,11 +55,12 @@ class MapSearchBarWidget extends StatelessWidget {
           ValueListenableBuilder<TextEditingValue>(
             valueListenable: controller,
             builder: (_, value, __) => value.text.isEmpty
-                ? const SizedBox(width: 10)
+                ? SizedBox(width: 10)
                 : IconButton(
                     onPressed: onClear,
                     splashRadius: 18,
-                    icon: const Icon(Icons.close, size: 18, color: ColorApp.mapTextMuted),
+                    icon: Icon(Icons.close,
+                        size: 18, color: ColorApp.mapTextMuted),
                   ),
           ),
         ],

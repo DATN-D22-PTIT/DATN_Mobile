@@ -16,13 +16,14 @@ class _SheetFrame extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    PersonalPreferences.watch(context);
     return SafeArea(
       top: false,
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const SizedBox(height: 10),
+          SizedBox(height: 10),
           Center(
             child: Container(
               width: 40,
@@ -34,17 +35,17 @@ class _SheetFrame extends StatelessWidget {
             ),
           ),
           Padding(
-            padding: const EdgeInsets.fromLTRB(20, 14, 16, 12),
+            padding: EdgeInsets.fromLTRB(20, 14, 16, 12),
             child: Row(
               children: [
                 Expanded(child: header),
                 Material(
                   color: ColorApp.accountCloseBg,
-                  shape: const CircleBorder(),
+                  shape: CircleBorder(),
                   child: InkWell(
-                    customBorder: const CircleBorder(),
+                    customBorder: CircleBorder(),
                     onTap: () => Navigator.of(context).pop(),
-                    child: const SizedBox(
+                    child: SizedBox(
                       width: 34,
                       height: 34,
                       child: Center(
@@ -73,8 +74,9 @@ Future<T?> _show<T>(BuildContext context, Widget child) {
     isScrollControlled: true,
     backgroundColor: ColorApp.white,
     barrierColor: ColorApp.accountScrim,
-    constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * 0.85),
-    shape: const RoundedRectangleBorder(
+    constraints:
+        BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * 0.85),
+    shape: RoundedRectangleBorder(
       borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
     ),
     builder: (_) => child,
@@ -103,7 +105,7 @@ Future<AccountSheetOption<T>?> showAccountOptionSheet<T>(
       header: Text(title, style: OneUiText.accountSheetTitle),
       child: ListView(
         shrinkWrap: true,
-        padding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
+        padding: EdgeInsets.fromLTRB(12, 0, 12, 12),
         children: [
           for (final AccountSheetOption<T> o in options)
             Builder(
@@ -116,7 +118,8 @@ Future<AccountSheetOption<T>?> showAccountOptionSheet<T>(
                     borderRadius: BorderRadius.circular(10),
                     onTap: () => Navigator.of(ctx).pop(o),
                     child: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
+                      padding:
+                          EdgeInsets.symmetric(horizontal: 14, vertical: 13),
                       child: Row(
                         children: [
                           Expanded(
@@ -128,7 +131,7 @@ Future<AccountSheetOption<T>?> showAccountOptionSheet<T>(
                             ),
                           ),
                           if (on)
-                            const AppSvgIcon(
+                            AppSvgIcon(
                               AppSvgs.check,
                               size: 18,
                               color: ColorApp.accountAccent,
@@ -147,14 +150,17 @@ Future<AccountSheetOption<T>?> showAccountOptionSheet<T>(
 }
 
 /// Chi tiết một dòng nhật ký: thời gian, IP, thiết bị, mã lỗi và bảng trước / sau.
-Future<void> showAccountActivityDetail(BuildContext context, AccountActivityModel item) {
+Future<void> showAccountActivityDetail(
+    BuildContext context, AccountActivityModel item) {
   final AccountActivityVisual v = AccountActivityVisual.of(item);
   final List<AccountActivityChange> changes = item.changes;
   final List<(String, String)> facts = [
     (LocaleKeys.accountFactTime, _dateTime(item.createdAt)),
     (LocaleKeys.accountFactIp, item.ipAddress ?? '-'),
-    if (item.deviceLabel != null) (LocaleKeys.accountFactDevice, item.deviceLabel!),
-    if (item.failureReason != null) (LocaleKeys.accountFactError, item.failureReason!),
+    if (item.deviceLabel != null)
+      (LocaleKeys.accountFactDevice, item.deviceLabel!),
+    if (item.failureReason != null)
+      (LocaleKeys.accountFactError, item.failureReason!),
   ];
   return _show<void>(
     context,
@@ -171,13 +177,13 @@ Future<void> showAccountActivityDetail(BuildContext context, AccountActivityMode
             ),
             child: AppSvgIcon(v.icon, size: 18, color: v.color),
           ),
-          const SizedBox(width: 12),
+          SizedBox(width: 12),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(item.actionLabel, style: OneUiText.accountSheetTitle),
-                const SizedBox(height: 4),
+                SizedBox(height: 4),
                 AccountResultPill(failed: item.failed),
               ],
             ),
@@ -186,11 +192,11 @@ Future<void> showAccountActivityDetail(BuildContext context, AccountActivityMode
       ),
       child: ListView(
         shrinkWrap: true,
-        padding: const EdgeInsets.fromLTRB(20, 4, 20, 16),
+        padding: EdgeInsets.fromLTRB(20, 4, 20, 16),
         children: [
           for (final (String, String) f in facts)
             Padding(
-              padding: const EdgeInsets.only(bottom: 12),
+              padding: EdgeInsets.only(bottom: 12),
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -198,19 +204,20 @@ Future<void> showAccountActivityDetail(BuildContext context, AccountActivityMode
                     width: _factLabelWidth,
                     child: Text(f.$1, style: OneUiText.accountFactLabel),
                   ),
-                  Expanded(child: Text(f.$2, style: OneUiText.accountFactValue)),
+                  Expanded(
+                      child: Text(f.$2, style: OneUiText.accountFactValue)),
                 ],
               ),
             ),
-          const Divider(height: 1, thickness: 1, color: ColorApp.accountDivider),
-          const SizedBox(height: 16),
-          const Text(LocaleKeys.accountDiffTitle, style: OneUiText.accountGroupLabel),
-          const SizedBox(height: 10),
+          Divider(height: 1, thickness: 1, color: ColorApp.accountDivider),
+          SizedBox(height: 16),
+          Text(LocaleKeys.accountDiffTitle, style: OneUiText.accountGroupLabel),
+          SizedBox(height: 10),
           if (changes.isEmpty)
-            const Text(LocaleKeys.accountDiffNone, style: OneUiText.accountHelper)
+            Text(LocaleKeys.accountDiffNone, style: OneUiText.accountHelper)
           else
             _buildDiff(changes),
-          const SizedBox(height: 20),
+          SizedBox(height: 20),
           Builder(
             builder: (ctx) => Material(
               color: ColorApp.accountFieldDisabledBg,
@@ -218,10 +225,11 @@ Future<void> showAccountActivityDetail(BuildContext context, AccountActivityMode
               child: InkWell(
                 borderRadius: BorderRadius.circular(16),
                 onTap: () => Navigator.of(ctx).pop(),
-                child: const SizedBox(
+                child: SizedBox(
                   height: 50,
                   child: Center(
-                    child: Text(LocaleKeys.accountClose, style: OneUiText.accountCloseButton),
+                    child: Text(LocaleKeys.accountClose,
+                        style: OneUiText.accountCloseButton),
                   ),
                 ),
               ),
@@ -234,12 +242,14 @@ Future<void> showAccountActivityDetail(BuildContext context, AccountActivityMode
 }
 
 Widget _buildDiff(List<AccountActivityChange> changes) {
-  const BorderSide line = BorderSide(color: ColorApp.accountDivider);
+  BorderSide line = BorderSide(color: ColorApp.accountDivider);
   TableRow row(List<Widget> cells, {Color? background}) => TableRow(
-        decoration: BoxDecoration(color: background, border: const Border(top: line)),
+        decoration: BoxDecoration(color: background, border: Border(top: line)),
         children: [
           for (final Widget c in cells)
-            Padding(padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 11), child: c),
+            Padding(
+                padding: EdgeInsets.symmetric(horizontal: 12, vertical: 11),
+                child: c),
         ],
       );
   return Container(
@@ -251,22 +261,22 @@ Widget _buildDiff(List<AccountActivityChange> changes) {
     child: Table(
       defaultVerticalAlignment: TableCellVerticalAlignment.middle,
       // Cột tên trường đủ rộng cho "Cách đăng nhập", "Đặt mật khẩu lần đầu" trên một dòng.
-      columnWidths: const {
+      columnWidths: {
         0: FixedColumnWidth(_diffFieldWidth),
         1: FlexColumnWidth(1),
         2: FlexColumnWidth(1.3),
       },
       children: [
         TableRow(
-          decoration: const BoxDecoration(color: ColorApp.accountTableHeadBg),
+          decoration: BoxDecoration(color: ColorApp.accountTableHeadBg),
           children: [
-            for (final String h in const [
+            for (final String h in [
               LocaleKeys.accountDiffField,
               LocaleKeys.accountDiffBefore,
               LocaleKeys.accountDiffAfter,
             ])
               Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                padding: EdgeInsets.symmetric(horizontal: 12, vertical: 10),
                 child: Text(h, style: OneUiText.accountDiffHead),
               ),
           ],
@@ -277,7 +287,9 @@ Widget _buildDiff(List<AccountActivityChange> changes) {
             Text(c.before ?? '-', style: OneUiText.accountDiffBefore),
             Text(
               c.after ?? '-',
-              style: c.changed ? OneUiText.accountDiffAfter : OneUiText.accountDiffField,
+              style: c.changed
+                  ? OneUiText.accountDiffAfter
+                  : OneUiText.accountDiffField,
             ),
           ]),
       ],

@@ -12,10 +12,12 @@ class MapSovereigntyLabelWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    PersonalPreferences.watch(context);
     if (label.isSea) {
       return Opacity(
         opacity: 0.75,
-        child: Text(label.text, style: OneUiText.mapSovereigntySea, maxLines: 1),
+        child:
+            Text(label.text, style: OneUiText.mapSovereigntySea, maxLines: 1),
       );
     }
     final RegExpMatch? m = _nameUnit.firstMatch(label.text);

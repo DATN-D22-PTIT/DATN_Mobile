@@ -10,8 +10,9 @@ class HighlightIndicesWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    PersonalPreferences.watch(context);
     return Container(
-      padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
+      padding: EdgeInsets.fromLTRB(16, 12, 16, 16),
       decoration: BoxDecoration(
         color: ColorApp.weatherCardOverlay,
         borderRadius: BorderRadius.circular(22),
@@ -20,7 +21,7 @@ class HighlightIndicesWidget extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Row(
+          Row(
             children: [
               Text(LocaleKeys.highlightTitle,
                   style: OneUiText.weatherSectionTitle),
@@ -32,7 +33,7 @@ class HighlightIndicesWidget extends StatelessWidget {
               ),
             ],
           ),
-          const SizedBox(height: 14),
+          SizedBox(height: 14),
           Row(
             children: [
               _HighlightItem(
@@ -71,6 +72,7 @@ class _HighlightItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    PersonalPreferences.watch(context);
     return Expanded(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -78,7 +80,7 @@ class _HighlightItem extends StatelessWidget {
           Row(
             children: [
               AppSvgIcon(icon, size: 16, color: ColorApp.weatherTextSoft),
-              const SizedBox(width: 6),
+              SizedBox(width: 6),
               Expanded(
                 child: Text(
                   label,
@@ -89,7 +91,7 @@ class _HighlightItem extends StatelessWidget {
               ),
             ],
           ),
-          const SizedBox(height: 8),
+          SizedBox(height: 8),
           Text(value, style: OneUiText.weatherHighlightValue),
         ],
       ),

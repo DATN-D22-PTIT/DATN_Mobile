@@ -28,3 +28,5 @@ export 'package:flutter_progress_hud/flutter_progress_hud.dart';
 export 'resources/map_web_icons.dart';
 export 'components/map_web_icon.dart';
 export 'utils/map_advisory_marker_image.dart';
+
+export 'utils/personal_preferences.dart';

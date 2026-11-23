@@ -9,6 +9,7 @@ class AccountStatCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    PersonalPreferences.watch(context);
     return Container(
       height: 56,
       padding: const EdgeInsets.fromLTRB(12, 10, 12, 0),

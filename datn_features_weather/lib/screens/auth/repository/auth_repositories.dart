@@ -28,7 +28,7 @@ class AuthRepositories extends BaseRepository<AuthService> {
   Status statusRegister = Status.none;
 
   /// Lỗi theo từng ô nhập (khoá = tên trường của API).
-  Map<String, String> fieldErrors = const {};
+  Map<String, String> fieldErrors = {};
 
   /// Lỗi chung của form (sai mật khẩu, mất mạng...).
   String? formError;
@@ -81,7 +81,7 @@ class AuthRepositories extends BaseRepository<AuthService> {
   /// -> false, không báo lỗi. Lỗi backend (ID token sai / hết hạn, tài khoản bị
   /// khoá...) hiển thị như đăng nhập mật khẩu.
   Future<bool> loginWithGoogle({required bool remember}) async {
-    fieldErrors = const {};
+    fieldErrors = {};
     formError = null;
     final String? idToken;
     try {
@@ -193,7 +193,8 @@ class AuthRepositories extends BaseRepository<AuthService> {
       if (errors is Map) {
         fieldErrors = {
           for (final MapEntry<dynamic, dynamic> entry in errors.entries)
-            if (entry.value != null) entry.key.toString(): entry.value.toString(),
+            if (entry.value != null)
+              entry.key.toString(): entry.value.toString(),
         };
       }
     }

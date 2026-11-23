@@ -29,13 +29,15 @@ class MapTimelineBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    PersonalPreferences.watch(context);
     return Container(
-      padding: const EdgeInsets.fromLTRB(14, 14, 14, 8),
+      padding: EdgeInsets.fromLTRB(14, 14, 14, 8),
       decoration: BoxDecoration(
         color: ColorApp.mapButton,
         borderRadius: BorderRadius.circular(22),
-        boxShadow: const [
-          BoxShadow(color: ColorApp.mapShadow, blurRadius: 18, offset: Offset(0, 6)),
+        boxShadow: [
+          BoxShadow(
+              color: ColorApp.mapShadow, blurRadius: 18, offset: Offset(0, 6)),
         ],
       ),
       child: Column(
@@ -44,7 +46,7 @@ class MapTimelineBar extends StatelessWidget {
           Row(
             children: [
               _PlayButton(playing: playing, size: 44, onTap: onTogglePlay),
-              const SizedBox(width: 12),
+              SizedBox(width: 12),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -55,23 +57,23 @@ class MapTimelineBar extends StatelessWidget {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                     ),
-                    const SizedBox(height: 3),
+                    SizedBox(height: 3),
                     Text(_status(), style: OneUiText.mapTimelineSub),
                   ],
                 ),
               ),
-              const SizedBox(width: 8),
+              SizedBox(width: 8),
               _TimePill(label: timelineLabel(times, index)),
             ],
           ),
-          const SizedBox(height: 10),
+          SizedBox(height: 10),
           MapTimelineSlider(
             times: times,
             index: index,
             position: position,
             playing: playing,
             onSeek: onSeek,
-            tickLabels: const [0, 3, 6, 9, 11],
+            tickLabels: [0, 3, 6, 9, 11],
           ),
         ],
       ),
@@ -80,7 +82,8 @@ class MapTimelineBar extends StatelessWidget {
 
   String _status() {
     if (!playing && index == 0) return LocaleKeys.mapTimelineHint;
-    final String state = playing ? LocaleKeys.mapTimelinePlaying : LocaleKeys.mapTimelinePaused;
+    final String state =
+        playing ? LocaleKeys.mapTimelinePlaying : LocaleKeys.mapTimelinePaused;
     return '$state · ${dayLabel(times[index])}';
   }
 }
@@ -108,8 +111,9 @@ class MapTimelineCompact extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    PersonalPreferences.watch(context);
     return Container(
-      padding: const EdgeInsets.fromLTRB(8, 8, 8, 4),
+      padding: EdgeInsets.fromLTRB(8, 8, 8, 4),
       decoration: BoxDecoration(
         color: ColorApp.mapTimelineCompactBg,
         borderRadius: BorderRadius.circular(14),
@@ -117,7 +121,7 @@ class MapTimelineCompact extends StatelessWidget {
       child: Row(
         children: [
           _PlayButton(playing: playing, size: 34, onTap: onTogglePlay),
-          const SizedBox(width: 10),
+          SizedBox(width: 10),
           Expanded(
             child: MapTimelineSlider(
               times: times,
@@ -129,7 +133,7 @@ class MapTimelineCompact extends StatelessWidget {
               compact: true,
             ),
           ),
-          const SizedBox(width: 10),
+          SizedBox(width: 10),
           _TimePill(label: timelineLabel(times, index)),
         ],
       ),
@@ -165,6 +169,7 @@ class MapTimelineSlider extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    PersonalPreferences.watch(context);
     final double knob = compact ? 16 : 18;
     final Duration move = playing ? mapPlayTick : Duration.zero;
     return LayoutBuilder(
@@ -221,7 +226,9 @@ class MapTimelineSlider extends StatelessWidget {
                       width: 3,
                       height: 3,
                       decoration: BoxDecoration(
-                        color: i <= position ? ColorApp.mapAccent : ColorApp.mapTimelineTick,
+                        color: i <= position
+                            ? ColorApp.mapAccent
+                            : ColorApp.mapTimelineTick,
                         shape: BoxShape.circle,
                       ),
                     ),
@@ -239,8 +246,11 @@ class MapTimelineSlider extends StatelessWidget {
                       color: ColorApp.white,
                       shape: BoxShape.circle,
                       border: Border.all(color: ColorApp.mapAccent, width: 3),
-                      boxShadow: const [
-                        BoxShadow(color: ColorApp.mapShadow, blurRadius: 6, offset: Offset(0, 2)),
+                      boxShadow: [
+                        BoxShadow(
+                            color: ColorApp.mapShadow,
+                            blurRadius: 6,
+                            offset: Offset(0, 2)),
                       ],
                     ),
                   ),
@@ -256,14 +266,17 @@ class MapTimelineSlider extends StatelessWidget {
   Widget _buildLabel(int i, double x, double maxWidth) {
     const double w = 48;
     final double left = (x - w / 2).clamp(-4, maxWidth - w + 4);
-    final TextAlign align =
-        i == 0 ? TextAlign.left : (i == times.length - 1 ? TextAlign.right : TextAlign.center);
+    final TextAlign align = i == 0
+        ? TextAlign.left
+        : (i == times.length - 1 ? TextAlign.right : TextAlign.center);
     return Positioned(
       left: i == 0 ? 0 : (i == times.length - 1 ? maxWidth - w : left),
       top: 20,
       width: w,
       child: Text(
-        i == 0 ? LocaleKeys.mapTimelineNow : formatHour(times[i]).replaceFirst(RegExp(r'^0'), ''),
+        i == 0
+            ? LocaleKeys.mapTimelineNow
+            : formatHour(times[i]).replaceFirst(RegExp(r'^0'), ''),
         style: OneUiText.mapTimelineTick,
         textAlign: align,
       ),
@@ -276,18 +289,20 @@ class _PlayButton extends StatelessWidget {
   final double size;
   final VoidCallback onTap;
 
-  const _PlayButton({required this.playing, required this.size, required this.onTap});
+  const _PlayButton(
+      {required this.playing, required this.size, required this.onTap});
 
   @override
   Widget build(BuildContext context) {
+    PersonalPreferences.watch(context);
     return Semantics(
       button: true,
       label: playing ? LocaleKeys.mapTimelinePause : LocaleKeys.mapTimelinePlay,
       child: Material(
         color: ColorApp.mapAccent,
-        shape: const CircleBorder(),
+        shape: CircleBorder(),
         child: InkWell(
-          customBorder: const CircleBorder(),
+          customBorder: CircleBorder(),
           onTap: onTap,
           child: SizedBox(
             width: size,
@@ -311,14 +326,16 @@ class _TimePill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    PersonalPreferences.watch(context);
     return Container(
-      constraints: const BoxConstraints(minWidth: 60),
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+      constraints: BoxConstraints(minWidth: 60),
+      padding: EdgeInsets.symmetric(horizontal: 12, vertical: 6),
       decoration: BoxDecoration(
         color: ColorApp.mapTimelinePill,
         borderRadius: BorderRadius.circular(9999),
       ),
-      child: Text(label, style: OneUiText.mapTimelinePill, textAlign: TextAlign.center),
+      child: Text(label,
+          style: OneUiText.mapTimelinePill, textAlign: TextAlign.center),
     );
   }
 }
@@ -330,6 +347,7 @@ String timelineLabel(List<DateTime> times, int index) =>
 /// "Hôm nay" / "Ngày mai" theo ngày của giờ đang xem.
 String dayLabel(DateTime t) {
   final DateTime now = DateTime.now();
-  final bool today = t.year == now.year && t.month == now.month && t.day == now.day;
+  final bool today =
+      t.year == now.year && t.month == now.month && t.day == now.day;
   return today ? LocaleKeys.mapTimelineToday : LocaleKeys.mapTimelineTomorrow;
 }

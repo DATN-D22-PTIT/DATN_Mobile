@@ -6,10 +6,12 @@ class AccountSectionLabel extends StatelessWidget {
   final String icon;
   final String text;
 
-  const AccountSectionLabel({super.key, required this.icon, required this.text});
+  const AccountSectionLabel(
+      {super.key, required this.icon, required this.text});
 
   @override
   Widget build(BuildContext context) {
+    PersonalPreferences.watch(context);
     return Row(
       children: [
         AppSvgIcon(icon, size: 14, color: ColorApp.accountTextMuted),
@@ -35,6 +37,7 @@ class AccountPrimaryButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    PersonalPreferences.watch(context);
     final bool enabled = onTap != null;
     return Material(
       color: enabled ? ColorApp.accountAccent : ColorApp.accountButtonDisabled,
@@ -69,10 +72,13 @@ class AccountNoteBox extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    PersonalPreferences.watch(context);
     return Container(
       padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
       decoration: BoxDecoration(
-        color: accent ? ColorApp.accountPopupIconBg : ColorApp.accountFieldDisabledBg,
+        color: accent
+            ? ColorApp.accountPopupIconBg
+            : ColorApp.accountFieldDisabledBg,
         borderRadius: BorderRadius.circular(12),
       ),
       child: Row(
@@ -83,7 +89,8 @@ class AccountNoteBox extends StatelessWidget {
             child: AppSvgIcon(
               AppSvgs.info,
               size: 16,
-              color: accent ? ColorApp.accountAccent : ColorApp.accountTextMuted,
+              color:
+                  accent ? ColorApp.accountAccent : ColorApp.accountTextMuted,
             ),
           ),
           const SizedBox(width: 10),
@@ -107,10 +114,12 @@ class AccountFormError extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    PersonalPreferences.watch(context);
     if (message == null || message!.isEmpty) return const SizedBox.shrink();
     return Padding(
       padding: const EdgeInsets.only(bottom: 12),
-      child: Text(message!, style: OneUiText.accountFormError, textAlign: TextAlign.center),
+      child: Text(message!,
+          style: OneUiText.accountFormError, textAlign: TextAlign.center),
     );
   }
 }
@@ -124,6 +133,7 @@ class AccountBottomLine extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    PersonalPreferences.watch(context);
     return SizedBox(height: 44, child: Center(child: child));
   }
 }

@@ -17,12 +17,17 @@ class AuthBackground extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    PersonalPreferences.watch(context);
     return DecoratedBox(
       decoration: const BoxDecoration(
         gradient: LinearGradient(
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
-          colors: [ColorApp.authBgTop, ColorApp.authBgMid, ColorApp.authBgBottom],
+          colors: [
+            ColorApp.authBgTop,
+            ColorApp.authBgMid,
+            ColorApp.authBgBottom
+          ],
         ),
       ),
       child: Stack(
@@ -53,6 +58,7 @@ class _Circle extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    PersonalPreferences.watch(context);
     return Container(
       width: size,
       height: size,

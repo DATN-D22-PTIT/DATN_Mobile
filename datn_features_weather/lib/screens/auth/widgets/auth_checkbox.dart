@@ -15,6 +15,7 @@ class AuthCheckbox extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    PersonalPreferences.watch(context);
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
       onTap: () => onChanged(!value),
@@ -28,10 +29,13 @@ class AuthCheckbox extends StatelessWidget {
             decoration: BoxDecoration(
               color: value ? ColorApp.authAccent : ColorApp.white,
               borderRadius: BorderRadius.circular(6),
-              border: value ? null : Border.all(color: ColorApp.authBorder, width: 1.5),
+              border: value
+                  ? null
+                  : Border.all(color: ColorApp.authBorder, width: 1.5),
             ),
             child: value
-                ? const AppSvgIcon(AppSvgs.check, size: 14, color: ColorApp.white)
+                ? const AppSvgIcon(AppSvgs.check,
+                    size: 14, color: ColorApp.white)
                 : null,
           ),
           const SizedBox(width: 8),

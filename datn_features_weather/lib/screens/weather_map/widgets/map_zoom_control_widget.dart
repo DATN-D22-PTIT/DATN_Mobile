@@ -13,6 +13,7 @@ class MapZoomControlWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    PersonalPreferences.watch(context);
     return Container(
       width: 44,
       decoration: BoxDecoration(

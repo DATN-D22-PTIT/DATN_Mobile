@@ -64,7 +64,7 @@ class HourlyItemModel {
       precipitationProbability:
           (json['precipitationProbability'] as num?)?.toDouble(),
       condition: ConditionModel.fromJson(
-        json['condition'] as Map<String, dynamic>? ?? const {},
+        json['condition'] as Map<String, dynamic>? ?? {},
       ),
       isCurrent: json['isCurrent'] as bool? ?? false,
       isDay: json['isDay'] as bool? ?? true,
@@ -84,16 +84,15 @@ class HourlyForecastModel {
   });
 
   factory HourlyForecastModel.fromJson(Map<String, dynamic> json) {
-    final rawItems = json['items'] as List? ?? const [];
-    final meta = json['meta'] as Map<String, dynamic>? ?? const {};
+    final rawItems = json['items'] as List? ?? [];
+    final meta = json['meta'] as Map<String, dynamic>? ?? {};
     return HourlyForecastModel(
       locationId: json['locationId'] as String? ?? '',
       items: rawItems
           .whereType<Map<String, dynamic>>()
           .map(HourlyItemModel.fromJson)
           .toList(),
-      warnings:
-          (meta['warnings'] as List? ?? const []).whereType<String>().toList(),
+      warnings: (meta['warnings'] as List? ?? []).whereType<String>().toList(),
     );
   }
 }
@@ -127,7 +126,7 @@ class DailyItemModel {
       humidityAvg: (json['humidityAvg'] as num?)?.toDouble(),
       windSpeedAvg: (json['windSpeedAvg'] as num?)?.toDouble(),
       condition: ConditionModel.fromJson(
-        json['condition'] as Map<String, dynamic>? ?? const {},
+        json['condition'] as Map<String, dynamic>? ?? {},
       ),
     );
   }
@@ -145,21 +144,21 @@ class DailyForecastModel {
   });
 
   factory DailyForecastModel.fromJson(Map<String, dynamic> json) {
-    final rawItems = json['items'] as List? ?? const [];
-    final meta = json['meta'] as Map<String, dynamic>? ?? const {};
+    final rawItems = json['items'] as List? ?? [];
+    final meta = json['meta'] as Map<String, dynamic>? ?? {};
     return DailyForecastModel(
       locationId: json['locationId'] as String? ?? '',
       items: rawItems
           .whereType<Map<String, dynamic>>()
           .map(DailyItemModel.fromJson)
           .toList(),
-      warnings:
-          (meta['warnings'] as List? ?? const []).whereType<String>().toList(),
+      warnings: (meta['warnings'] as List? ?? []).whereType<String>().toList(),
     );
   }
 }
 
-IconData weatherIconFor(ConditionModel condition, {bool isDay = true}) {  switch (condition.code) {
+IconData weatherIconFor(ConditionModel condition, {bool isDay = true}) {
+  switch (condition.code) {
     case 'CLEAR':
     case 'MAINLY_CLEAR':
       return isDay ? Icons.wb_sunny : Icons.nightlight_round;
@@ -181,7 +180,9 @@ IconData weatherIconFor(ConditionModel condition, {bool isDay = true}) {  switch
   }
 }
 
-String formatTemp(double? value) => value == null ? '--' : '${value.round()}°';
+String formatTemp(double? value) => value == null
+    ? '--'
+    : '${PersonalPreferences.instance.temperature(value).round()}${PersonalPreferences.instance.temperatureUnit}';
 
 String formatHourLabel(HourlyItemModel item) {
   if (item.isCurrent) return LocaleKeys.now;
@@ -200,7 +201,10 @@ String formatDayLabel(DailyItemModel item, int index) {
 
 String formatWind(double? metersPerSecond) {
   if (metersPerSecond == null) return '--';
-  return (metersPerSecond * 3.6).round().toString();
+  return PersonalPreferences.instance
+      .windFromMs(metersPerSecond)
+      .round()
+      .toString();
 }
 
 String formatHumidity(double? value) =>
@@ -227,7 +231,7 @@ String formatUpdatedAt(DateTime time) {
 }
 
 String formatWindKmh(double? metersPerSecond) =>
-    '${formatWind(metersPerSecond)} km/h';
+    '${formatWind(metersPerSecond)} ${PersonalPreferences.instance.windLabel}';
 
 String formatUvWithLevel(double? value) {
   if (value == null) return '--';
@@ -261,25 +265,25 @@ WeatherPhase weatherPhaseOf(HourlyItemModel? current) {
 List<Color> weatherGradientOf(WeatherPhase phase) {
   switch (phase) {
     case WeatherPhase.dawn:
-      return const [
+      return [
         ColorApp.weatherDawnTop,
         ColorApp.weatherDawnMid,
         ColorApp.weatherDawnBottom,
       ];
     case WeatherPhase.dusk:
-      return const [
+      return [
         ColorApp.weatherDuskTop,
         ColorApp.weatherDuskMid,
         ColorApp.weatherDuskBottom,
       ];
     case WeatherPhase.night:
-      return const [
+      return [
         ColorApp.weatherNightTop,
         ColorApp.weatherNightMid,
         ColorApp.weatherNightBottom,
       ];
     case WeatherPhase.day:
-      return const [
+      return [
         ColorApp.weatherGradientTop,
         ColorApp.weatherGradientMid,
         ColorApp.weatherGradientBottom,
@@ -314,60 +318,60 @@ List<Color> skyGradientOf(WeatherFamily family, bool isDay) {
   switch (family) {
     case WeatherFamily.cloudy:
       return isDay
-          ? const [
+          ? [
               ColorApp.weatherCloudyDayTop,
               ColorApp.weatherCloudyDayMid,
               ColorApp.weatherCloudyDayBottom,
             ]
-          : const [
+          : [
               ColorApp.weatherCloudyNightTop,
               ColorApp.weatherCloudyNightMid,
               ColorApp.weatherCloudyNightBottom,
             ];
     case WeatherFamily.rain:
       return isDay
-          ? const [
+          ? [
               ColorApp.weatherRainDayTop,
               ColorApp.weatherRainDayMid,
               ColorApp.weatherRainDayBottom,
             ]
-          : const [
+          : [
               ColorApp.weatherRainNightTop,
               ColorApp.weatherRainNightMid,
               ColorApp.weatherRainNightBottom,
             ];
     case WeatherFamily.thunder:
       return isDay
-          ? const [
+          ? [
               ColorApp.weatherThunderDayTop,
               ColorApp.weatherThunderDayMid,
               ColorApp.weatherThunderDayBottom,
             ]
-          : const [
+          : [
               ColorApp.weatherThunderNightTop,
               ColorApp.weatherThunderNightMid,
               ColorApp.weatherThunderNightBottom,
             ];
     case WeatherFamily.fog:
       return isDay
-          ? const [
+          ? [
               ColorApp.weatherFogDayTop,
               ColorApp.weatherFogDayMid,
               ColorApp.weatherFogDayBottom,
             ]
-          : const [
+          : [
               ColorApp.weatherFogNightTop,
               ColorApp.weatherFogNightMid,
               ColorApp.weatherFogNightBottom,
             ];
     case WeatherFamily.snow:
       return isDay
-          ? const [
+          ? [
               ColorApp.weatherSnowDayTop,
               ColorApp.weatherSnowDayMid,
               ColorApp.weatherSnowDayBottom,
             ]
-          : const [
+          : [
               ColorApp.weatherSnowNightTop,
               ColorApp.weatherSnowNightMid,
               ColorApp.weatherSnowNightBottom,

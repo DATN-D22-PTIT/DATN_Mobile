@@ -1,439 +1,741 @@
+import '../utils/personal_preferences.dart';
+
 class LocaleKeys {
   LocaleKeys._();
 
   // Chung
-  static const String appName = 'Dự báo thời tiết';
-  static const String notification = 'Thông báo';
-  static const String commonError = 'Đã xảy ra lỗi, vui lòng thử lại.';
-  static const String noData = 'Không có dữ liệu';
-  static const String retry = 'Thử lại';
-  static const String loading = 'Đang tải...';
-  static const String comingSoon = 'Tính năng đang được phát triển.';
+  static String get appName =>
+      PersonalPreferences.instance.text("Dự báo thời tiết", "Weather forecast");
+  static String get notification =>
+      PersonalPreferences.instance.text("Thông báo", "Notifications");
+  static String get commonError => PersonalPreferences.instance.text(
+      "Đã xảy ra lỗi, vui lòng thử lại.",
+      "Something went wrong. Please try again.");
+  static String get noData =>
+      PersonalPreferences.instance.text("Không có dữ liệu", "No data");
+  static String get retry =>
+      PersonalPreferences.instance.text("Thử lại", "Retry");
+  static String get loading =>
+      PersonalPreferences.instance.text("Đang tải...", "Loading...");
+  static String get comingSoon => PersonalPreferences.instance.text(
+      "Tính năng đang được phát triển.", "This feature is under development.");
 
   // Vị trí
-  static const String noDataWeather = 'Không có dữ liệu thời tiết';
-  static const String locationPermissionDenied =
-      'Ứng dụng cần quyền truy cập vị trí để dự báo thời tiết.';
-  static const String locationServiceDisabled =
-      'Vui lòng bật dịch vụ định vị trên thiết bị.';
-  static const String locationFailed = 'Không xác định được vị trí của bạn.';
+  static String get noDataWeather => PersonalPreferences.instance
+      .text("Không có dữ liệu thời tiết", "No weather data");
+  static String get locationPermissionDenied =>
+      PersonalPreferences.instance.text(
+          "Ứng dụng cần quyền truy cập vị trí để dự báo thời tiết.",
+          "Allow location access to see your local weather forecast.");
+  static String get locationServiceDisabled =>
+      PersonalPreferences.instance.text(
+          "Vui lòng bật dịch vụ định vị trên thiết bị.",
+          "Please enable location services on your device.");
+  static String get locationFailed => PersonalPreferences.instance.text(
+      "Không xác định được vị trí của bạn.",
+      "Could not determine your location.");
 
   // Dự báo
-  static const String now = 'Bây giờ';
-  static const String hourlyTitle = 'DỰ BÁO THEO GIỜ';
-  static const String hourlyDetailTitle = 'Dự báo theo giờ';
-  static const String hourlyChartTitle = 'Nhiệt độ theo giờ';
-  static const String highLabel = 'Cao';
-  static const String lowLabel = 'Thấp';
-  static const String dailyDetailTitle = 'Dự báo 7 ngày';
-  static const String dailyColumnDay = 'Ngày';
-  static const String dailyColumnTemp = 'Nhiệt độ';
-  static const String highlightTitle = 'CHỈ SỐ NỔI BẬT';
-  static const String updatedAt = 'Cập nhật';
-  static const String uvLevelLow = 'Thấp';
-  static const String uvLevelModerate = 'TB';
-  static const String uvLevelHigh = 'Cao';
-  static const String uvLevelVeryHigh = 'Rất cao';
-  static const String uvLevelExtreme = 'Cực cao';
-  static const String dailyTitle = 'DỰ BÁO 7 NGÀY';
-  static const String today = 'Hôm nay';
-  static const String metricUv = 'UV';
-  static const String metricWind = 'Gió';
-  static const String metricHumidity = 'Độ ẩm';
-  static const String metricPressure = 'Áp suất';
+  static String get now => PersonalPreferences.instance.text("Bây giờ", "Now");
+  static String get hourlyTitle =>
+      PersonalPreferences.instance.text("DỰ BÁO THEO GIỜ", "HOURLY FORECAST");
+  static String get hourlyDetailTitle =>
+      PersonalPreferences.instance.text("Dự báo theo giờ", "Hourly forecast");
+  static String get hourlyChartTitle => PersonalPreferences.instance
+      .text("Nhiệt độ theo giờ", "Hourly temperature");
+  static String get highLabel =>
+      PersonalPreferences.instance.text("Cao", "High");
+  static String get lowLabel =>
+      PersonalPreferences.instance.text("Thấp", "Low");
+  static String get dailyDetailTitle =>
+      PersonalPreferences.instance.text("Dự báo 7 ngày", "7-day forecast");
+  static String get dailyColumnDay =>
+      PersonalPreferences.instance.text("Ngày", "Day");
+  static String get dailyColumnTemp =>
+      PersonalPreferences.instance.text("Nhiệt độ", "Temperature");
+  static String get highlightTitle =>
+      PersonalPreferences.instance.text("CHỈ SỐ NỔI BẬT", "HIGHLIGHTS");
+  static String get updatedAt =>
+      PersonalPreferences.instance.text("Cập nhật", "Updated");
+  static String get uvLevelLow =>
+      PersonalPreferences.instance.text("Thấp", "Low");
+  static String get uvLevelModerate =>
+      PersonalPreferences.instance.text("TB", "NW");
+  static String get uvLevelHigh =>
+      PersonalPreferences.instance.text("Cao", "High");
+  static String get uvLevelVeryHigh =>
+      PersonalPreferences.instance.text("Rất cao", "Very high");
+  static String get uvLevelExtreme =>
+      PersonalPreferences.instance.text("Cực cao", "Extreme");
+  static String get dailyTitle =>
+      PersonalPreferences.instance.text("DỰ BÁO 7 NGÀY", "7-DAY FORECAST");
+  static String get today =>
+      PersonalPreferences.instance.text("Hôm nay", "Today");
+  static String get metricUv => PersonalPreferences.instance.text("UV", "UV");
+  static String get metricWind =>
+      PersonalPreferences.instance.text("Gió", "Wind");
+  static String get metricHumidity =>
+      PersonalPreferences.instance.text("Độ ẩm", "Humidity");
+  static String get metricPressure =>
+      PersonalPreferences.instance.text("Áp suất", "Pressure");
 
-  static const List<String> weekdays = [
-    'Thứ Hai',
-    'Thứ Ba',
-    'Thứ Tư',
-    'Thứ Năm',
-    'Thứ Sáu',
-    'Thứ Bảy',
-    'Chủ Nhật',
-  ];
+  static List<String> get weekdays => [
+        PersonalPreferences.instance.text("Thứ Hai", "Monday"),
+        PersonalPreferences.instance.text("Thứ Ba", "Tuesday"),
+        PersonalPreferences.instance.text("Thứ Tư", "Wednesday"),
+        PersonalPreferences.instance.text("Thứ Năm", "Thursday"),
+        PersonalPreferences.instance.text("Thứ Sáu", "Friday"),
+        PersonalPreferences.instance.text("Thứ Bảy", "Saturday"),
+        PersonalPreferences.instance.text("Chủ Nhật", "Sunday"),
+      ];
 
   // Bottom navigation
-  static const String tabMap = 'Bản đồ';
-  static const String tabForecast = 'Dự báo';
-  static const String tabData = 'Dữ liệu';
-  static const String tabAccount = 'Tài khoản';
+  static String get tabMap =>
+      PersonalPreferences.instance.text("Bản đồ", "Map");
+  static String get tabForecast =>
+      PersonalPreferences.instance.text("Dự báo", "Forecast");
+  static String get tabData =>
+      PersonalPreferences.instance.text("Dữ liệu", "Data");
+  static String get tabAccount =>
+      PersonalPreferences.instance.text("Tài khoản", "Account");
 
   // Bản đồ thời tiết
-  static const String mapTitle = 'Bản đồ thời tiết';
-  static const String mapSearchHint = 'Tìm tỉnh, phường/xã...';
-  static const String mapSearchEmpty =
-      'Không tìm thấy - nhấn Enter để tìm rộng hơn';
-  static const String mapLayerTemp = 'Nhiệt độ';
-  static const String mapLayerCloud = 'Mây';
-  static const String mapLayerWind = 'Gió';
-  static const String mapLayerRain = 'Lượng mưa';
-  static const String mapMetricTemp = 'Nhiệt độ';
-  static const String mapMetricHumidity = 'Độ ẩm';
-  static const String mapMetricWind = 'Gió';
-  static const String mapMetricUv = 'Chỉ số UV';
-  static const String mapMetricPressure = 'Áp suất';
-  static const String mapMetricRain = 'Lượng mưa';
-  static const String mapFeelsLike = 'Cảm giác như';
-  static const String mapDataAt = 'Dữ liệu';
-  static const String mapSource = 'Nguồn';
-  static const String mapForecastAt = 'Dự báo';
-  static const String mapTimelineTitle = 'Dự báo 12 giờ';
-  static const String mapTimelineHint = 'Bấm ▶ để xem 12 giờ tới';
-  static const String mapTimelinePlaying = 'Đang phát';
-  static const String mapTimelinePaused = 'Đang dừng';
-  static const String mapTimelineNow = 'Bây giờ';
-  static const String mapTimelineToday = 'Hôm nay';
-  static const String mapTimelineTomorrow = 'Ngày mai';
-  static const String mapTimelinePlay = 'Phát dự báo 12 giờ tới';
-  static const String mapTimelinePause = 'Tạm dừng';
-  static const String mapDefaultSource = 'Open-Meteo';
-  static const String mapSelectedPlace = 'Vị trí đã chọn';
-  static const String mapMyLocation = 'Vị trí của tôi';
-  static const String mapLocating = 'Đang lấy thông tin vị trí...';
-  static const String mapOutsideVietnam = 'Vị trí nằm ngoài lãnh thổ Việt Nam.';
-  static const String mapNoPlaceData =
-      'Chưa có số liệu thời tiết tại điểm này.';
-  static const String mapApproximate =
-      'Không kết nối được máy chủ, đang hiển thị thông tin gần đúng theo ranh giới tỉnh.';
-  static const String mapBoundaryError =
-      'Không tải được ranh giới tỉnh/thành. Vui lòng thử lại.';
-  static const String mapZoneHoangSa = 'Đặc khu Hoàng Sa, TP. Đà Nẵng';
-  static const String mapIslandHoangSa = 'Quần đảo Hoàng Sa';
-  static const String mapIslandTruongSa = 'Quần đảo Trường Sa';
-  static const String mapSovereigntyHoangSa = 'Quần đảo Hoàng Sa (TP. Đà Nẵng)';
-  static const String mapSovereigntyTruongSa =
-      'Quần đảo Trường Sa (tỉnh Khánh Hòa)';
-  static const String mapSovereigntyEastSea = 'Biển Đông';
-  static const String mapZoneTruongSa = 'Đặc khu Trường Sa, tỉnh Khánh Hòa';
-  static const String mapSearchGroupProvince = 'Tỉnh/thành';
-  static const String mapSearchGroupCommune = 'Xã/phường';
-  static const String mapSearchGroupLandmark = 'Địa danh';
-  static const String mapSearchGroupPoi = 'Địa điểm';
-  static const String mapSearchGroupAddress = 'Địa chỉ';
+  static String get mapTitle =>
+      PersonalPreferences.instance.text("Bản đồ thời tiết", "Weather map");
+  static String get mapSearchHint => PersonalPreferences.instance
+      .text("Tìm tỉnh, phường/xã...", "Search province, ward/commune...");
+  static String get mapSearchEmpty => PersonalPreferences.instance.text(
+      "Không tìm thấy - nhấn Enter để tìm rộng hơn",
+      "No results - press Enter for a wider search");
+  static String get mapLayerTemp =>
+      PersonalPreferences.instance.text("Nhiệt độ", "Temperature");
+  static String get mapLayerCloud =>
+      PersonalPreferences.instance.text("Mây", "Clouds");
+  static String get mapLayerWind =>
+      PersonalPreferences.instance.text("Gió", "Wind");
+  static String get mapLayerRain =>
+      PersonalPreferences.instance.text("Lượng mưa", "Rainfall");
+  static String get mapMetricTemp =>
+      PersonalPreferences.instance.text("Nhiệt độ", "Temperature");
+  static String get mapMetricHumidity =>
+      PersonalPreferences.instance.text("Độ ẩm", "Humidity");
+  static String get mapMetricWind =>
+      PersonalPreferences.instance.text("Gió", "Wind");
+  static String get mapMetricUv =>
+      PersonalPreferences.instance.text("Chỉ số UV", "UV index");
+  static String get mapMetricPressure =>
+      PersonalPreferences.instance.text("Áp suất", "Pressure");
+  static String get mapMetricRain =>
+      PersonalPreferences.instance.text("Lượng mưa", "Rainfall");
+  static String get mapFeelsLike =>
+      PersonalPreferences.instance.text("Cảm giác như", "Feels like");
+  static String get mapDataAt =>
+      PersonalPreferences.instance.text("Dữ liệu", "Data");
+  static String get mapSource =>
+      PersonalPreferences.instance.text("Nguồn", "Source");
+  static String get mapForecastAt =>
+      PersonalPreferences.instance.text("Dự báo", "Forecast");
+  static String get mapTimelineTitle =>
+      PersonalPreferences.instance.text("Dự báo 12 giờ", "12-hour forecast");
+  static String get mapTimelineHint => PersonalPreferences.instance
+      .text("Bấm ▶ để xem 12 giờ tới", "Tap ▶ to see the next 12 hours");
+  static String get mapTimelinePlaying =>
+      PersonalPreferences.instance.text("Đang phát", "Playing");
+  static String get mapTimelinePaused =>
+      PersonalPreferences.instance.text("Đang dừng", "Paused");
+  static String get mapTimelineNow =>
+      PersonalPreferences.instance.text("Bây giờ", "Now");
+  static String get mapTimelineToday =>
+      PersonalPreferences.instance.text("Hôm nay", "Today");
+  static String get mapTimelineTomorrow =>
+      PersonalPreferences.instance.text("Ngày mai", "Tomorrow");
+  static String get mapTimelinePlay => PersonalPreferences.instance
+      .text("Phát dự báo 12 giờ tới", "Play the next 12 hours");
+  static String get mapTimelinePause =>
+      PersonalPreferences.instance.text("Tạm dừng", "Paused");
+  static String get mapDefaultSource =>
+      PersonalPreferences.instance.text("Open-Meteo", "Open-Meteo");
+  static String get mapSelectedPlace =>
+      PersonalPreferences.instance.text("Vị trí đã chọn", "Selected location");
+  static String get mapMyLocation =>
+      PersonalPreferences.instance.text("Vị trí của tôi", "My location");
+  static String get mapLocating => PersonalPreferences.instance
+      .text("Đang lấy thông tin vị trí...", "Getting location details...");
+  static String get mapOutsideVietnam => PersonalPreferences.instance.text(
+      "Vị trí nằm ngoài lãnh thổ Việt Nam.",
+      "This location is outside Vietnam's territory.");
+  static String get mapNoPlaceData => PersonalPreferences.instance.text(
+      "Chưa có số liệu thời tiết tại điểm này.",
+      "No weather data at this point yet.");
+  static String get mapApproximate => PersonalPreferences.instance.text(
+      "Không kết nối được máy chủ, đang hiển thị thông tin gần đúng theo ranh giới tỉnh.",
+      "Can't reach the server, showing approximate info based on province boundaries.");
+  static String get mapBoundaryError => PersonalPreferences.instance.text(
+      "Không tải được ranh giới tỉnh/thành. Vui lòng thử lại.",
+      "Could not load province boundaries. Please try again.");
+  static String get mapZoneHoangSa => PersonalPreferences.instance.text(
+      "Đặc khu Hoàng Sa, TP. Đà Nẵng", "Hoàng Sa Special Zone, Đà Nẵng City");
+  static String get mapIslandHoangSa => PersonalPreferences.instance
+      .text("Quần đảo Hoàng Sa", "Hoang Sa Islands");
+  static String get mapIslandTruongSa => PersonalPreferences.instance
+      .text("Quần đảo Trường Sa", "Truong Sa Islands");
+  static String get mapSovereigntyHoangSa => PersonalPreferences.instance.text(
+      "Quần đảo Hoàng Sa (TP. Đà Nẵng)", "Hoàng Sa Archipelago (Đà Nẵng City)");
+  static String get mapSovereigntyTruongSa => PersonalPreferences.instance.text(
+      "Quần đảo Trường Sa (tỉnh Khánh Hòa)",
+      "Trường Sa Archipelago (Khánh Hòa Province)");
+  static String get mapSovereigntyEastSea =>
+      PersonalPreferences.instance.text("Biển Đông", "East Sea");
+  static String get mapZoneTruongSa => PersonalPreferences.instance.text(
+      "Đặc khu Trường Sa, tỉnh Khánh Hòa",
+      "Trường Sa Special Zone, Khánh Hòa Province");
+  static String get mapSearchGroupProvince =>
+      PersonalPreferences.instance.text("Tỉnh/thành", "Province/city");
+  static String get mapSearchGroupCommune =>
+      PersonalPreferences.instance.text("Xã/phường", "Communes/wards");
+  static String get mapSearchGroupLandmark =>
+      PersonalPreferences.instance.text("Địa danh", "Landmarks");
+  static String get mapSearchGroupPoi =>
+      PersonalPreferences.instance.text("Địa điểm", "Places");
+  static String get mapSearchGroupAddress =>
+      PersonalPreferences.instance.text("Địa chỉ", "Addresses");
 
   // Mô phỏng What-if trên bản đồ
-  static const String mapSimulate = 'Mô phỏng';
-  static const String mapSimulationHint =
-      'Chế độ mô phỏng · Chạm vào ô để sửa số liệu';
-  static const String mapSimulationReset = 'Khôi phục gốc';
-  static const String mapSimulationCancel = 'Hủy';
-  static const String mapSimulationStart = 'Bắt đầu';
-  static const String mapSimulationBase = 'gốc';
-  static const String mapSimulationBaseTitle = 'Gốc';
-  static const String mapSimulationVsBase = 'so với gốc';
-  static const String mapSimulationRestore = 'Về gốc';
-  static const String mapSimulationDone = 'Xong';
-  static const String mapSimulationRangeFrom = 'Nhập giá trị từ';
-  static const String mapSimulationRangeTo = 'đến';
-  static const String mapSimulationSuggest = 'Cộng / trừ nhanh';
-  static const String mapUnitCelsius = '°C';
-  static const String mapUnitPercent = '%';
-  static const String mapUnitKmh = 'km/h';
-  static const String mapUnitHpa = 'hPa';
-  static const String mapUnitMm = 'mm';
+  static String get mapSimulate =>
+      PersonalPreferences.instance.text("Mô phỏng", "Simulation");
+  static String get mapSimulationHint => PersonalPreferences.instance.text(
+      "Chế độ mô phỏng · Chạm vào ô để sửa số liệu",
+      "Simulation mode · Tap a cell to edit values");
+  static String get mapSimulationReset =>
+      PersonalPreferences.instance.text("Khôi phục gốc", "Restore original");
+  static String get mapSimulationCancel =>
+      PersonalPreferences.instance.text("Hủy", "Cancel");
+  static String get mapSimulationStart =>
+      PersonalPreferences.instance.text("Bắt đầu", "Start");
+  static String get mapSimulationBase =>
+      PersonalPreferences.instance.text("gốc", "original");
+  static String get mapSimulationBaseTitle =>
+      PersonalPreferences.instance.text("Gốc", "Baseline");
+  static String get mapSimulationVsBase =>
+      PersonalPreferences.instance.text("so với gốc", "compared with original");
+  static String get mapSimulationRestore =>
+      PersonalPreferences.instance.text("Về gốc", "Restore");
+  static String get mapSimulationDone =>
+      PersonalPreferences.instance.text("Xong", "Xong");
+  static String get mapSimulationRangeFrom => PersonalPreferences.instance
+      .text("Nhập giá trị từ", "Enter a value from");
+  static String get mapSimulationRangeTo =>
+      PersonalPreferences.instance.text("đến", "to");
+  static String get mapSimulationSuggest =>
+      PersonalPreferences.instance.text("Cộng / trừ nhanh", "Quick adjustment");
+  static String get mapUnitCelsius =>
+      PersonalPreferences.instance.text("°C", "°C");
+  static String get mapUnitPercent =>
+      PersonalPreferences.instance.text("%", "%");
+  static String get mapUnitKmh =>
+      PersonalPreferences.instance.text("km/h", "km/h");
+  static String get mapUnitHpa =>
+      PersonalPreferences.instance.text("hPa", "hPa");
+  static String get mapUnitMm => PersonalPreferences.instance.text("mm", "mm");
 
   /// Hướng gió viết tắt theo 8 hướng (bắt đầu từ Bắc, theo chiều kim đồng hồ).
-  static const List<String> windDirectionsShort = [
-    'B',
-    'ĐB',
-    'Đ',
-    'ĐN',
-    'N',
-    'TN',
-    'T',
-    'TB',
-  ];
+  static List<String> get windDirectionsShort => [
+        PersonalPreferences.instance.text("B", "N"),
+        PersonalPreferences.instance.text("ĐB", "NE"),
+        PersonalPreferences.instance.text("Đ", "E"),
+        PersonalPreferences.instance.text("ĐN", "SE"),
+        PersonalPreferences.instance.text("N", "S"),
+        'TN',
+        PersonalPreferences.instance.text("T", "W"),
+        'TB',
+      ];
 
-  static const String wmoClearDay = 'Nắng';
-  static const String wmoUnknown = 'Không rõ';
-  static const Map<int, String> wmo = {
-    0: 'Trời quang',
-    1: 'Ít mây',
-    2: 'Có mây rải rác',
-    3: 'Nhiều mây',
-    45: 'Sương mù',
-    48: 'Sương mù đóng băng',
-    51: 'Mưa phùn nhẹ',
-    53: 'Mưa phùn',
-    55: 'Mưa phùn dày',
-    56: 'Mưa phùn lạnh',
-    57: 'Mưa phùn lạnh dày',
-    61: 'Mưa nhỏ',
-    63: 'Mưa vừa',
-    65: 'Mưa to',
-    66: 'Mưa lạnh',
-    67: 'Mưa lạnh to',
-    71: 'Tuyết nhẹ',
-    73: 'Tuyết',
-    75: 'Tuyết dày',
-    77: 'Mưa tuyết',
-    80: 'Mưa rào nhẹ',
-    81: 'Mưa rào',
-    82: 'Mưa rào rất to',
-    85: 'Mưa tuyết nhẹ',
-    86: 'Mưa tuyết to',
-    95: 'Dông',
-    96: 'Dông kèm mưa đá',
-    99: 'Dông kèm mưa đá lớn',
-  };
+  static String get wmoClearDay =>
+      PersonalPreferences.instance.text("Nắng", "Sunny");
+  static String get wmoUnknown =>
+      PersonalPreferences.instance.text("Không rõ", "Unknown");
+  static Map<int, String> get wmo => {
+        0: PersonalPreferences.instance.text("Trời quang", "Clear"),
+        1: PersonalPreferences.instance.text("Ít mây", "Mostly clear"),
+        2: PersonalPreferences.instance.text("Có mây rải rác", "Partly cloudy"),
+        3: PersonalPreferences.instance.text("Nhiều mây", "Cloudy"),
+        45: PersonalPreferences.instance.text("Sương mù", "Fog"),
+        48: PersonalPreferences.instance
+            .text("Sương mù đóng băng", "Freezing fog"),
+        51: PersonalPreferences.instance.text("Mưa phùn nhẹ", "Light drizzle"),
+        53: PersonalPreferences.instance.text("Mưa phùn", "Drizzle"),
+        55: PersonalPreferences.instance.text("Mưa phùn dày", "Heavy drizzle"),
+        56: PersonalPreferences.instance
+            .text("Mưa phùn lạnh", "Freezing drizzle"),
+        57: PersonalPreferences.instance
+            .text("Mưa phùn lạnh dày", "Heavy freezing drizzle"),
+        61: PersonalPreferences.instance.text("Mưa nhỏ", "Light rain"),
+        63: PersonalPreferences.instance.text("Mưa vừa", "Moderate rain"),
+        65: PersonalPreferences.instance.text("Mưa to", "Heavy rain"),
+        66: PersonalPreferences.instance.text("Mưa lạnh", "Freezing rain"),
+        67: PersonalPreferences.instance
+            .text("Mưa lạnh to", "Heavy freezing rain"),
+        71: PersonalPreferences.instance.text("Tuyết nhẹ", "Light snow"),
+        73: PersonalPreferences.instance.text("Tuyết", "Snow"),
+        75: PersonalPreferences.instance.text("Tuyết dày", "Heavy snow"),
+        77: PersonalPreferences.instance.text("Mưa tuyết", "Snow grains"),
+        80: PersonalPreferences.instance.text("Mưa rào nhẹ", "Light showers"),
+        81: PersonalPreferences.instance.text("Mưa rào", "Showers"),
+        82: PersonalPreferences.instance
+            .text("Mưa rào rất to", "Violent showers"),
+        85: PersonalPreferences.instance
+            .text("Mưa tuyết nhẹ", "Light snow showers"),
+        86: PersonalPreferences.instance
+            .text("Mưa tuyết to", "Heavy snow showers"),
+        95: PersonalPreferences.instance.text("Dông", "Thunderstorm"),
+        96: PersonalPreferences.instance
+            .text("Dông kèm mưa đá", "Thunderstorm with hail"),
+        99: PersonalPreferences.instance
+            .text("Dông kèm mưa đá lớn", "Thunderstorm with heavy hail"),
+      };
 
   // Màn Tài khoản
-  static const String accountTitle = 'Tài khoản';
-  static const String accountRole = 'Vai trò';
-  static const String accountStatus = 'Trạng thái';
-  static const String accountStatusActive = 'Hoạt động';
-  static const String accountStatusLocked = 'Bị khóa';
-  static const String accountRoleAdmin = 'Quản trị viên';
-  static const String accountRoleResearcher = 'Nhà nghiên cứu';
-  static const String accountRoleUser = 'Người dùng';
-  static const String accountRoleAdminShort = 'Quản trị';
-  static const String accountRoleResearcherShort = 'Nghiên cứu';
-  static const String accountGuestName = 'Khách';
-  static const String accountGuestEmail = 'Chưa đăng nhập';
-  static const String accountGuestStatus = 'Chưa đăng nhập';
-  static const String accountNoEmail = 'Chưa có email';
-  static const String accountMenuProfile = 'Thông tin cá nhân';
-  static const String accountMenuProfileDesc = 'Họ tên, email, ảnh đại diện';
-  static const String accountMenuPassword = 'Đổi mật khẩu';
-  static const String accountMenuPasswordDesc = 'Bảo mật tài khoản';
-  static const String accountMenuHistory = 'Lịch sử hoạt động';
-  static const String accountMenuHistoryDesc = 'Hoạt động gần đây';
-  static const String accountMenuLogout = 'Đăng xuất';
-  static const String accountLoginTitle = 'Bạn chưa đăng nhập';
-  static const String accountLoginDesc =
-      'Đăng nhập để xem hồ sơ, đồng bộ dữ liệu và nhận thông báo thời tiết cá nhân hóa.';
-  static const String accountLoginButton = 'Đăng nhập';
-  static const String accountLoginLater = 'Để sau';
-  static const String accountLoadError = 'Không tải được thông tin tài khoản.';
+  static String get accountTitle =>
+      PersonalPreferences.instance.text("Tài khoản", "Account");
+  static String get accountRole =>
+      PersonalPreferences.instance.text("Vai trò", "Roles");
+  static String get accountStatus =>
+      PersonalPreferences.instance.text("Trạng thái", "Status");
+  static String get accountStatusActive =>
+      PersonalPreferences.instance.text("Hoạt động", "Active");
+  static String get accountStatusLocked =>
+      PersonalPreferences.instance.text("Bị khóa", "Locked");
+  static String get accountRoleAdmin =>
+      PersonalPreferences.instance.text("Quản trị viên", "Administrator");
+  static String get accountRoleResearcher =>
+      PersonalPreferences.instance.text("Nhà nghiên cứu", "Researcher");
+  static String get accountRoleUser =>
+      PersonalPreferences.instance.text("Người dùng", "User");
+  static String get accountRoleAdminShort =>
+      PersonalPreferences.instance.text("Quản trị", "Administration");
+  static String get accountRoleResearcherShort =>
+      PersonalPreferences.instance.text("Nghiên cứu", "Research");
+  static String get accountGuestName =>
+      PersonalPreferences.instance.text("Khách", "Guest");
+  static String get accountGuestEmail =>
+      PersonalPreferences.instance.text("Chưa đăng nhập", "Never signed in");
+  static String get accountGuestStatus =>
+      PersonalPreferences.instance.text("Chưa đăng nhập", "Never signed in");
+  static String get accountNoEmail =>
+      PersonalPreferences.instance.text("Chưa có email", "No email");
+  static String get accountMenuProfile => PersonalPreferences.instance
+      .text("Thông tin cá nhân", "Personal information");
+  static String get accountMenuProfileDesc => PersonalPreferences.instance
+      .text("Họ tên, email, ảnh đại diện", "Name, email, profile photo");
+  static String get accountMenuPassword =>
+      PersonalPreferences.instance.text("Đổi mật khẩu", "Change password");
+  static String get accountMenuPasswordDesc => PersonalPreferences.instance
+      .text("Bảo mật tài khoản", "Account security");
+  static String get accountMenuHistory => PersonalPreferences.instance
+      .text("Lịch sử hoạt động", "Activity history");
+  static String get accountMenuHistoryDesc =>
+      PersonalPreferences.instance.text("Hoạt động gần đây", "Recent activity");
+  static String get accountMenuLogout =>
+      PersonalPreferences.instance.text("Đăng xuất", "Sign out");
+  static String get accountLoginTitle => PersonalPreferences.instance
+      .text("Bạn chưa đăng nhập", "You are not signed in");
+  static String get accountLoginDesc => PersonalPreferences.instance.text(
+      "Đăng nhập để xem hồ sơ, đồng bộ dữ liệu và nhận thông báo thời tiết cá nhân hóa.",
+      "Sign in to view your profile, sync data and receive personalized weather notifications.");
+  static String get accountLoginButton =>
+      PersonalPreferences.instance.text("Đăng nhập", "Sign in");
+  static String get accountLoginLater =>
+      PersonalPreferences.instance.text("Để sau", "Later");
+  static String get accountLoadError => PersonalPreferences.instance.text(
+      "Không tải được thông tin tài khoản.",
+      "Could not load account information.");
 
   // Màn con Tài khoản: dùng chung
-  static const String accountSave = 'Lưu thay đổi';
-  static const String accountCancelChanges = 'Hủy thay đổi';
-  static const String accountClose = 'Đóng';
-  static const String accountYes = 'Có';
-  static const String accountNo = 'Không';
+  static String get accountSave =>
+      PersonalPreferences.instance.text("Lưu thay đổi", "Save changes");
+  static String get accountCancelChanges =>
+      PersonalPreferences.instance.text("Hủy thay đổi", "Discard changes");
+  static String get accountClose =>
+      PersonalPreferences.instance.text("Đóng", "Close");
+  static String get accountYes =>
+      PersonalPreferences.instance.text("Có", "Yes");
+  static String get accountNo =>
+      PersonalPreferences.instance.text("Không", "None");
 
   // Thông tin cá nhân (UC6.1)
-  static const String accountProfileTitle = 'Thông tin cá nhân';
-  static const String accountProfileSubtitle =
-      'Họ tên, số điện thoại, đơn vị công tác';
-  static const String accountJoinedPrefix = 'Tham gia ';
-  static const String accountSectionProfile = 'THÔNG TIN CÁ NHÂN';
-  static const String accountFullName = 'Họ và tên';
-  static const String accountFullNameHint = 'Nhập họ và tên';
-  static const String accountEmail = 'Email';
-  static const String accountPhone = 'Số điện thoại';
-  static const String accountPhoneHint = '0912 345 678';
-  static const String accountOrganization = 'Đơn vị công tác';
-  static const String accountOrganizationHint =
-      'Trung tâm Dự báo KTTV Quốc gia';
-  static const String accountSectionRoles = 'VAI TRÒ HỆ THỐNG';
-  static const String accountRolesHint =
-      'Vai trò do quản trị viên cấp, liên hệ quản trị viên nếu cần thay đổi.';
-  static const String accountProfileSaved = 'Đã lưu thông tin cá nhân';
-  static const String accountFullNameRequired = 'Vui lòng nhập họ tên';
-  static const String accountFullNameTooLong = 'Họ tên tối đa 150 ký tự';
-  static const String accountPhoneInvalid = 'Số điện thoại không hợp lệ';
-  static const String accountOrganizationTooLong =
-      'Đơn vị công tác tối đa 255 ký tự';
+  static String get accountProfileTitle => PersonalPreferences.instance
+      .text("Thông tin cá nhân", "Personal information");
+  static String get accountProfileSubtitle => PersonalPreferences.instance.text(
+      "Họ tên, số điện thoại, đơn vị công tác",
+      "Name, phone number, organization");
+  static String get accountJoinedPrefix =>
+      PersonalPreferences.instance.text("Tham gia ", "Tham gia ");
+  static String get accountSectionProfile => PersonalPreferences.instance
+      .text("THÔNG TIN CÁ NHÂN", "PERSONAL INFORMATION");
+  static String get accountFullName =>
+      PersonalPreferences.instance.text("Họ và tên", "Full name");
+  static String get accountFullNameHint => PersonalPreferences.instance
+      .text("Nhập họ và tên", "Enter your full name");
+  static String get accountEmail =>
+      PersonalPreferences.instance.text("Email", "Email");
+  static String get accountPhone =>
+      PersonalPreferences.instance.text("Số điện thoại", "Phone number");
+  static String get accountPhoneHint =>
+      PersonalPreferences.instance.text("0912 345 678", "0912 345 678");
+  static String get accountOrganization =>
+      PersonalPreferences.instance.text("Đơn vị công tác", "Organization");
+  static String get accountOrganizationHint =>
+      PersonalPreferences.instance.text("Trung tâm Dự báo KTTV Quốc gia",
+          "National Center for Hydro-Meteorological Forecasting");
+  static String get accountSectionRoles =>
+      PersonalPreferences.instance.text("VAI TRÒ HỆ THỐNG", "SYSTEM ROLES");
+  static String get accountRolesHint => PersonalPreferences.instance.text(
+      "Vai trò do quản trị viên cấp, liên hệ quản trị viên nếu cần thay đổi.",
+      "Roles are granted by administrators; contact an administrator if you need a change.");
+  static String get accountProfileSaved => PersonalPreferences.instance
+      .text("Đã lưu thông tin cá nhân", "Personal information saved");
+  static String get accountFullNameRequired => PersonalPreferences.instance
+      .text("Vui lòng nhập họ tên", "Please enter your full name");
+  static String get accountFullNameTooLong => PersonalPreferences.instance.text(
+      "Họ tên tối đa 150 ký tự", "Full name must be at most 150 characters");
+  static String get accountPhoneInvalid => PersonalPreferences.instance
+      .text("Số điện thoại không hợp lệ", "Invalid phone number");
+  static String get accountOrganizationTooLong =>
+      PersonalPreferences.instance.text("Đơn vị công tác tối đa 255 ký tự",
+          "Organization must be at most 255 characters");
 
   // Đổi mật khẩu (UC6.2)
-  static const String accountPasswordTitle = 'Đổi mật khẩu';
-  static const String accountPasswordSetTitle = 'Đặt mật khẩu';
-  static const String accountPasswordSubtitle = 'Bảo mật tài khoản';
-  static const String accountPasswordCurrent = 'Mật khẩu hiện tại';
-  static const String accountPasswordCurrentHint = 'Nhập mật khẩu hiện tại';
-  static const String accountPasswordNew = 'Mật khẩu mới';
-  static const String accountPasswordNewHint = 'Nhập mật khẩu mới';
-  static const String accountPasswordConfirm = 'Xác nhận mật khẩu mới';
-  static const String accountPasswordConfirmHint = 'Nhập lại mật khẩu mới';
-  static const String accountPasswordRules = 'YÊU CẦU MẬT KHẨU';
-  static const String accountPasswordRuleLength = 'Tối thiểu 8 ký tự';
-  static const String accountPasswordRuleLetter = 'Có ít nhất một chữ cái';
-  static const String accountPasswordRuleDigit = 'Có ít nhất một chữ số';
-  static const String accountPasswordRuleSpecial =
-      'Có ký tự đặc biệt (khuyến nghị)';
-  static const String accountPasswordRuleMatch = 'Mật khẩu nhập lại khớp';
-  static const String accountPasswordNote =
-      'Đổi mật khẩu xong, các thiết bị khác sẽ bị đăng xuất. Thiết bị này vẫn giữ đăng nhập.';
-  static const String accountPasswordFirstTime =
-      'Tài khoản của bạn đăng nhập bằng Google hoặc mã OTP. Đặt mật khẩu để có thể đăng nhập bằng email / SĐT và mật khẩu.';
-  static const String accountPasswordUpdate = 'Cập nhật mật khẩu';
-  static const String accountPasswordSetButton = 'Đặt mật khẩu';
-  static const String accountPasswordButtonHint =
-      'Nút bật khi đủ các yêu cầu bắt buộc';
-  static const String accountPasswordChanged =
-      'Đổi mật khẩu thành công. Các thiết bị khác đã bị đăng xuất.';
-  static const String accountPasswordSetDone = 'Đã đặt mật khẩu';
-  static const String accountPasswordCurrentRequired =
-      'Vui lòng nhập mật khẩu hiện tại';
+  static String get accountPasswordTitle =>
+      PersonalPreferences.instance.text("Đổi mật khẩu", "Change password");
+  static String get accountPasswordSetTitle =>
+      PersonalPreferences.instance.text("Đặt mật khẩu", "Set password");
+  static String get accountPasswordSubtitle => PersonalPreferences.instance
+      .text("Bảo mật tài khoản", "Account security");
+  static String get accountPasswordCurrent => PersonalPreferences.instance
+      .text("Mật khẩu hiện tại", "Current password");
+  static String get accountPasswordCurrentHint => PersonalPreferences.instance
+      .text("Nhập mật khẩu hiện tại", "Enter current password");
+  static String get accountPasswordNew =>
+      PersonalPreferences.instance.text("Mật khẩu mới", "New password");
+  static String get accountPasswordNewHint => PersonalPreferences.instance
+      .text("Nhập mật khẩu mới", "Enter new password");
+  static String get accountPasswordConfirm => PersonalPreferences.instance
+      .text("Xác nhận mật khẩu mới", "Confirm new password");
+  static String get accountPasswordConfirmHint => PersonalPreferences.instance
+      .text("Nhập lại mật khẩu mới", "Re-enter new password");
+  static String get accountPasswordRules => PersonalPreferences.instance
+      .text("YÊU CẦU MẬT KHẨU", "PASSWORD REQUIREMENTS");
+  static String get accountPasswordRuleLength => PersonalPreferences.instance
+      .text("Tối thiểu 8 ký tự", "At least 8 characters");
+  static String get accountPasswordRuleLetter => PersonalPreferences.instance
+      .text("Có ít nhất một chữ cái", "At least one letter");
+  static String get accountPasswordRuleDigit => PersonalPreferences.instance
+      .text("Có ít nhất một chữ số", "At least one digit");
+  static String get accountPasswordRuleSpecial =>
+      PersonalPreferences.instance.text("Có ký tự đặc biệt (khuyến nghị)",
+          "Contains a special character (recommended)");
+  static String get accountPasswordRuleMatch => PersonalPreferences.instance
+      .text("Mật khẩu nhập lại khớp", "Passwords match");
+  static String get accountPasswordNote => PersonalPreferences.instance.text(
+      "Đổi mật khẩu xong, các thiết bị khác sẽ bị đăng xuất. Thiết bị này vẫn giữ đăng nhập.",
+      "Changing your password signs out other devices. This device stays signed in.");
+  static String get accountPasswordFirstTime => PersonalPreferences.instance.text(
+      "Tài khoản của bạn đăng nhập bằng Google hoặc mã OTP. Đặt mật khẩu để có thể đăng nhập bằng email / SĐT và mật khẩu.",
+      "You signed in using Google or OTP. Set a password to sign in using your email or phone number.");
+  static String get accountPasswordUpdate =>
+      PersonalPreferences.instance.text("Cập nhật mật khẩu", "Update password");
+  static String get accountPasswordSetButton =>
+      PersonalPreferences.instance.text("Đặt mật khẩu", "Set password");
+  static String get accountPasswordButtonHint =>
+      PersonalPreferences.instance.text("Nút bật khi đủ các yêu cầu bắt buộc",
+          "Available when all required conditions are met");
+  static String get accountPasswordChanged => PersonalPreferences.instance.text(
+      "Đổi mật khẩu thành công. Các thiết bị khác đã bị đăng xuất.",
+      "Password changed. Other devices have been signed out.");
+  static String get accountPasswordSetDone =>
+      PersonalPreferences.instance.text("Đã đặt mật khẩu", "Password set");
+  static String get accountPasswordCurrentRequired =>
+      PersonalPreferences.instance.text("Vui lòng nhập mật khẩu hiện tại",
+          "Please enter your current password");
 
   // Lịch sử hoạt động (UC6.6)
-  static const String accountActivityTitle = 'Lịch sử hoạt động';
-  static const String accountActivitySubtitle =
-      'Các thao tác trên tài khoản của bạn';
-  static const String accountActivityEmpty = 'Chưa có hoạt động phù hợp';
-  static const String accountActivityLoadError =
-      'Không tải được lịch sử hoạt động, vui lòng thử lại.';
-  static const String accountRangeTitle = 'Khoảng thời gian';
-  static const String accountRangeAll = 'Mọi thời gian';
-  static const String accountRangeToday = 'Hôm nay';
-  static const String accountRange7Days = '7 ngày qua';
-  static const String accountRange30Days = '30 ngày qua';
-  static const String accountActionTitle = 'Loại hành động';
-  static const String accountActionAll = 'Tất cả hành động';
-  static const String accountGroupToday = 'HÔM NAY';
-  static const String accountGroupYesterday = 'HÔM QUA · ';
-  static const String accountResultSuccess = 'Thành công';
-  static const String accountResultFailure = 'Thất bại';
-  static const String accountDeviceMobile = 'Ứng dụng di động';
-  static const String accountDeviceOther = 'Thiết bị khác';
-  static const String accountAllDevicesLoggedOut =
-      'Mọi thiết bị khác đã đăng xuất';
-  static const String accountFirstPassword = 'Đặt mật khẩu lần đầu';
-  static const String accountFactTime = 'Thời gian';
-  static const String accountFactIp = 'Địa chỉ IP';
-  static const String accountFactDevice = 'Thiết bị';
-  static const String accountFactTarget = 'Đối tượng';
-  static const String accountFactError = 'Lý do';
-  static const String accountDiffTitle = 'DỮ LIỆU TRƯỚC / SAU';
-  static const String accountDiffField = 'Thông tin';
-  static const String accountDiffBefore = 'Trước';
-  static const String accountDiffAfter = 'Sau';
-  static const String accountDiffNone =
-      'Thao tác này không kèm dữ liệu thay đổi.';
+  static String get accountActivityTitle => PersonalPreferences.instance
+      .text("Lịch sử hoạt động", "Activity history");
+  static String get accountActivitySubtitle => PersonalPreferences.instance
+      .text("Các thao tác trên tài khoản của bạn", "Actions on your account");
+  static String get accountActivityEmpty => PersonalPreferences.instance
+      .text("Chưa có hoạt động phù hợp", "No matching activity yet");
+  static String get accountActivityLoadError =>
+      PersonalPreferences.instance.text(
+          "Không tải được lịch sử hoạt động, vui lòng thử lại.",
+          "Could not load your activity history, please try again.");
+  static String get accountRangeTitle =>
+      PersonalPreferences.instance.text("Khoảng thời gian", "Date range");
+  static String get accountRangeAll =>
+      PersonalPreferences.instance.text("Mọi thời gian", "All time");
+  static String get accountRangeToday =>
+      PersonalPreferences.instance.text("Hôm nay", "Today");
+  static String get accountRange7Days =>
+      PersonalPreferences.instance.text("7 ngày qua", "Last 7 days");
+  static String get accountRange30Days =>
+      PersonalPreferences.instance.text("30 ngày qua", "Last 30 days");
+  static String get accountActionTitle =>
+      PersonalPreferences.instance.text("Loại hành động", "Action type");
+  static String get accountActionAll =>
+      PersonalPreferences.instance.text("Tất cả hành động", "All actions");
+  static String get accountGroupToday =>
+      PersonalPreferences.instance.text("HÔM NAY", "TODAY");
+  static String get accountGroupYesterday =>
+      PersonalPreferences.instance.text("HÔM QUA · ", "YESTERDAY · ");
+  static String get accountResultSuccess =>
+      PersonalPreferences.instance.text("Thành công", "Succeeded");
+  static String get accountResultFailure =>
+      PersonalPreferences.instance.text("Thất bại", "Failed");
+  static String get accountDeviceMobile => PersonalPreferences.instance
+      .text("Ứng dụng di động", "Mobile application");
+  static String get accountDeviceOther =>
+      PersonalPreferences.instance.text("Thiết bị khác", "Other device");
+  static String get accountAllDevicesLoggedOut =>
+      PersonalPreferences.instance.text("Mọi thiết bị khác đã đăng xuất",
+          "All other devices have been signed out");
+  static String get accountFirstPassword => PersonalPreferences.instance
+      .text("Đặt mật khẩu lần đầu", "First password");
+  static String get accountFactTime =>
+      PersonalPreferences.instance.text("Thời gian", "Time");
+  static String get accountFactIp =>
+      PersonalPreferences.instance.text("Địa chỉ IP", "IP address");
+  static String get accountFactDevice =>
+      PersonalPreferences.instance.text("Thiết bị", "Device");
+  static String get accountFactTarget =>
+      PersonalPreferences.instance.text("Đối tượng", "Target");
+  static String get accountFactError =>
+      PersonalPreferences.instance.text("Lý do", "Reason");
+  static String get accountDiffTitle => PersonalPreferences.instance
+      .text("DỮ LIỆU TRƯỚC / SAU", "BEFORE / AFTER");
+  static String get accountDiffField =>
+      PersonalPreferences.instance.text("Thông tin", "Info");
+  static String get accountDiffBefore =>
+      PersonalPreferences.instance.text("Trước", "Before");
+  static String get accountDiffAfter =>
+      PersonalPreferences.instance.text("Sau", "After");
+  static String get accountDiffNone => PersonalPreferences.instance.text(
+      "Thao tác này không kèm dữ liệu thay đổi.",
+      "This action has no recorded changes.");
 
-  static const Map<String, String> auditActions = {
-    'LOGIN': 'Đăng nhập',
-    'LOGOUT': 'Đăng xuất',
-    'REGISTER': 'Đăng ký',
-    'PASSWORD_CHANGE': 'Đổi mật khẩu',
-    'PROFILE_UPDATE': 'Cập nhật hồ sơ',
-    'ROLE_CHANGE': 'Đổi vai trò người dùng',
-    'USER_LOCK': 'Khóa tài khoản',
-    'USER_UNLOCK': 'Mở khóa tài khoản',
-    'USER_CREATE': 'Thêm người dùng',
-  };
+  static Map<String, String> get auditActions => {
+        'LOGIN': PersonalPreferences.instance.text("Đăng nhập", "Sign in"),
+        'LOGOUT': PersonalPreferences.instance.text("Đăng xuất", "Sign out"),
+        'REGISTER': PersonalPreferences.instance.text("Đăng ký", "Sign up"),
+        'PASSWORD_CHANGE': PersonalPreferences.instance
+            .text("Đổi mật khẩu", "Change password"),
+        'PROFILE_UPDATE': PersonalPreferences.instance
+            .text("Cập nhật hồ sơ", "Update profile"),
+        'ROLE_CHANGE': PersonalPreferences.instance
+            .text("Đổi vai trò người dùng", "Change user role"),
+        'USER_LOCK':
+            PersonalPreferences.instance.text("Khóa tài khoản", "Lock account"),
+        'USER_UNLOCK': PersonalPreferences.instance
+            .text("Mở khóa tài khoản", "Unlock account"),
+        'USER_CREATE':
+            PersonalPreferences.instance.text("Thêm người dùng", "Add user"),
+      };
 
   /// Trường trong before / after của nhật ký, trùng web.
-  static const Map<String, String> auditFields = {
-    'method': 'Cách đăng nhập',
-    'identifier': 'Tên đăng nhập',
-    'allDevices': 'Mọi thiết bị',
-    'firstPassword': 'Đặt mật khẩu lần đầu',
-    'roles': 'Vai trò',
-    'status': 'Trạng thái',
-    'reason': 'Lý do',
-    'fullName': 'Họ tên',
-    'email': 'Email',
-    'phone': 'SĐT',
-    'organization': 'Đơn vị',
-  };
+  static Map<String, String> get auditFields => {
+        'method': PersonalPreferences.instance
+            .text("Cách đăng nhập", "Sign-in method"),
+        'identifier':
+            PersonalPreferences.instance.text("Tên đăng nhập", "Sign-in name"),
+        'allDevices':
+            PersonalPreferences.instance.text("Mọi thiết bị", "All devices"),
+        'firstPassword': PersonalPreferences.instance
+            .text("Đặt mật khẩu lần đầu", "First password"),
+        'roles': PersonalPreferences.instance.text("Vai trò", "Roles"),
+        'status': PersonalPreferences.instance.text("Trạng thái", "Status"),
+        'reason': PersonalPreferences.instance.text("Lý do", "Reason"),
+        'fullName': PersonalPreferences.instance.text("Họ tên", "Full name"),
+        'email': 'Email',
+        'phone': PersonalPreferences.instance.text("SĐT", "Phone"),
+        'organization':
+            PersonalPreferences.instance.text("Đơn vị", "Organization"),
+      };
 
-  static const Map<String, String> auditLoginMethods = {
-    'PASSWORD': 'Mật khẩu',
-    'OTP': 'Mã OTP',
-    'GOOGLE': 'Google',
-    'MICROSOFT': 'Microsoft',
-  };
+  static Map<String, String> get auditLoginMethods => {
+        'PASSWORD': PersonalPreferences.instance.text("Mật khẩu", "Password"),
+        'OTP': PersonalPreferences.instance.text("Mã OTP", "OTP code"),
+        'GOOGLE': 'Google',
+        'MICROSOFT': 'Microsoft',
+      };
 
-  static const Map<String, String> auditUserStatus = {
-    'ACTIVE': 'Hoạt động',
-    'LOCKED': 'Đã khóa',
-  };
+  static Map<String, String> get auditUserStatus => {
+        'ACTIVE': PersonalPreferences.instance.text("Hoạt động", "Active"),
+        'LOCKED': PersonalPreferences.instance.text("Đã khóa", "Locked"),
+      };
 
-  static const Map<String, String> auditRoles = {
-    'USER': 'Người dùng',
-    'RESEARCHER': 'Nhà nghiên cứu',
-    'ADMIN': 'Quản trị viên',
-  };
+  static Map<String, String> get auditRoles => {
+        'USER': PersonalPreferences.instance.text("Người dùng", "User"),
+        'RESEARCHER':
+            PersonalPreferences.instance.text("Nhà nghiên cứu", "Researcher"),
+        'ADMIN':
+            PersonalPreferences.instance.text("Quản trị viên", "Administrator"),
+      };
 
   /// Lý do thất bại theo errorCode của nhật ký (không hiện mã kỹ thuật).
-  static const Map<String, String> auditErrors = {
-    'auth.credentials.invalid': 'Sai tài khoản hoặc mật khẩu',
-    'auth.password.currentInvalid': 'Sai mật khẩu hiện tại',
-    'auth.password.changedConcurrently': 'Mật khẩu vừa được đổi ở nơi khác',
-    'auth.account.locked': 'Tài khoản bị khóa',
-    'auth.user.notFound': 'Không tìm thấy tài khoản',
-    'auth.google.idTokenInvalid': 'Đăng nhập Google không hợp lệ',
-    'auth.google.idTokenExpired': 'Phiên đăng nhập Google đã hết hạn',
-    'auth.social.loginFailed': 'Đăng nhập bằng tài khoản liên kết thất bại',
-    'auth.otp.wrong': 'Sai mã OTP',
-    'auth.otp.expired': 'Mã OTP đã hết hạn',
-    'auth.otp.notFound': 'Mã OTP không hợp lệ',
-    'auth.otp.tooManyAttempts': 'Nhập sai mã OTP quá nhiều lần',
-  };
-  static const String accountFailureUnknown = 'Thao tác không thành công';
+  static Map<String, String> get auditErrors => {
+        'auth.credentials.invalid': PersonalPreferences.instance
+            .text("Sai tài khoản hoặc mật khẩu", "Invalid account or password"),
+        'auth.password.currentInvalid': PersonalPreferences.instance
+            .text("Sai mật khẩu hiện tại", "Incorrect current password"),
+        'auth.password.changedConcurrently': PersonalPreferences.instance.text(
+            "Mật khẩu vừa được đổi ở nơi khác",
+            "Password was changed elsewhere"),
+        'auth.account.locked': PersonalPreferences.instance
+            .text("Tài khoản bị khóa", "Account is locked"),
+        'auth.user.notFound': PersonalPreferences.instance
+            .text("Không tìm thấy tài khoản", "Account not found"),
+        'auth.google.idTokenInvalid': PersonalPreferences.instance
+            .text("Đăng nhập Google không hợp lệ", "Invalid Google sign-in"),
+        'auth.google.idTokenExpired': PersonalPreferences.instance.text(
+            "Phiên đăng nhập Google đã hết hạn",
+            "Google sign-in session has expired"),
+        'auth.social.loginFailed': PersonalPreferences.instance.text(
+            "Đăng nhập bằng tài khoản liên kết thất bại",
+            "Social sign-in failed"),
+        'auth.otp.wrong':
+            PersonalPreferences.instance.text("Sai mã OTP", "Incorrect OTP"),
+        'auth.otp.expired': PersonalPreferences.instance
+            .text("Mã OTP đã hết hạn", "OTP has expired"),
+        'auth.otp.notFound': PersonalPreferences.instance
+            .text("Mã OTP không hợp lệ", "Invalid OTP"),
+        'auth.otp.tooManyAttempts': PersonalPreferences.instance.text(
+            "Nhập sai mã OTP quá nhiều lần", "Too many incorrect OTP attempts"),
+      };
+  static String get accountFailureUnknown => PersonalPreferences.instance
+      .text("Thao tác không thành công", "Action failed");
 
   // Màn Đăng nhập / Đăng ký
-  static const String authBrand = 'WeatherTwin AI';
-  static const String authBrandSub = 'Digital Twin System';
-  static const String authLoginTitle = 'Đăng nhập';
-  static const String authLoginSubtitle =
-      'Chào mừng trở lại! Vui lòng đăng nhập.';
-  static const String authEmail = 'Email';
-  static const String authEmailHint = 'you@example.com';
-  static const String authPassword = 'Mật khẩu';
-  static const String authPasswordHint = '••••••••';
-  static const String authRemember = 'Ghi nhớ đăng nhập';
-  static const String authForgot = 'Quên mật khẩu?';
-  static const String authForgotSoon =
-      'Chức năng quên mật khẩu đang được phát triển';
-  static const String authLoginButton = 'Đăng nhập';
-  static const String authOrContinue = 'hoặc tiếp tục với';
-  static const String authGoogle = 'Tiếp tục với Google';
-  static const String authGoogleFailed =
-      'Không đăng nhập được bằng Google, vui lòng thử lại';
-  static const String authNoAccount = 'Chưa có tài khoản?';
-  static const String authRegisterNow = 'Đăng ký ngay';
-  static const String authTerms =
-      'Bằng việc đăng nhập, bạn đồng ý với Điều khoản sử dụng và Chính sách bảo mật của WeatherTwin AI.';
-  static const String authSecurity = 'Bảo mật bởi WeatherTwin AI';
-  static const String authRegisterTitle = 'Tạo tài khoản';
-  static const String authRegisterSubtitle =
-      'Đăng ký để sử dụng WeatherTwin AI.';
-  static const String authFullName = 'Họ và tên';
-  static const String authFullNameHint = 'Nguyễn Văn An';
-  static const String authConfirmPassword = 'Xác nhận mật khẩu';
-  static const String authAcceptTerms =
-      'Tôi đồng ý với Điều khoản & Chính sách';
-  static const String authRegisterButton = 'Tạo tài khoản';
-  static const String authHaveAccount = 'Đã có tài khoản?';
-  static const String authLoginLink = ' Đăng nhập';
-  static const String authIdentifierRequired =
-      'Vui lòng nhập email hoặc số điện thoại';
-  static const String authIdentifierInvalid =
-      'Email hoặc số điện thoại không hợp lệ';
-  static const String authPasswordRequired = 'Vui lòng nhập mật khẩu';
-  static const String authFullNameRequired = 'Vui lòng nhập họ tên';
-  static const String authEmailRequired = 'Vui lòng nhập email';
-  static const String authEmailInvalid = 'Email không hợp lệ';
-  static const String authPasswordMinLength = 'Mật khẩu tối thiểu 8 ký tự';
-  static const String authPasswordLettersDigits =
-      'Mật khẩu phải chứa cả chữ và số';
-  static const String authPasswordMismatch = 'Mật khẩu nhập lại không khớp';
-  static const String authAcceptTermsRequired =
-      'Bạn cần đồng ý với điều khoản sử dụng';
-  static const String authNetworkError =
-      'Không kết nối được máy chủ, vui lòng kiểm tra mạng và thử lại';
-  static const String authTimeout =
-      'Máy chủ phản hồi quá lâu, vui lòng thử lại';
-  static const String authSessionExpired =
-      'Phiên đăng nhập đã hết hạn, vui lòng đăng nhập lại';
+  static String get authBrand =>
+      PersonalPreferences.instance.text("WeatherTwin AI", "WeatherTwin AI");
+  static String get authBrandSub => PersonalPreferences.instance
+      .text("Digital Twin System", "Digital Twin System");
+  static String get authLoginTitle =>
+      PersonalPreferences.instance.text("Đăng nhập", "Sign in");
+  static String get authLoginSubtitle => PersonalPreferences.instance.text(
+      "Chào mừng trở lại! Vui lòng đăng nhập.",
+      "Welcome back! Please sign in.");
+  static String get authEmail =>
+      PersonalPreferences.instance.text("Email", "Email");
+  static String get authEmailHint =>
+      PersonalPreferences.instance.text("you@example.com", "you@example.com");
+  static String get authPassword =>
+      PersonalPreferences.instance.text("Mật khẩu", "Password");
+  static String get authPasswordHint =>
+      PersonalPreferences.instance.text("••••••••", "••••••••");
+  static String get authRemember =>
+      PersonalPreferences.instance.text("Ghi nhớ đăng nhập", "Remember me");
+  static String get authForgot =>
+      PersonalPreferences.instance.text("Quên mật khẩu?", "Forgot password?");
+  static String get authForgotSoon => PersonalPreferences.instance.text(
+      "Chức năng quên mật khẩu đang được phát triển",
+      "Password recovery is coming soon");
+  static String get authLoginButton =>
+      PersonalPreferences.instance.text("Đăng nhập", "Sign in");
+  static String get authOrContinue => PersonalPreferences.instance
+      .text("hoặc tiếp tục với", "or continue with");
+  static String get authGoogle => PersonalPreferences.instance
+      .text("Tiếp tục với Google", "Continue with Google");
+  static String get authGoogleFailed => PersonalPreferences.instance.text(
+      "Không đăng nhập được bằng Google, vui lòng thử lại",
+      "Could not sign in with Google. Please try again.");
+  static String get authNoAccount => PersonalPreferences.instance
+      .text("Chưa có tài khoản?", "Don't have an account?");
+  static String get authRegisterNow =>
+      PersonalPreferences.instance.text("Đăng ký ngay", "Sign up now");
+  static String get authTerms => PersonalPreferences.instance.text(
+      "Bằng việc đăng nhập, bạn đồng ý với Điều khoản sử dụng và Chính sách bảo mật của WeatherTwin AI.",
+      "By signing in, you agree to WeatherTwin AI Terms of Use and Privacy Policy.");
+  static String get authSecurity => PersonalPreferences.instance
+      .text("Bảo mật bởi WeatherTwin AI", "Secured by WeatherTwin AI");
+  static String get authRegisterTitle =>
+      PersonalPreferences.instance.text("Tạo tài khoản", "Create account");
+  static String get authRegisterSubtitle => PersonalPreferences.instance.text(
+      "Đăng ký để sử dụng WeatherTwin AI.", "Sign up to use WeatherTwin AI.");
+  static String get authFullName =>
+      PersonalPreferences.instance.text("Họ và tên", "Full name");
+  static String get authFullNameHint =>
+      PersonalPreferences.instance.text("Nguyễn Văn An", "Nguyen Van An");
+  static String get authConfirmPassword => PersonalPreferences.instance
+      .text("Xác nhận mật khẩu", "Confirm password");
+  static String get authAcceptTerms => PersonalPreferences.instance.text(
+      "Tôi đồng ý với Điều khoản & Chính sách",
+      "I agree to the Terms & Privacy Policy");
+  static String get authRegisterButton =>
+      PersonalPreferences.instance.text("Tạo tài khoản", "Create account");
+  static String get authHaveAccount => PersonalPreferences.instance
+      .text("Đã có tài khoản?", "Already have an account?");
+  static String get authLoginLink =>
+      PersonalPreferences.instance.text(" Đăng nhập", " Sign in");
+  static String get authIdentifierRequired => PersonalPreferences.instance.text(
+      "Vui lòng nhập email hoặc số điện thoại",
+      "Please enter your email or phone number");
+  static String get authIdentifierInvalid => PersonalPreferences.instance.text(
+      "Email hoặc số điện thoại không hợp lệ", "Invalid email or phone number");
+  static String get authPasswordRequired => PersonalPreferences.instance
+      .text("Vui lòng nhập mật khẩu", "Please enter your password");
+  static String get authFullNameRequired => PersonalPreferences.instance
+      .text("Vui lòng nhập họ tên", "Please enter your full name");
+  static String get authEmailRequired => PersonalPreferences.instance
+      .text("Vui lòng nhập email", "Please enter your email");
+  static String get authEmailInvalid => PersonalPreferences.instance
+      .text("Email không hợp lệ", "Invalid email address");
+  static String get authPasswordMinLength => PersonalPreferences.instance.text(
+      "Mật khẩu tối thiểu 8 ký tự",
+      "Password must contain at least 8 characters");
+  static String get authPasswordLettersDigits =>
+      PersonalPreferences.instance.text("Mật khẩu phải chứa cả chữ và số",
+          "Password must contain both letters and digits");
+  static String get authPasswordMismatch => PersonalPreferences.instance
+      .text("Mật khẩu nhập lại không khớp", "Passwords do not match");
+  static String get authAcceptTermsRequired =>
+      PersonalPreferences.instance.text("Bạn cần đồng ý với điều khoản sử dụng",
+          "You must accept the terms of use");
+  static String get authNetworkError => PersonalPreferences.instance.text(
+      "Không kết nối được máy chủ, vui lòng kiểm tra mạng và thử lại",
+      "Cannot reach the server, please check your connection and try again");
+  static String get authTimeout => PersonalPreferences.instance.text(
+      "Máy chủ phản hồi quá lâu, vui lòng thử lại",
+      "The server took too long to respond, please try again");
+  static String get authSessionExpired => PersonalPreferences.instance.text(
+      "Phiên đăng nhập đã hết hạn, vui lòng đăng nhập lại",
+      "Your session has expired, please sign in again");
 
   // Màn Khởi động
-  static const String splashTitle = 'Khởi động';
-  static const String splashChecking = 'Đang kiểm tra phiên đăng nhập...';
-  static const mapAlerts = 'Cảnh báo';
-  static const mapToday = 'Hôm nay';
-  static const mapNext48 = '48 giờ';
-  static const mapDangerOnly = 'Chỉ nguy hiểm';
-  static const mapAlertsEmpty = 'Không có cảnh báo trong khoảng đã chọn';
-  static const mapAlertsError = 'Không tải được cảnh báo';
-  static const mapLayerThunder = 'Dông sét';
-  static const mapLayerUv = 'UV';
-  static const mapAlertCount = 'cảnh báo';
-  static const mapAlertActive = 'đang hiệu lực';
-  static const mapAlertUpdated = 'Cập nhật';
-  static const mapAlertHorizon = 'Dự báo 48 giờ tới';
+  static String get splashTitle =>
+      PersonalPreferences.instance.text("Khởi động", "Starting");
+  static String get splashChecking => PersonalPreferences.instance
+      .text("Đang kiểm tra phiên đăng nhập...", "Checking your session...");
+  static String get mapAlerts =>
+      PersonalPreferences.instance.text("Cảnh báo", "Warning");
+  static String get mapToday =>
+      PersonalPreferences.instance.text("Hôm nay", "Today");
+  static String get mapNext48 =>
+      PersonalPreferences.instance.text("48 giờ", "48 hours");
+  static String get mapDangerOnly =>
+      PersonalPreferences.instance.text("Chỉ nguy hiểm", "Danger only");
+  static String get mapAlertsEmpty => PersonalPreferences.instance.text(
+      "Không có cảnh báo trong khoảng đã chọn",
+      "No alerts in the selected period");
+  static String get mapAlertsError => PersonalPreferences.instance
+      .text("Không tải được cảnh báo", "Could not load alerts");
+  static String get mapLayerThunder =>
+      PersonalPreferences.instance.text("Dông sét", "Thunderstorms");
+  static String get mapLayerUv => PersonalPreferences.instance.text("UV", "UV");
+  static String get mapAlertCount =>
+      PersonalPreferences.instance.text("cảnh báo", "alerts");
+  static String get mapAlertActive =>
+      PersonalPreferences.instance.text("đang hiệu lực", "active");
+  static String get mapAlertUpdated =>
+      PersonalPreferences.instance.text("Cập nhật", "Updated");
+  static String get mapAlertHorizon => PersonalPreferences.instance
+      .text("Dự báo 48 giờ tới", "Forecast for the next 48 hours");
 }

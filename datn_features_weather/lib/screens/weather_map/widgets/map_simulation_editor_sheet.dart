@@ -18,7 +18,7 @@ Future<double?> showMapSimulationEditor(
     context: context,
     isScrollControlled: true,
     backgroundColor: ColorApp.white,
-    shape: const RoundedRectangleBorder(
+    shape: RoundedRectangleBorder(
       borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
     ),
     builder: (_) => MapSimulationEditorSheet(
@@ -45,7 +45,8 @@ class MapSimulationEditorSheet extends StatefulWidget {
   });
 
   @override
-  State<MapSimulationEditorSheet> createState() => _MapSimulationEditorSheetState();
+  State<MapSimulationEditorSheet> createState() =>
+      _MapSimulationEditorSheetState();
 }
 
 class _MapSimulationEditorSheetState extends State<MapSimulationEditorSheet> {
@@ -57,7 +58,7 @@ class _MapSimulationEditorSheetState extends State<MapSimulationEditorSheet> {
   SimulationParam get _p => widget.param;
 
   TextEditingController _initController() {
-    final String text = _p.formatNumber(widget.value);
+    final String text = _p.formatInput(widget.value);
     return TextEditingController(text: text)
       ..selection = TextSelection(baseOffset: 0, extentOffset: text.length);
   }
@@ -76,7 +77,7 @@ class _MapSimulationEditorSheetState extends State<MapSimulationEditorSheet> {
   /// Bấm gợi ý ±: cộng vào số đang nhập (trống / sai thì tính từ gốc).
   void _applyDelta(double delta) {
     final double next = _p.shift(_value ?? widget.base, delta);
-    final String text = _p.formatNumber(next);
+    final String text = _p.formatInput(next);
     _controller.value = TextEditingValue(
       text: text,
       selection: TextSelection.collapsed(offset: text.length),
@@ -91,8 +92,9 @@ class _MapSimulationEditorSheetState extends State<MapSimulationEditorSheet> {
 
   @override
   Widget build(BuildContext context) {
-    final double bottom =
-        MediaQuery.viewInsetsOf(context).bottom + MediaQuery.paddingOf(context).bottom;
+    PersonalPreferences.watch(context);
+    final double bottom = MediaQuery.viewInsetsOf(context).bottom +
+        MediaQuery.paddingOf(context).bottom;
     return Padding(
       padding: EdgeInsets.fromLTRB(20, 12, 20, 16 + bottom),
       child: Column(
@@ -109,15 +111,15 @@ class _MapSimulationEditorSheetState extends State<MapSimulationEditorSheet> {
               ),
             ),
           ),
-          const SizedBox(height: 8),
+          SizedBox(height: 8),
           _buildHeader(),
-          const SizedBox(height: 20),
+          SizedBox(height: 20),
           _buildInput(),
-          const SizedBox(height: 10),
+          SizedBox(height: 10),
           Center(child: _buildStatus()),
-          const SizedBox(height: 16),
+          SizedBox(height: 16),
           _buildSuggestions(),
-          const SizedBox(height: 20),
+          SizedBox(height: 20),
           _buildActions(),
         ],
       ),
@@ -133,7 +135,7 @@ class _MapSimulationEditorSheetState extends State<MapSimulationEditorSheet> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(_p.label, style: OneUiText.mapSheetTitle),
-              const SizedBox(height: 2),
+              SizedBox(height: 2),
               Text(
                 '${widget.placeName} · ${LocaleKeys.mapSimulationBaseTitle} '
                 '${_p.withUnit(widget.base)}',
@@ -146,8 +148,8 @@ class _MapSimulationEditorSheetState extends State<MapSimulationEditorSheet> {
         ),
         InkWell(
           onTap: () => Navigator.of(context).pop(),
-          customBorder: const CircleBorder(),
-          child: const Padding(
+          customBorder: CircleBorder(),
+          child: Padding(
             padding: EdgeInsets.all(4),
             child: Icon(Icons.close, size: 18, color: ColorApp.mapTextMuted),
           ),
@@ -159,19 +161,22 @@ class _MapSimulationEditorSheetState extends State<MapSimulationEditorSheet> {
   Widget _buildInput() {
     final OutlineInputBorder border = OutlineInputBorder(
       borderRadius: BorderRadius.circular(16),
-      borderSide: const BorderSide(color: ColorApp.mapDivider),
+      borderSide: BorderSide(color: ColorApp.mapDivider),
     );
     return TextField(
       controller: _controller,
       autofocus: true,
       textAlign: TextAlign.center,
       style: OneUiText.mapSimValue,
-      keyboardType: TextInputType.numberWithOptions(decimal: true, signed: _p.allowsNegative),
+      keyboardType: TextInputType.numberWithOptions(
+          decimal: true, signed: _p.allowsNegative),
       textInputAction: TextInputAction.done,
       inputFormatters: [
         // Tối đa 2 chữ số lẻ (0,01); chỉ nhiệt độ được nhập số âm.
         FilteringTextInputFormatter.allow(
-          _p.allowsNegative ? RegExp(r'^-?\d*[.,]?\d{0,2}') : RegExp(r'^\d*[.,]?\d{0,2}'),
+          _p.allowsNegative
+              ? RegExp(r'^-?\d*[.,]?\d{0,2}')
+              : RegExp(r'^\d*[.,]?\d{0,2}'),
         ),
       ],
       onChanged: _onChanged,
@@ -180,13 +185,13 @@ class _MapSimulationEditorSheetState extends State<MapSimulationEditorSheet> {
         isDense: true,
         filled: true,
         fillColor: ColorApp.mapTile,
-        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+        contentPadding: EdgeInsets.symmetric(horizontal: 16, vertical: 12),
         suffixText: _p.unit,
         suffixStyle: OneUiText.mapSimUnit,
         border: border,
         enabledBorder: border,
         focusedBorder: border.copyWith(
-          borderSide: const BorderSide(color: ColorApp.mapAccent, width: 1.5),
+          borderSide: BorderSide(color: ColorApp.mapAccent, width: 1.5),
         ),
       ),
     );
@@ -196,7 +201,7 @@ class _MapSimulationEditorSheetState extends State<MapSimulationEditorSheet> {
     final double? v = _value;
     if (v == null) {
       return Text(
-        '${LocaleKeys.mapSimulationRangeFrom} ${_p.formatNumber(_p.min)} '
+        '${LocaleKeys.mapSimulationRangeFrom} ${_p.formatInput(_p.min)} '
         '${LocaleKeys.mapSimulationRangeTo} ${_p.withUnit(_p.max)}',
         style: OneUiText.mapSimError,
       );
@@ -204,7 +209,7 @@ class _MapSimulationEditorSheetState extends State<MapSimulationEditorSheet> {
     final double delta = v - widget.base;
     final bool changed = delta.abs() >= SimulationParam.precision / 2;
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+      padding: EdgeInsets.symmetric(horizontal: 10, vertical: 4),
       decoration: BoxDecoration(
         color: changed ? ColorApp.mapSimEditedBg : Colors.transparent,
         borderRadius: BorderRadius.circular(12),
@@ -224,22 +229,24 @@ class _MapSimulationEditorSheetState extends State<MapSimulationEditorSheet> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text('${LocaleKeys.mapSimulationSuggest}$unit', style: OneUiText.mapTimelineTick),
-        const SizedBox(height: 6),
+        Text('${LocaleKeys.mapSimulationSuggest}$unit',
+            style: OneUiText.mapTimelineTick),
+        SizedBox(height: 6),
         Row(
           children: [
             for (int i = 0; i < deltas.length; i++) ...[
-              if (i > 0) const SizedBox(width: 6),
+              if (i > 0) SizedBox(width: 6),
               Expanded(
                 child: OutlinedButton(
                   onPressed: () => _applyDelta(deltas[i]),
                   style: OutlinedButton.styleFrom(
-                    minimumSize: const Size.fromHeight(34),
+                    minimumSize: Size.fromHeight(34),
                     padding: EdgeInsets.zero,
-                    side: const BorderSide(color: ColorApp.mapDivider),
-                    shape: const StadiumBorder(),
+                    side: BorderSide(color: ColorApp.mapDivider),
+                    shape: StadiumBorder(),
                   ),
-                  child: Text(_p.formatStep(deltas[i]), style: OneUiText.mapSimQuick),
+                  child: Text(_p.formatStep(deltas[i]),
+                      style: OneUiText.mapSimQuick),
                 ),
               ),
             ],
@@ -260,7 +267,7 @@ class _MapSimulationEditorSheetState extends State<MapSimulationEditorSheet> {
             onTap: () => Navigator.of(context).pop(widget.base),
           ),
         ),
-        const SizedBox(width: 12),
+        SizedBox(width: 12),
         Expanded(
           child: MapActionButton(
             label: LocaleKeys.mapSimulationDone,

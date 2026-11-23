@@ -1,3 +1,6 @@
+import '../account_preferences_screen.dart';
+import '../account_settings_screen.dart';
+import '../account_notifications_screen.dart';
 import 'package:datn_utilities/index.dart';
 import 'package:flutter/material.dart';
 
@@ -21,19 +24,22 @@ class AccountContentWidget extends StatefulWidget {
 class _AccountContentWidgetState extends State<AccountContentWidget> {
   @override
   Widget build(BuildContext context) {
-    final AccountUserModel? user = context.select((AccountRepositories p) => p.user);
-    final bool loggingOut = context.select((AccountRepositories p) => p.loggingOut);
+    PersonalPreferences.watch(context);
+    final AccountUserModel? user =
+        context.select((AccountRepositories p) => p.user);
+    final bool loggingOut =
+        context.select((AccountRepositories p) => p.loggingOut);
     return SafeArea(
       bottom: false,
       child: SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(20, 15, 20, 24),
+        padding: EdgeInsets.fromLTRB(20, 15, 20, 24),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            const Text(LocaleKeys.accountTitle, style: OneUiText.accountTitle),
-            const SizedBox(height: 16),
+            Text(LocaleKeys.accountTitle, style: OneUiText.accountTitle),
+            SizedBox(height: 16),
             AccountProfileCard(user: user),
-            const SizedBox(height: 16),
+            SizedBox(height: 16),
             Row(
               children: [
                 Expanded(
@@ -42,7 +48,7 @@ class _AccountContentWidgetState extends State<AccountContentWidget> {
                     value: user?.roleShortLabel ?? '',
                   ),
                 ),
-                const SizedBox(width: 10),
+                SizedBox(width: 10),
                 Expanded(
                   child: AccountStatCard(
                     label: LocaleKeys.accountStatus,
@@ -51,7 +57,7 @@ class _AccountContentWidgetState extends State<AccountContentWidget> {
                 ),
               ],
             ),
-            const SizedBox(height: 18),
+            SizedBox(height: 18),
             AccountMenuWidget(items: _menuItems(user, loggingOut)),
           ],
         ),
@@ -87,6 +93,38 @@ class _AccountContentWidgetState extends State<AccountContentWidget> {
         subtitle: LocaleKeys.accountMenuHistoryDesc,
         onTap: _openActivity,
       ),
+      for (final entry in <(String, String, Widget)>[
+        (
+          PersonalPreferences.instance
+              .text('Tùy chọn cá nhân', 'Personal preferences'),
+          AppSvgs.sliders,
+          const AccountPreferencesScreen()
+        ),
+        (
+          LocaleKeys.notification,
+          AppSvgs.bell,
+          const AccountNotificationsScreen()
+        ),
+        (
+          PersonalPreferences.instance
+              .text('Cài đặt thông báo', 'Notification settings'),
+          AppSvgs.bell,
+          const AccountSettingsScreen()
+        ),
+        (
+          PersonalPreferences.instance
+              .text('Giờ đi làm / tan làm', 'Commute hours'),
+          AppSvgs.clock,
+          const AccountSettingsScreen(commute: true)
+        ),
+      ])
+        AccountMenuEntry(
+            icon: entry.$2,
+            iconColor: ColorApp.accountAccent,
+            iconBackground: ColorApp.accountIconTealBg,
+            title: entry.$1,
+            onTap: () => Navigator.of(context)
+                .push(MaterialPageRoute(builder: (_) => entry.$3))),
       AccountMenuEntry(
         icon: AppSvgs.logOut,
         iconColor: ColorApp.accountIconRed,
@@ -101,7 +139,8 @@ class _AccountContentWidgetState extends State<AccountContentWidget> {
   Future<void> _openProfile(AccountUserModel? user) async {
     if (user == null) return;
     final AccountRepositories repo = context.read<AccountRepositories>();
-    final AccountUserModel? updated = await Navigator.of(context).push<AccountUserModel>(
+    final AccountUserModel? updated =
+        await Navigator.of(context).push<AccountUserModel>(
       MaterialPageRoute(builder: (_) => AccountProfileScreen(user: user)),
     );
     if (updated != null) repo.updateUser(updated);
@@ -111,7 +150,8 @@ class _AccountContentWidgetState extends State<AccountContentWidget> {
     if (user == null) return;
     final AccountRepositories repo = context.read<AccountRepositories>();
     final bool? changed = await Navigator.of(context).push<bool>(
-      MaterialPageRoute(builder: (_) => AccountPasswordScreen(hasPassword: user.hasPassword)),
+      MaterialPageRoute(
+          builder: (_) => AccountPasswordScreen(hasPassword: user.hasPassword)),
     );
     // Đặt mật khẩu lần đầu: tải lại hồ sơ để hasPassword = true.
     if (changed == true) await repo.refreshUser();
@@ -119,7 +159,7 @@ class _AccountContentWidgetState extends State<AccountContentWidget> {
 
   void _openActivity() {
     Navigator.of(context).push(
-      MaterialPageRoute(builder: (_) => const AccountActivityScreen()),
+      MaterialPageRoute(builder: (_) => AccountActivityScreen()),
     );
   }
 }

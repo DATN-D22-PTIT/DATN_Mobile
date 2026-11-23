@@ -9,7 +9,16 @@ class MapColorStop {
 
 class MapLayerModel {
   final String key;
-  final String label;
+  final String _label;
+  String get label => switch (key) {
+        'temp' => LocaleKeys.mapLayerTemp,
+        'wind' => LocaleKeys.mapLayerWind,
+        'rain' => LocaleKeys.mapLayerRain,
+        'cloud' => LocaleKeys.mapLayerCloud,
+        'uv' => LocaleKeys.mapLayerUv,
+        'thunder' => LocaleKeys.mapLayerThunder,
+        _ => _label
+      };
   final String unit;
 
   final String metricField;
@@ -18,18 +27,31 @@ class MapLayerModel {
 
   const MapLayerModel({
     required this.key,
-    required this.label,
+    required String label,
     required this.unit,
     required this.metricField,
     required this.stops,
     required this.ticks,
-  });
+  }) : _label = label;
 
   double get minValue => stops.first.value;
 
   double get maxValue => stops.last.value;
 
-  String get legendTitle => unit.isEmpty ? label : '$label ($unit)';
+  String get displayUnit => key == 'temp'
+      ? PersonalPreferences.instance.temperatureUnit
+      : key == 'wind'
+          ? PersonalPreferences.instance.windLabel
+          : unit;
+  double displayValue(double value) => key == 'temp'
+      ? PersonalPreferences.instance.temperature(value)
+      : key == 'wind'
+          ? (unit == 'm/s'
+              ? PersonalPreferences.instance.windFromMs(value)
+              : PersonalPreferences.instance.windFromKmh(value))
+          : value;
+  String get legendTitle =>
+      displayUnit.isEmpty ? label : '$label ($displayUnit)';
 
   MapLayerModel copyWith({
     String? unit,
@@ -53,7 +75,7 @@ class MapLayerCatalog {
 
   static const String defaultKey = 'temp';
 
-  static const List<MapLayerModel> defaults = [
+  static List<MapLayerModel> get defaults => [
     MapLayerModel(
         key: 'temp',
         label: LocaleKeys.mapLayerTemp,
@@ -209,15 +231,15 @@ class MapLayerCatalog {
   }
 
   static List<MapColorStop> _parseStops(dynamic raw) {
-    if (raw is! List) return const [];
+    if (raw is! List) return [];
     final List<MapColorStop> stops = [];
     for (final dynamic item in raw) {
-      if (item is! List || item.length < 2) return const [];
+      if (item is! List || item.length < 2) return [];
       final num? value =
           item[0] is num ? item[0] as num : num.tryParse('${item[0]}');
       final dynamic color = item[1];
       if (value == null || color is! String || !_hex.hasMatch(color)) {
-        return const [];
+        return [];
       }
       stops.add(MapColorStop(value.toDouble(), color));
     }
@@ -244,7 +266,7 @@ class MapViewModel {
     required this.maxBounds,
   });
 
-  static const MapViewModel defaults = MapViewModel(
+  static MapViewModel defaults = MapViewModel(
     centerLat: 16.2,
     centerLon: 106.3,
     zoom: 5.5,
@@ -309,19 +331,21 @@ class MapConfigModel {
 
   final double communeMinZoom;
 
-  final List<SovereigntyLabelModel> sovereigntyLabels;
+  final List<SovereigntyLabelModel>? _sovereigntyLabels;
+  List<SovereigntyLabelModel> get sovereigntyLabels =>
+      _sovereigntyLabels ?? SovereigntyLabelModel.defaults;
 
   const MapConfigModel({
     required this.view,
     required this.layers,
     this.basemap,
     this.communeMinZoom = defaultCommuneMinZoom,
-    this.sovereigntyLabels = SovereigntyLabelModel.defaults,
-  });
+    List<SovereigntyLabelModel>? sovereigntyLabels,
+  }) : _sovereigntyLabels = sovereigntyLabels;
 
   static const double defaultCommuneMinZoom = 9;
 
-  static const MapConfigModel defaults = MapConfigModel(
+  static MapConfigModel defaults = MapConfigModel(
     view: MapViewModel.defaults,
     layers: MapLayerCatalog.defaults,
   );
@@ -362,22 +386,22 @@ class SovereigntyLabelModel {
 
   bool get isSea => kind == kindSea;
 
-  static const List<SovereigntyLabelModel> defaults = [
-    SovereigntyLabelModel(
-        text: LocaleKeys.mapSovereigntyHoangSa, lat: 16.5, lon: 112.0),
-    SovereigntyLabelModel(
-        text: LocaleKeys.mapSovereigntyTruongSa, lat: 10.0, lon: 114.3),
-    SovereigntyLabelModel(
-        text: LocaleKeys.mapSovereigntyEastSea,
-        lat: 13.2,
-        lon: 113.2,
-        kind: kindSea),
-  ];
+  static List<SovereigntyLabelModel> get defaults => [
+        SovereigntyLabelModel(
+            text: LocaleKeys.mapSovereigntyHoangSa, lat: 16.5, lon: 112.0),
+        SovereigntyLabelModel(
+            text: LocaleKeys.mapSovereigntyTruongSa, lat: 10.0, lon: 114.3),
+        SovereigntyLabelModel(
+            text: LocaleKeys.mapSovereigntyEastSea,
+            lat: 13.2,
+            lon: 113.2,
+            kind: kindSea),
+      ];
 
   static List<SovereigntyLabelModel> listFrom(List<dynamic>? json) {
     final List<SovereigntyLabelModel> labels = [];
     for (final Map<String, dynamic> e
-        in (json ?? const []).whereType<Map<String, dynamic>>()) {
+        in (json ?? []).whereType<Map<String, dynamic>>()) {
       final String text = e['text'] as String? ?? '';
       final double? lat = (e['lat'] as num?)?.toDouble();
       final double? lon = (e['lon'] as num?)?.toDouble();

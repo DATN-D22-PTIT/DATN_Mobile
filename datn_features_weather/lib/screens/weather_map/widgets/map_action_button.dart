@@ -19,16 +19,21 @@ class MapActionButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    PersonalPreferences.watch(context);
     final bool enabled = onTap != null;
-    final Color background =
-        primary ? (enabled ? ColorApp.mapAccent : ColorApp.mapSimDisabled) : ColorApp.white;
-    final TextStyle style = primary ? OneUiText.mapButtonPrimary : OneUiText.mapButtonSecondary;
+    final Color background = primary
+        ? (enabled ? ColorApp.mapAccent : ColorApp.mapSimDisabled)
+        : ColorApp.white;
+    final TextStyle style =
+        primary ? OneUiText.mapButtonPrimary : OneUiText.mapButtonSecondary;
     final BorderRadius radius = BorderRadius.circular(14);
     return Material(
       color: background,
       shape: RoundedRectangleBorder(
         borderRadius: radius,
-        side: primary ? BorderSide.none : const BorderSide(color: ColorApp.mapDivider),
+        side: primary
+            ? BorderSide.none
+            : const BorderSide(color: ColorApp.mapDivider),
       ),
       child: InkWell(
         onTap: onTap,

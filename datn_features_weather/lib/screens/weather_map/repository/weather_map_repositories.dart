@@ -51,7 +51,7 @@ class WeatherMapRepositories extends BaseRepository<WeatherMapService> {
     notifyListeners();
   }
 
-  MapAdvisoriesModel advisories = const MapAdvisoriesModel();
+  MapAdvisoriesModel advisories = MapAdvisoriesModel();
   Status statusAdvisories = Status.none;
 
   Future<void> loadAdvisories() async {
@@ -72,22 +72,18 @@ class WeatherMapRepositories extends BaseRepository<WeatherMapService> {
     }
   }
 
-  static const Duration refreshInterval = Duration(minutes: 10);
+  static Duration refreshInterval = Duration(minutes: 10);
   static const int searchMinLength = 2;
 
-  static const List<String> _extraLayerKeys = ['uv', 'pressure'];
+  static List<String> _extraLayerKeys = ['uv', 'pressure'];
 
   static const int maxCommuneProvinces = 6;
 
   static const double selectedProvinceCommuneZoom = 7;
 
-  static const List<String> _communeDetailLayerKeys = [
-    'feelsLike',
-    'uv',
-    'pressure'
-  ];
+  static List<String> _communeDetailLayerKeys = ['feelsLike', 'uv', 'pressure'];
 
-  static const List<String> _communeMetricLayerKeys = [
+  static List<String> _communeMetricLayerKeys = [
     'temp',
     'cloud',
     'wind',
@@ -103,16 +99,16 @@ class WeatherMapRepositories extends BaseRepository<WeatherMapService> {
   String layerKey = MapLayerCatalog.defaultKey;
   ProvinceBoundariesModel? boundaries;
   AllWeatherModel allWeather = AllWeatherModel.empty;
-  Map<String, LayerValueModel> layerByCode = const {};
+  Map<String, LayerValueModel> layerByCode = {};
 
   int choroplethVersion = 0;
 
-  List<String> communeProvinces = const [];
+  List<String> communeProvinces = [];
 
   int communeVersion = 0;
 
   MapSelectionModel? selection;
-  List<SearchItemModel> suggestions = const [];
+  List<SearchItemModel> suggestions = [];
   bool searching = false;
   bool searchCompleted = false;
 
@@ -121,11 +117,11 @@ class WeatherMapRepositories extends BaseRepository<WeatherMapService> {
   MapSimulationModel? _simulation;
 
   static const int timelineHours = 12;
-  static const Duration playStep = Duration(milliseconds: 700);
+  static Duration playStep = Duration(milliseconds: 700);
 
-  static const Duration playTick = mapPlayTick;
-  List<DateTime> timeline = const [];
-  List<String> _timelineIso = const [];
+  static Duration playTick = mapPlayTick;
+  List<DateTime> timeline = [];
+  List<String> _timelineIso = [];
   int timeIndex = 0;
   bool playing = false;
 
@@ -146,7 +142,7 @@ class WeatherMapRepositories extends BaseRepository<WeatherMapService> {
   final Map<String, DateTime> _communeGeoFailedAt = {};
   final Map<String, _LayerCache> _communeValues = {};
   final Map<String, Future<void>> _communeValuesPending = {};
-  List<String> _wantedCommuneProvinces = const [];
+  List<String> _wantedCommuneProvinces = [];
   double _zoom = 0;
   List<double>? _viewBbox;
 
@@ -206,10 +202,10 @@ class WeatherMapRepositories extends BaseRepository<WeatherMapService> {
 
   Map<String, double> _provinceValuesAt(String layer, String? time) {
     final Map<String, LayerValueModel> src =
-        time == null ? layerByCode : (_provinceAt['$layer@$time'] ?? const {});
+        time == null ? layerByCode : (_provinceAt['$layer@$time'] ?? {});
     final Map<String, double> out = {};
     if (time == null) {
-      for (final String code in boundaries?.byCode.keys ?? const <String>[]) {
+      for (final String code in boundaries?.byCode.keys ?? <String>[]) {
         final double? v = valueOf(code);
         if (v != null) out[code] = v;
       }
@@ -281,7 +277,7 @@ class WeatherMapRepositories extends BaseRepository<WeatherMapService> {
   Future<void> selectLayer(String key) async {
     if (key == layerKey) return;
     layerKey = key;
-    layerByCode = const {};
+    layerByCode = {};
     choroplethVersion++;
     communeVersion++;
     notifyListeners();
@@ -297,7 +293,7 @@ class WeatherMapRepositories extends BaseRepository<WeatherMapService> {
 
   Map<String, dynamic> buildChoropleth() {
     final ProvinceBoundariesModel? b = boundaries;
-    if (b == null) return const {'type': 'FeatureCollection', 'features': []};
+    if (b == null) return {'type': 'FeatureCollection', 'features': []};
     return {
       'type': 'FeatureCollection',
       'features': [
@@ -308,7 +304,7 @@ class WeatherMapRepositories extends BaseRepository<WeatherMapService> {
 
   Map<String, dynamic> _withValue(Map<String, dynamic> feature) {
     final Map<String, dynamic> props = Map<String, dynamic>.of(
-      feature['properties'] as Map<String, dynamic>? ?? const {},
+      feature['properties'] as Map<String, dynamic>? ?? {},
     );
     props.remove('value');
     final String code = props['code'] as String? ?? '';
@@ -493,7 +489,7 @@ class WeatherMapRepositories extends BaseRepository<WeatherMapService> {
     final int token = ++_selectionToken;
     _selectionPoint = null;
     final String? code =
-        findProvinceCodeAt(boundaries?.features ?? const [], lat, lon);
+        findProvinceCodeAt(boundaries?.features ?? [], lat, lon);
     final ProvinceModel? province =
         code != null ? boundaries?.byCode[code] : null;
     final WeatherMetricsModel? metrics =
@@ -643,7 +639,7 @@ class WeatherMapRepositories extends BaseRepository<WeatherMapService> {
     final MapSelectionModel current = selection!;
     if (info == null) {
       final String? code = fallbackCode ??
-          findProvinceCodeAt(boundaries?.features ?? const [], lat, lon);
+          findProvinceCodeAt(boundaries?.features ?? [], lat, lon);
       final ProvinceModel? p = code != null ? boundaries?.byCode[code] : null;
       selection = current.copyWith(
         subtitle: current.subtitle ?? p?.name,
@@ -704,7 +700,7 @@ class WeatherMapRepositories extends BaseRepository<WeatherMapService> {
     final double? uv = _extraLayers['uv']?[code]?.value;
     final double? pressure = _extraLayers['pressure']?[code]?.value;
     if (base == null && uv == null && pressure == null) return null;
-    return (base ?? const WeatherMetricsModel())
+    return (base ?? WeatherMetricsModel())
         .withExtra(uvIndex: uv, pressure: pressure);
   }
 
@@ -722,7 +718,7 @@ class WeatherMapRepositories extends BaseRepository<WeatherMapService> {
         provinceFallback && provinceCode != null
             ? _provinceMetrics(provinceCode)
             : null;
-    final WeatherMetricsModel merged = (point ?? const WeatherMetricsModel())
+    final WeatherMetricsModel merged = (point ?? WeatherMetricsModel())
         .mergeMissing(commune)
         .mergeMissing(province);
     return merged.isEmpty ? null : merged;
@@ -807,7 +803,7 @@ class WeatherMapRepositories extends BaseRepository<WeatherMapService> {
           _communeValues[_communeKey(layerKey, pc, null)]?.byCode;
       for (final Map<String, dynamic> f in geo.features) {
         final Map<String, dynamic> props = Map<String, dynamic>.of(
-          f['properties'] as Map<String, dynamic>? ?? const {},
+          f['properties'] as Map<String, dynamic>? ?? {},
         );
         props.remove('value');
         final double? value = values?[props['code'] as String? ?? '']?.value;
@@ -843,7 +839,7 @@ class WeatherMapRepositories extends BaseRepository<WeatherMapService> {
   List<String> _computeCommuneProvinces() {
     final ProvinceBoundariesModel? b = boundaries;
     final List<double>? view = _viewBbox;
-    if (b == null) return const [];
+    if (b == null) return [];
     final List<String> codes = [];
     if (view != null && _zoom >= config.communeMinZoom) {
       final double cLon = (view[0] + view[2]) / 2;
@@ -907,7 +903,7 @@ class WeatherMapRepositories extends BaseRepository<WeatherMapService> {
     }
     final DateTime? failedAt = _communeGeoFailedAt[provinceCode];
     if (failedAt != null &&
-        DateTime.now().difference(failedAt) < const Duration(seconds: 30)) {
+        DateTime.now().difference(failedAt) < Duration(seconds: 30)) {
       return;
     }
     _communeGeoPending.add(provinceCode);
@@ -960,8 +956,7 @@ class WeatherMapRepositories extends BaseRepository<WeatherMapService> {
 
   void _setTimeline(List<String>? iso) {
     final String? keep = _timeIso;
-    final List<String> list =
-        (iso ?? const <String>[]).take(timelineHours).toList();
+    final List<String> list = (iso ?? <String>[]).take(timelineHours).toList();
     _timelineIso = list;
     timeline = [for (final String t in list) DateTime.parse(t).toLocal()];
     final int i = keep == null ? 0 : list.indexOf(keep);
@@ -1093,9 +1088,9 @@ class WeatherMapRepositories extends BaseRepository<WeatherMapService> {
             (await service.getLayerWeather(layer, time: time)).byCode;
       } on DioException catch (_) {
         // Giờ này không tô màu (để khi phát không đứng chờ); làm mới sẽ thử lại.
-        _provinceAt[key] = const {};
+        _provinceAt[key] = {};
       } catch (_) {
-        _provinceAt[key] = const {};
+        _provinceAt[key] = {};
       }
     })()
         .whenComplete(() => _provinceAtPending.remove(key));
@@ -1175,7 +1170,7 @@ class WeatherMapRepositories extends BaseRepository<WeatherMapService> {
         k: _provinceAt['$k@$time']?[province],
     });
     final WeatherMetricsModel merged =
-        (byCommune ?? const WeatherMetricsModel()).mergeMissing(
+        (byCommune ?? WeatherMetricsModel()).mergeMissing(
       start.specialZone == null ? byProvince : null,
     );
     if (merged.isEmpty) return;
@@ -1224,11 +1219,11 @@ class WeatherMapRepositories extends BaseRepository<WeatherMapService> {
     } on DioException catch (_) {
       await local;
       if (token != _searchToken || _disposed) return;
-      if (!shownLocal) suggestions = const [];
+      if (!shownLocal) suggestions = [];
     } catch (_) {
       await local;
       if (token != _searchToken || _disposed) return;
-      if (!shownLocal) suggestions = const [];
+      if (!shownLocal) suggestions = [];
     }
     searching = false;
     searchCompleted = true;
@@ -1248,10 +1243,10 @@ class WeatherMapRepositories extends BaseRepository<WeatherMapService> {
       suggestions = res.items;
     } on DioException catch (_) {
       if (token != _searchToken || _disposed) return;
-      suggestions = const [];
+      suggestions = [];
     } catch (_) {
       if (token != _searchToken || _disposed) return;
-      suggestions = const [];
+      suggestions = [];
     }
     searching = false;
     searchCompleted = true;
@@ -1261,7 +1256,7 @@ class WeatherMapRepositories extends BaseRepository<WeatherMapService> {
   void clearSuggestions() {
     _searchToken++;
     if (suggestions.isEmpty && !searching && !searchCompleted) return;
-    suggestions = const [];
+    suggestions = [];
     searching = false;
     searchCompleted = false;
     notifyListeners();
@@ -1269,7 +1264,7 @@ class WeatherMapRepositories extends BaseRepository<WeatherMapService> {
 
   Future<void> _loadLayerValues({bool notify = true}) async {
     final String key = layerKey;
-    Map<String, LayerValueModel> values = const {};
+    Map<String, LayerValueModel> values = {};
     try {
       values = (await service.getLayerWeather(key)).byCode;
     } on DioException catch (_) {
@@ -1338,15 +1333,15 @@ class _LayerCache {
   factory _LayerCache.retrySoon(
       Map<String, LayerValueModel>? previous, Duration ttl) {
     return _LayerCache(
-      DateTime.now().subtract(ttl).add(const Duration(minutes: 1)),
-      previous ?? const {},
+      DateTime.now().subtract(ttl).add(Duration(minutes: 1)),
+      previous ?? {},
     );
   }
 
   bool isFresh(Duration ttl) => DateTime.now().difference(at) < ttl;
 }
 
-const Map<String, List<String>> kRegionByProvinceCode = {
+Map<String, List<String>> kRegionByProvinceCode = {
   'Miền Bắc': [
     '01',
     '04',
@@ -1398,7 +1393,7 @@ String? findProvinceCodeAt(
         f['properties'] as Map<String, dynamic>?;
     if (geometry == null || props == null) continue;
     final List<dynamic> coords =
-        geometry['coordinates'] as List<dynamic>? ?? const [];
+        geometry['coordinates'] as List<dynamic>? ?? [];
     final bool inside = switch (geometry['type']) {
       'Polygon' => _inPolygon(coords, lat, lon),
       'MultiPolygon' =>

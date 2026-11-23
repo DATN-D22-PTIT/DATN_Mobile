@@ -13,16 +13,17 @@ class HourlyForecastWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (items.isEmpty) return const SizedBox.shrink();
+    PersonalPreferences.watch(context);
+    if (items.isEmpty) return SizedBox.shrink();
     return GestureDetector(
       onTap: onTap,
       behavior: HitTestBehavior.opaque,
       child: WeatherGlassCard(
-        padding: const EdgeInsets.fromLTRB(16, 12, 16, 14),
+        padding: EdgeInsets.fromLTRB(16, 12, 16, 14),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Row(
+            Row(
               children: [
                 Text(LocaleKeys.hourlyTitle,
                     style: OneUiText.weatherSectionTitle),
@@ -34,15 +35,15 @@ class HourlyForecastWidget extends StatelessWidget {
                 ),
               ],
             ),
-            const SizedBox(height: 12),
+            SizedBox(height: 12),
             SingleChildScrollView(
               scrollDirection: Axis.horizontal,
-              physics: const BouncingScrollPhysics(),
+              physics: BouncingScrollPhysics(),
               child: Row(
                 children: [
                   for (int i = 0; i < items.length; i++) ...[
                     SizedBox(width: 56, child: _buildHourColumn(items[i])),
-                    if (i != items.length - 1) const SizedBox(width: 8),
+                    if (i != items.length - 1) SizedBox(width: 8),
                   ],
                 ],
               ),
@@ -57,13 +58,13 @@ class HourlyForecastWidget extends StatelessWidget {
     return Column(
       children: [
         Text(formatHourLabel(item), style: OneUiText.weatherHourLabel),
-        const SizedBox(height: 10),
+        SizedBox(height: 10),
         WeatherConditionIcon(
           condition: item.condition,
           isDay: item.isDay,
           size: 24,
         ),
-        const SizedBox(height: 8),
+        SizedBox(height: 8),
         Text(
           formatTemp(item.temperature),
           style: OneUiText.weatherHourTemperature,

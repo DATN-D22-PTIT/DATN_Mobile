@@ -32,6 +32,7 @@ class _BodyLoginWidgetState extends State<BodyLoginWidget> {
 
   @override
   Widget build(BuildContext context) {
+    PersonalPreferences.watch(context);
     return SelectorBase<AuthRepositories>(
       selector: (ctx, p) => p.statusLogin,
       contextParrent: context,
@@ -62,7 +63,8 @@ class _BodyLoginWidgetState extends State<BodyLoginWidget> {
 
   Widget _buildHeader() {
     return Padding(
-      padding: EdgeInsets.fromLTRB(24, MediaQuery.paddingOf(context).top + 25, 24, 80),
+      padding: EdgeInsets.fromLTRB(
+          24, MediaQuery.paddingOf(context).top + 25, 24, 80),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -72,14 +74,15 @@ class _BodyLoginWidgetState extends State<BodyLoginWidget> {
                 width: 64,
                 height: 64,
                 alignment: Alignment.center,
-                decoration: const BoxDecoration(
+                decoration: BoxDecoration(
                   shape: BoxShape.circle,
                   color: ColorApp.authGlass,
                 ),
-                child: const AppSvgIcon(AppSvgs.cloud, size: 24, color: ColorApp.white),
+                child:
+                    AppSvgIcon(AppSvgs.cloud, size: 24, color: ColorApp.white),
               ),
-              const SizedBox(width: 14),
-              const Column(
+              SizedBox(width: 14),
+              Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(LocaleKeys.authBrand, style: OneUiText.authBrand),
@@ -89,10 +92,10 @@ class _BodyLoginWidgetState extends State<BodyLoginWidget> {
               ),
             ],
           ),
-          const SizedBox(height: 20),
-          const Text(LocaleKeys.authLoginTitle, style: OneUiText.authTitle),
-          const SizedBox(height: 4),
-          const Text(LocaleKeys.authLoginSubtitle, style: OneUiText.authSubtitle),
+          SizedBox(height: 20),
+          Text(LocaleKeys.authLoginTitle, style: OneUiText.authTitle),
+          SizedBox(height: 4),
+          Text(LocaleKeys.authLoginSubtitle, style: OneUiText.authSubtitle),
         ],
       ),
     );
@@ -100,8 +103,8 @@ class _BodyLoginWidgetState extends State<BodyLoginWidget> {
 
   Widget _buildCard() {
     return Container(
-      padding: const EdgeInsets.fromLTRB(24, 30, 24, 24),
-      decoration: const BoxDecoration(
+      padding: EdgeInsets.fromLTRB(24, 30, 24, 24),
+      decoration: BoxDecoration(
         color: ColorApp.white,
         borderRadius: BorderRadius.vertical(top: Radius.circular(32)),
       ),
@@ -116,7 +119,7 @@ class _BodyLoginWidgetState extends State<BodyLoginWidget> {
             controller: _identifier,
             keyboardType: TextInputType.emailAddress,
           ),
-          const SizedBox(height: 16),
+          SizedBox(height: 16),
           AuthTextField(
             fieldKey: AuthRepositories.fieldPassword,
             label: LocaleKeys.authPassword,
@@ -127,23 +130,23 @@ class _BodyLoginWidgetState extends State<BodyLoginWidget> {
             textInputAction: TextInputAction.done,
             onSubmitted: (_) => _submit(),
           ),
-          const SizedBox(height: 14),
+          SizedBox(height: 14),
           _buildOptionsRow(),
-          const SizedBox(height: 12),
-          const AuthFormError(),
+          SizedBox(height: 12),
+          AuthFormError(),
           AuthPrimaryButton(label: LocaleKeys.authLoginButton, onTap: _submit),
-          const SizedBox(height: 28),
+          SizedBox(height: 28),
           _buildDivider(),
-          const SizedBox(height: 25),
+          SizedBox(height: 25),
           _buildGoogleButton(),
-          const SizedBox(height: 28),
+          SizedBox(height: 28),
           AuthLinkRow(
             text: LocaleKeys.authNoAccount,
             link: LocaleKeys.authRegisterNow,
             onTap: _openRegister,
           ),
-          const SizedBox(height: 13),
-          const Padding(
+          SizedBox(height: 13),
+          Padding(
             padding: EdgeInsets.symmetric(horizontal: 23),
             child: Text(
               LocaleKeys.authTerms,
@@ -151,8 +154,8 @@ class _BodyLoginWidgetState extends State<BodyLoginWidget> {
               textAlign: TextAlign.center,
             ),
           ),
-          const SizedBox(height: 12),
-          const Row(
+          SizedBox(height: 12),
+          Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               AppSvgIcon(AppSvgs.lock, size: 14, color: ColorApp.authHint),
@@ -180,20 +183,24 @@ class _BodyLoginWidgetState extends State<BodyLoginWidget> {
         ),
         GestureDetector(
           onTap: () => _showMessage(LocaleKeys.authForgotSoon),
-          child: const Text(LocaleKeys.authForgot, style: OneUiText.authLink),
+          child: Text(LocaleKeys.authForgot, style: OneUiText.authLink),
         ),
       ],
     );
   }
 
   Widget _buildDivider() {
-    return const Row(
+    return Row(
       children: [
-        Expanded(child: Divider(height: 1, thickness: 1, color: ColorApp.authBorder)),
+        Expanded(
+            child:
+                Divider(height: 1, thickness: 1, color: ColorApp.authBorder)),
         SizedBox(width: 10),
         Text(LocaleKeys.authOrContinue, style: OneUiText.authDivider),
         SizedBox(width: 10),
-        Expanded(child: Divider(height: 1, thickness: 1, color: ColorApp.authBorder)),
+        Expanded(
+            child:
+                Divider(height: 1, thickness: 1, color: ColorApp.authBorder)),
       ],
     );
   }
@@ -208,7 +215,7 @@ class _BodyLoginWidgetState extends State<BodyLoginWidget> {
           borderRadius: BorderRadius.circular(16),
           border: Border.all(color: ColorApp.authBorder),
         ),
-        child: const Row(
+        child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             AppSvgIcon(AppSvgs.google, size: 20),
@@ -242,7 +249,7 @@ class _BodyLoginWidgetState extends State<BodyLoginWidget> {
 
   Future<void> _openRegister() async {
     final bool? registered = await Navigator.of(context).push<bool>(
-      MaterialPageRoute(builder: (_) => const RegisterScreen()),
+      MaterialPageRoute(builder: (_) => RegisterScreen()),
     );
     if (!mounted || registered != true) return;
     _openForecast();
@@ -250,7 +257,7 @@ class _BodyLoginWidgetState extends State<BodyLoginWidget> {
 
   void _openForecast() {
     Navigator.of(context).pushAndRemoveUntil(
-      MaterialPageRoute(builder: (_) => const WeatherScreen()),
+      MaterialPageRoute(builder: (_) => WeatherScreen()),
       (_) => false,
     );
   }

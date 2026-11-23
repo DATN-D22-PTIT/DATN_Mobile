@@ -13,6 +13,7 @@ class DetailHeaderWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    PersonalPreferences.watch(context);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
