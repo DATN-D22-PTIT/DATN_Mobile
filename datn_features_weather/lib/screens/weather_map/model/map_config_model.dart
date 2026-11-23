@@ -55,61 +55,121 @@ class MapLayerCatalog {
 
   static const List<MapLayerModel> defaults = [
     MapLayerModel(
-      key: 'temp',
-      label: LocaleKeys.mapLayerTemp,
-      unit: '°C',
-      metricField: 'temp',
-      stops: [
-        MapColorStop(-10, '#3b82f6'),
-        MapColorStop(0, '#22d3ee'),
-        MapColorStop(15, '#4ade80'),
-        MapColorStop(25, '#facc15'),
-        MapColorStop(32, '#f97316'),
-        MapColorStop(45, '#dc2626'),
-      ],
-      ticks: [-10, 0, 15, 30, 45],
-    ),
+        key: 'temp',
+        label: LocaleKeys.mapLayerTemp,
+        unit: '°C',
+        metricField: 'temp',
+        stops: [
+          MapColorStop(-10, '#3b82f6'),
+          MapColorStop(0, '#22d3ee'),
+          MapColorStop(15, '#4ade80'),
+          MapColorStop(25, '#facc15'),
+          MapColorStop(32, '#f97316'),
+          MapColorStop(45, '#dc2626')
+        ],
+        ticks: [
+          -10,
+          0,
+          15,
+          30,
+          45
+        ]),
     MapLayerModel(
-      key: 'cloud',
-      label: LocaleKeys.mapLayerCloud,
-      unit: '%',
-      metricField: 'cloudCover',
-      stops: [
-        MapColorStop(0, '#e0f2fe'),
-        MapColorStop(40, '#a5b4c8'),
-        MapColorStop(100, '#475569'),
-      ],
-      ticks: [0, 25, 50, 75, 100],
-    ),
+        key: 'rain',
+        label: LocaleKeys.mapLayerRain,
+        unit: 'mm',
+        metricField: 'precipitation',
+        stops: [
+          MapColorStop(0, '#eef2f7'),
+          MapColorStop(1, '#bae6fd'),
+          MapColorStop(5, '#38bdf8'),
+          MapColorStop(15, '#2563eb'),
+          MapColorStop(30, '#7c3aed'),
+          MapColorStop(50, '#be185d')
+        ],
+        ticks: [
+          0,
+          5,
+          15,
+          30,
+          50
+        ]),
     MapLayerModel(
-      key: 'wind',
-      label: LocaleKeys.mapLayerWind,
-      unit: 'km/h',
-      metricField: 'windSpeed',
-      stops: [
-        MapColorStop(0, '#d1fae5'),
-        MapColorStop(10, '#34d399'),
-        MapColorStop(20, '#0ea5e9'),
-        MapColorStop(30, '#6366f1'),
-        MapColorStop(50, '#a21caf'),
-      ],
-      ticks: [0, 10, 20, 30, 50],
-    ),
+        key: 'wind',
+        label: LocaleKeys.mapLayerWind,
+        unit: 'km/h',
+        metricField: 'windSpeed',
+        stops: [
+          MapColorStop(0, '#d1fae5'),
+          MapColorStop(10, '#34d399'),
+          MapColorStop(20, '#0ea5e9'),
+          MapColorStop(30, '#6366f1'),
+          MapColorStop(50, '#a21caf')
+        ],
+        ticks: [
+          0,
+          10,
+          20,
+          30,
+          50
+        ]),
     MapLayerModel(
-      key: 'rain',
-      label: LocaleKeys.mapLayerRain,
-      unit: 'mm',
-      metricField: 'precipitation',
-      stops: [
-        MapColorStop(0, '#eef2f7'),
-        MapColorStop(1, '#bae6fd'),
-        MapColorStop(5, '#38bdf8'),
-        MapColorStop(15, '#2563eb'),
-        MapColorStop(30, '#7c3aed'),
-        MapColorStop(50, '#be185d'),
-      ],
-      ticks: [0, 5, 15, 30, 50],
-    ),
+        key: 'cloud',
+        label: LocaleKeys.mapLayerCloud,
+        unit: '%',
+        metricField: 'cloudCover',
+        stops: [
+          MapColorStop(0, '#e0f2fe'),
+          MapColorStop(40, '#a5b4c8'),
+          MapColorStop(100, '#475569')
+        ],
+        ticks: [
+          0,
+          25,
+          50,
+          75,
+          100
+        ]),
+    MapLayerModel(
+        key: 'thunder',
+        label: LocaleKeys.mapLayerThunder,
+        unit: 'J/kg',
+        metricField: 'cape',
+        stops: [
+          MapColorStop(0, '#eef2f7'),
+          MapColorStop(300, '#a7f3d0'),
+          MapColorStop(1000, '#facc15'),
+          MapColorStop(2500, '#f97316'),
+          MapColorStop(3500, '#dc2626'),
+          MapColorStop(5000, '#7e22ce')
+        ],
+        ticks: [
+          0,
+          1000,
+          2500,
+          5000
+        ]),
+    MapLayerModel(
+        key: 'uv',
+        label: LocaleKeys.mapLayerUv,
+        unit: '',
+        metricField: 'uvIndex',
+        stops: [
+          MapColorStop(0, '#4ade80'),
+          MapColorStop(3, '#facc15'),
+          MapColorStop(6, '#f97316'),
+          MapColorStop(8, '#dc2626'),
+          MapColorStop(11, '#7e22ce'),
+          MapColorStop(14, '#581c87')
+        ],
+        ticks: [
+          0,
+          3,
+          6,
+          8,
+          11,
+          14
+        ]),
   ];
 
   static final RegExp _hex = RegExp(r'^#[0-9a-fA-F]{6}$');
@@ -153,7 +213,8 @@ class MapLayerCatalog {
     final List<MapColorStop> stops = [];
     for (final dynamic item in raw) {
       if (item is! List || item.length < 2) return const [];
-      final num? value = item[0] is num ? item[0] as num : num.tryParse('${item[0]}');
+      final num? value =
+          item[0] is num ? item[0] as num : num.tryParse('${item[0]}');
       final dynamic color = item[1];
       if (value == null || color is! String || !_hex.hasMatch(color)) {
         return const [];
@@ -196,8 +257,10 @@ class MapViewModel {
     if (json == null) return defaults;
     final List<double>? center = _latLng(json['center']);
     final List<dynamic>? bounds = json['maxBounds'] as List<dynamic>?;
-    final List<double>? sw = bounds != null && bounds.length == 2 ? _latLng(bounds[0]) : null;
-    final List<double>? ne = bounds != null && bounds.length == 2 ? _latLng(bounds[1]) : null;
+    final List<double>? sw =
+        bounds != null && bounds.length == 2 ? _latLng(bounds[0]) : null;
+    final List<double>? ne =
+        bounds != null && bounds.length == 2 ? _latLng(bounds[1]) : null;
     return MapViewModel(
       centerLat: center?[0] ?? defaults.centerLat,
       centerLon: center?[1] ?? defaults.centerLon,
@@ -265,13 +328,14 @@ class MapConfigModel {
 
   factory MapConfigModel.fromJson(Map<String, dynamic> json) {
     return MapConfigModel(
-      basemap: MapBasemapModel.fromJson(json['basemap'] as Map<String, dynamic>?),
+      basemap:
+          MapBasemapModel.fromJson(json['basemap'] as Map<String, dynamic>?),
       view: MapViewModel.fromJson(json['view'] as Map<String, dynamic>?),
       layers: MapLayerCatalog.merge(json['layers'] as List<dynamic>?),
       communeMinZoom:
           (json['communeMinZoom'] as num?)?.toDouble() ?? defaultCommuneMinZoom,
-      sovereigntyLabels:
-          SovereigntyLabelModel.listFrom(json['sovereigntyLabels'] as List<dynamic>?),
+      sovereigntyLabels: SovereigntyLabelModel.listFrom(
+          json['sovereigntyLabels'] as List<dynamic>?),
     );
   }
 }
@@ -304,7 +368,10 @@ class SovereigntyLabelModel {
     SovereigntyLabelModel(
         text: LocaleKeys.mapSovereigntyTruongSa, lat: 10.0, lon: 114.3),
     SovereigntyLabelModel(
-        text: LocaleKeys.mapSovereigntyEastSea, lat: 13.2, lon: 113.2, kind: kindSea),
+        text: LocaleKeys.mapSovereigntyEastSea,
+        lat: 13.2,
+        lon: 113.2,
+        kind: kindSea),
   ];
 
   static List<SovereigntyLabelModel> listFrom(List<dynamic>? json) {

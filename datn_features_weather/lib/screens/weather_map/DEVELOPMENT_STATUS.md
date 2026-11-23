@@ -70,3 +70,43 @@ Last updated: `2026-11-03`
 
 - `dart format`: chưa chạy (không có Flutter SDK trong môi trường thực hiện).
 - `flutter analyze`: chưa chạy - cần chạy sau `flutter pub get` (thêm `maplibre_gl`).
+
+## Cập nhật 2026-11-23
+
+- Menu lớp giữ kiểu mobile, cuộn theo chiều cao màn hình; 12 lớp có thang màu/metricField/ticks đồng bộ constants web.
+- Cảnh báo `/map/advisories`: nút đếm, bảng trượt, Hôm nay/48 giờ/Chỉ nguy hiểm; gom theo tỉnh và mức độ, mở/thu gọn cây bằng mũi tên lên/xuống.
+- Cảnh báo có trạng thái tải/lỗi/rỗng, tải lại và tự làm mới theo bản đồ.
+- Kiểm tra logic Dart trực tiếp: pass (gom tỉnh, mức độ, giao ngày, mốc nửa đêm, lọc nguy hiểm, 48 giờ, response rỗng).
+- Flutter test/analyze bị chặn ghi cache SDK ngoài workspace. ADB bị sandbox chặn mở socket 5037; chưa chạy được simulator.
+- Radar/bão/sóng/lũ, heatmap, địa điểm yêu thích chưa được triển khai trong đợt này.
+
+### Chạy thực tế sau khi mở Full access (2026-11-23)
+
+- SDK riêng `/home/lethanhdat/Documents/flutter_3.29.3`: Flutter 3.29.3, Dart 3.7.2; pub get thành công.
+- `flutter test`: 2/2 pass. `flutter analyze`: chỉ 3 info tên biến có sẵn trong `lib/enviroment_config.dart`, không có lỗi.
+- Build và cài debug trên emulator-5554 thành công. Phiên app cũ hết hạn; dùng entrypoint preview tạm để mở màn bản đồ public, đã xóa entrypoint sau khi chạy.
+- Xác nhận dữ liệu thật từ gateway: config/ranh giới/weather/times/advisories trả 200; chọn Độ ẩm trả 200; menu đủ 12 lớp, lọc 48 giờ và Chỉ nguy hiểm, cây cảnh báo mở/thu gọn hoạt động.
+- Backend registry/config/hazelcast/authen/service2/service1/simulation/gateway đang chạy; log ở `/tmp/weather-backend-logs/`.
+
+### Giao diện cảnh báo và huy hiệu (2026-11-23)
+
+- Bảng cảnh báo theo frame Figma: tay nắm, tiêu đề/đếm/cập nhật, segmented Hôm nay/48 giờ, switch nhỏ, ô icon 34px và cây con.
+- Chỉ cảnh báo dùng SVG PrimeIcons từ chính đường path `Front_End/node_modules/primeicons/fonts/primeicons.svg`, kèm MIT license. Các icon lớp thời tiết/tìm kiếm/định vị/quay lại/zoom giữ như trước.
+- Huy hiệu bản đồ: 22px, một huy hiệu theo cảnh báo nặng nhất mỗi tỉnh, chỉ WARNING/DANGER; lọc đồng bộ danh sách, ẩn khi zoom mức xã và tránh đè nhãn chủ quyền. Bấm huy hiệu chọn tỉnh và mở chi tiết.
+- Simulator: đã xác nhận huy hiệu tại Lạng Sơn, bấm mở chi tiết tỉnh. Bộ lọc giữ trong repository khi đóng/mở bảng.
+- 5/5 test pass, gồm SVG asset, tap huy hiệu, mở/thu gọn cây và bộ lọc màn hẹp. Phân tích các file UI mới không có issue.
+
+### Bản sửa sau khi đối chiếu web và kiểm tra zoom (2026-11-23)
+
+- Menu mặc định chỉ 6 lớp chính (temp/rain/wind/cloud/thunder/uv). Sáu lớp nâng cao nằm dưới nút Mở rộng/Thu gọn ngay trong menu dọc hiện tại; giữ icon mobile cũ.
+- Thay huy hiệu Flutter phủ theo pixel bằng GeoJSON Point + SymbolLayer của MapLibre. Điểm đặt theo centroid tỉnh, cùng bộ lọc với danh sách; kích thước 22dp và ảnh được raster hóa từ SVG web theo mật độ pixel máy.
+- Đã kiểm tra bản build mới trên emulator-5554: overview, zoom in/out, bấm huy hiệu Lạng Sơn mở đúng chi tiết. Không còn tính vị trí huy hiệu bằng toScreenLocation.
+- 7/7 test pass: thêm kiểm tra 6 lớp/Mở rộng, GeoJSON không thay đổi tọa độ khi đổi viewport, lọc theo mức/thời gian và raster hóa SVG thật.
+
+- Nút Mở rộng/Thu gọn được ghim ngoài vùng cuộn của menu; test với chiều cao 320px xác nhận Thu gọn luôn bấm được, simulator đã kiểm tra.
+
+### Phạm vi chốt: chỉ 6 lớp mobile (2026-11-23)
+
+- Theo yêu cầu cuối: xóa sáu lớp nâng cao khỏi catalog lựa chọn mobile và bỏ toàn bộ nút/trạng thái Mở rộng/Thu gọn.
+- Menu chỉ có temp/rain/wind/cloud/thunder/uv; giữ hình thức và icon mobile hiện có. Các chỉ số trong bảng chi tiết tỉnh vẫn phục vụ luồng chi tiết hiện tại.
+- 7/7 test pass; test menu xác nhận đúng sáu lựa chọn và bấm UV trả đúng khóa.

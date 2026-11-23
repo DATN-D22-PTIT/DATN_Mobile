@@ -20,6 +20,8 @@ class MapLayerPopupWidget extends StatelessWidget {
     'cloud': Icons.cloud_outlined,
     'wind': Icons.air,
     'rain': Icons.grain,
+    'thunder': Icons.thunderstorm_outlined,
+    'uv': Icons.wb_sunny_outlined,
   };
 
   @override
@@ -31,17 +33,17 @@ class MapLayerPopupWidget extends StatelessWidget {
         color: ColorApp.white,
         borderRadius: BorderRadius.circular(16),
         boxShadow: const [
-          BoxShadow(color: ColorApp.mapShadow, blurRadius: 24, offset: Offset(0, 8)),
+          BoxShadow(
+              color: ColorApp.mapShadow, blurRadius: 24, offset: Offset(0, 8)),
         ],
       ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
+      child: SingleChildScrollView(
+        child: Column(mainAxisSize: MainAxisSize.min, children: [
           for (int i = 0; i < layers.length; i++) ...[
             if (i > 0) const SizedBox(height: 6),
             _buildItem(layers[i]),
           ],
-        ],
+        ]),
       ),
     );
   }
@@ -68,7 +70,9 @@ class MapLayerPopupWidget extends StatelessWidget {
               Expanded(
                 child: Text(
                   layer.label,
-                  style: active ? OneUiText.mapLayerItemActive : OneUiText.mapLayerItem,
+                  style: active
+                      ? OneUiText.mapLayerItemActive
+                      : OneUiText.mapLayerItem,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                 ),

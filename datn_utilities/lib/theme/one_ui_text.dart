@@ -1064,4 +1064,36 @@ class OneUiText {
     height: 1.4,
     color: ColorApp.authSubtitle,
   );
+  static const TextStyle mapAlertHeading = TextStyle(
+      fontFamily: fontFamily,
+      fontSize: 16,
+      fontWeight: FontWeight.w700,
+      color: ColorApp.mapTextPrimary);
+  static const TextStyle mapAlertRegion = TextStyle(
+      fontFamily: fontFamily,
+      fontSize: 14,
+      fontWeight: FontWeight.w600,
+      color: ColorApp.mapTextPrimary);
+  static const TextStyle mapAlertSubtitle = TextStyle(
+      fontFamily: fontFamily,
+      fontSize: 11,
+      fontWeight: FontWeight.w400,
+      color: ColorApp.mapTextMuted,
+      height: 1.35);
+  static const TextStyle mapAlertFilter = TextStyle(
+      fontFamily: fontFamily,
+      fontSize: 12,
+      fontWeight: FontWeight.w500,
+      color: ColorApp.mapTextMuted);
+  static const TextStyle mapAlertMeta = TextStyle(
+      fontFamily: fontFamily,
+      fontSize: 10,
+      fontWeight: FontWeight.w400,
+      color: ColorApp.mapTextMuted,
+      height: 1.4);
+  static const TextStyle mapAlertBadge = TextStyle(
+      fontFamily: fontFamily,
+      fontSize: 10,
+      fontWeight: FontWeight.w700,
+      color: ColorApp.white);
 }

@@ -10,6 +10,7 @@ import 'package:maplibre_gl/maplibre_gl.dart';
 
 import '../repository/weather_map_repositories.dart';
 import '../model/map_config_model.dart';
+import '../model/map_advisory_model.dart';
 import '../model/map_place_model.dart';
 import '../model/map_selection_model.dart';
 import '../model/map_simulation_model.dart';
@@ -20,6 +21,7 @@ import 'map_layer_popup_widget.dart';
 import 'map_legend_widget.dart';
 import 'map_zoom_control_widget.dart';
 import 'map_round_button.dart';
+import 'map_advisory_sheet_widget.dart';
 import 'map_search_bar_widget.dart';
 import 'map_simulation_actions_widget.dart';
 import 'map_simulation_editor_sheet.dart';
@@ -66,6 +68,13 @@ class _WeatherMapViewWidgetState extends State<WeatherMapViewWidget> {
   Offset? _anchor;
 
   List<({SovereigntyLabelModel label, Offset at})> _labels = const [];
+  static const _advisorySourceId = 'wf-advisories';
+  static const _advisoryLayerId = 'wf-advisories-symbols';
+  final Set<String> _advisoryImages = {};
+  bool _advisoryLayerReady = false;
+  bool _syncingAdvisories = false, _advisorySyncAgain = false;
+  MapAdvisoriesModel? _projectedAdvisories;
+  bool? _projectedTodayOnly, _projectedDangerOnly;
   bool _projecting = false;
   bool _projectAgain = false;
 
@@ -90,7 +99,19 @@ class _WeatherMapViewWidgetState extends State<WeatherMapViewWidget> {
 
   void _onRepoChanged() {
     final WeatherMapRepositories? repo = _repo;
-    if (repo == null || !_styleReady || repo.colorVersion == _appliedColorVersion) return;
+    if (repo != null &&
+        _styleReady &&
+        (!identical(_projectedAdvisories, repo.advisories) ||
+            _projectedTodayOnly != repo.advisoryTodayOnly ||
+            _projectedDangerOnly != repo.advisoryDangerOnly)) {
+      _projectedAdvisories = repo.advisories;
+      _projectedTodayOnly = repo.advisoryTodayOnly;
+      _projectedDangerOnly = repo.advisoryDangerOnly;
+      unawaited(_syncNativeAdvisories());
+    }
+    if (repo == null ||
+        !_styleReady ||
+        repo.colorVersion == _appliedColorVersion) return;
     _runSync();
   }
 
@@ -106,16 +127,22 @@ class _WeatherMapViewWidgetState extends State<WeatherMapViewWidget> {
 
   @override
   Widget build(BuildContext context) {
-    final MapLayerModel layer = context.select((WeatherMapRepositories p) => p.layer);
-    final List<MapLayerModel> layers = context.select((WeatherMapRepositories p) => p.layers);
-    final int version = context.select((WeatherMapRepositories p) => p.choroplethVersion);
+    final MapLayerModel layer =
+        context.select((WeatherMapRepositories p) => p.layer);
+    final List<MapLayerModel> layers =
+        context.select((WeatherMapRepositories p) => p.layers);
+    final int version =
+        context.select((WeatherMapRepositories p) => p.choroplethVersion);
     final int communeVersion =
         context.select((WeatherMapRepositories p) => p.communeVersion);
     final MapSelectionModel? selection =
         context.select((WeatherMapRepositories p) => p.selection);
-    final String? notice = context.select((WeatherMapRepositories p) => p.notice);
-    final List<DateTime> times = context.select((WeatherMapRepositories p) => p.timeline);
-    final int timeIndex = context.select((WeatherMapRepositories p) => p.timeIndex);
+    final String? notice =
+        context.select((WeatherMapRepositories p) => p.notice);
+    final List<DateTime> times =
+        context.select((WeatherMapRepositories p) => p.timeline);
+    final int timeIndex =
+        context.select((WeatherMapRepositories p) => p.timeIndex);
     final MapSimulationModel? simulation =
         context.select((WeatherMapRepositories p) => p.simulation);
     final bool hasTimeline = times.length > 1;
@@ -128,21 +155,28 @@ class _WeatherMapViewWidgetState extends State<WeatherMapViewWidget> {
       children: [
         Positioned.fill(child: _buildMap()),
         for (final l in _labels) _buildSovereigntyLabel(l.label, l.at),
-        Positioned(top: top + 112, left: 14, child: MapLegendWidget(layer: layer)),
+        Positioned(
+            top: top + 112, left: 14, child: MapLegendWidget(layer: layer)),
         if (selection != null && _anchor != null) _buildCallout(selection),
-        Positioned(top: top + 121, right: 16, child: _buildSideButtons()),
+        Positioned(top: top + 65, right: 16, child: _buildSideButtons()),
         if (_layerPanelOpen)
           Positioned(
             top: top + 165,
             right: 71,
-            child: MapLayerPopupWidget(
-              layers: layers,
-              selectedKey: layer.key,
-              onSelect: _onSelectLayer,
+            child: ConstrainedBox(
+              constraints: BoxConstraints(
+                  maxHeight: (MediaQuery.sizeOf(context).height - top - 210)
+                      .clamp(80.0, 520.0)),
+              child: MapLayerPopupWidget(
+                layers: layers,
+                selectedKey: layer.key,
+                onSelect: _onSelectLayer,
+              ),
             ),
           ),
         Positioned(top: top + 11, left: 16, right: 16, child: _buildTopBar()),
-        Positioned(top: top + 63, left: 68, right: 16, child: _buildSuggestions()),
+        Positioned(
+            top: top + 63, left: 68, right: 16, child: _buildSuggestions()),
         if (selection == null && hasTimeline)
           Positioned(
             left: 16,
@@ -157,13 +191,18 @@ class _WeatherMapViewWidgetState extends State<WeatherMapViewWidget> {
             bottom: 0,
             child: MapDetailSheetWidget(
               selection: selection,
-              forecastAt: timeIndex > 0 && hasTimeline ? times[timeIndex] : null,
-              timeline: hasTimeline && simulation == null ? const _TimelineHost() : null,
+              forecastAt:
+                  timeIndex > 0 && hasTimeline ? times[timeIndex] : null,
+              timeline: hasTimeline && simulation == null
+                  ? const _TimelineHost()
+                  : null,
               simulation: simulation,
               onEditParam: (p) => _onEditSimulationParam(selection, p),
-              onResetSimulation: context.read<WeatherMapRepositories>().resetSimulation,
+              onResetSimulation:
+                  context.read<WeatherMapRepositories>().resetSimulation,
               footer: const MapSimulationActionsWidget(),
-              onClose: () => context.read<WeatherMapRepositories>().clearSelection(),
+              onClose: () =>
+                  context.read<WeatherMapRepositories>().clearSelection(),
             ),
           ),
       ],
@@ -190,8 +229,10 @@ class _WeatherMapViewWidgetState extends State<WeatherMapViewWidget> {
   }
 
   Widget _buildMap() {
-    final MapViewModel view = context.select((WeatherMapRepositories p) => p.config.view);
-    final String? styleUrl = context.select((WeatherMapRepositories p) => p.styleUrl);
+    final MapViewModel view =
+        context.select((WeatherMapRepositories p) => p.config.view);
+    final String? styleUrl =
+        context.select((WeatherMapRepositories p) => p.styleUrl);
     final List<double> b = view.maxBounds;
     return LayoutBuilder(
       builder: (context, constraints) {
@@ -211,7 +252,8 @@ class _WeatherMapViewWidgetState extends State<WeatherMapViewWidget> {
         view.maxZoom,
       ),
       cameraTargetBounds: CameraTargetBounds(
-        LatLngBounds(southwest: LatLng(b[0], b[1]), northeast: LatLng(b[2], b[3])),
+        LatLngBounds(
+            southwest: LatLng(b[0], b[1]), northeast: LatLng(b[2], b[3])),
       ),
       trackCameraPosition: true,
       compassEnabled: false,
@@ -236,8 +278,11 @@ class _WeatherMapViewWidgetState extends State<WeatherMapViewWidget> {
   Future<void> _onStyleLoaded() async {
     final MapLibreMapController? c = _controller;
     if (c == null || !mounted) return;
-    final WeatherMapRepositories provider = context.read<WeatherMapRepositories>();
+    final WeatherMapRepositories provider =
+        context.read<WeatherMapRepositories>();
     _styleReady = false;
+    _advisoryLayerReady = false;
+    _advisoryImages.clear();
     _appliedColors.clear();
 
     String? belowLayerId;
@@ -258,7 +303,8 @@ class _WeatherMapViewWidgetState extends State<WeatherMapViewWidget> {
         _fillLayerId,
         FillLayerProperties(
           fillColor: layerFillColorExpression(provider.layer),
-          fillOpacity: provinceFillOpacityExpression(hasBasemap: provider.hasBasemap),
+          fillOpacity:
+              provinceFillOpacityExpression(hasBasemap: provider.hasBasemap),
         ),
         belowLayerId: belowLayerId,
         enableInteraction: false,
@@ -336,8 +382,24 @@ class _WeatherMapViewWidgetState extends State<WeatherMapViewWidget> {
       await c.setGeoJsonSource(_sourceId, provider.buildChoropleth());
       await c.setGeoJsonSource(_communeSourceId, provider.buildCommunes());
     }
+    await c.addGeoJsonSource(
+        _advisorySourceId, const {'type': 'FeatureCollection', 'features': []});
+    await c.addSymbolLayer(
+        _advisorySourceId,
+        _advisoryLayerId,
+        const SymbolLayerProperties(
+            iconImage: ['get', 'icon'],
+            iconSize: 1,
+            iconAnchor: 'bottom-left',
+            iconOffset: [6, -6],
+            iconAllowOverlap: true,
+            iconIgnorePlacement: true),
+        maxzoom: provider.config.communeMinZoom,
+        enableInteraction: false);
+    _advisoryLayerReady = true;
     if (!mounted) return;
     _styleReady = true;
+    await _syncNativeAdvisories();
     _appliedVersion = provider.choroplethVersion;
     _appliedCommuneVersion = provider.communeVersion;
     _appliedColorVersion = provider.colorVersion;
@@ -349,7 +411,8 @@ class _WeatherMapViewWidgetState extends State<WeatherMapViewWidget> {
     final Size? size = _mapSize;
     if (size != null && provider.selection == null) {
       await c.moveCamera(
-        CameraUpdate.newCameraPosition(_vietnamCameraFor(size, provider.config.view)),
+        CameraUpdate.newCameraPosition(
+            _vietnamCameraFor(size, provider.config.view)),
       );
     }
     await _onCameraIdle();
@@ -361,7 +424,8 @@ class _WeatherMapViewWidgetState extends State<WeatherMapViewWidget> {
     final MapLibreMapController? c = _controller;
     final Size? size = _mapSize;
     if (c == null || size == null || !mounted) return;
-    final WeatherMapRepositories provider = context.read<WeatherMapRepositories>();
+    final WeatherMapRepositories provider =
+        context.read<WeatherMapRepositories>();
     final CameraPosition? before = c.cameraPosition;
     final List<double>? region = await provider.regionBoundsAtCurrentLocation();
     if (region == null || !mounted || provider.selection != null) return;
@@ -388,8 +452,9 @@ class _WeatherMapViewWidgetState extends State<WeatherMapViewWidget> {
       (a.target.longitude - b.target.longitude).abs() > 0.01;
 
   List<Object> _provinceOutlineFilter(MapSelectionModel? selection) {
-    final String code =
-        selection?.kind == MapSelectionKind.province ? (selection?.provinceCode ?? '') : '';
+    final String code = selection?.kind == MapSelectionKind.province
+        ? (selection?.provinceCode ?? '')
+        : '';
     return [
       '==',
       ['get', 'code'],
@@ -466,7 +531,8 @@ class _WeatherMapViewWidgetState extends State<WeatherMapViewWidget> {
     }
   }
 
-  Future<void> _applyColors(MapLibreMapController c, WeatherMapRepositories provider) async {
+  Future<void> _applyColors(
+      MapLibreMapController c, WeatherMapRepositories provider) async {
     final Map<String, double>? provinces = provider.hourProvinceValues;
     final Map<String, double>? communes = provider.hourCommuneValues;
     await _setFill(
@@ -505,13 +571,15 @@ class _WeatherMapViewWidgetState extends State<WeatherMapViewWidget> {
   Future<void> _sync() async {
     final MapLibreMapController? c = _controller;
     if (c == null || !mounted || !_styleReady) return;
-    final WeatherMapRepositories provider = context.read<WeatherMapRepositories>();
+    final WeatherMapRepositories provider =
+        context.read<WeatherMapRepositories>();
 
     if (provider.layerKey != _appliedLayerKey) {
       _appliedLayerKey = provider.layerKey;
       _appliedColors.clear();
     }
-    if (provider.colorVersion != _appliedColorVersion || _appliedColors.isEmpty) {
+    if (provider.colorVersion != _appliedColorVersion ||
+        _appliedColors.isEmpty) {
       _appliedColorVersion = provider.colorVersion;
       await _applyColors(c, provider);
     }
@@ -528,7 +596,8 @@ class _WeatherMapViewWidgetState extends State<WeatherMapViewWidget> {
     if (outlineKey != _appliedOutlineKey) {
       _appliedOutlineKey = outlineKey;
       await c.setFilter(_selectedLayerId, _provinceOutlineFilter(selection));
-      await c.setFilter(_communeSelectedLayerId, _communeOutlineFilter(selection));
+      await c.setFilter(
+          _communeSelectedLayerId, _communeOutlineFilter(selection));
     }
     if (selection?.token != _appliedSelectionToken) {
       _appliedSelectionToken = selection?.token;
@@ -546,7 +615,8 @@ class _WeatherMapViewWidgetState extends State<WeatherMapViewWidget> {
   }
 
   Future<void> _onMapClick(Point<double> point, LatLng latLng) async {
-    final WeatherMapRepositories provider = context.read<WeatherMapRepositories>();
+    final WeatherMapRepositories provider =
+        context.read<WeatherMapRepositories>();
     _searchFocus.unfocus();
     provider.clearSuggestions();
     if (_layerPanelOpen) {
@@ -555,7 +625,14 @@ class _WeatherMapViewWidgetState extends State<WeatherMapViewWidget> {
     }
     final MapLibreMapController? c = _controller;
     if (c == null || !_styleReady) return;
-    final SovereigntyZone? zone = sovereigntyZoneAt(latLng.latitude, latLng.longitude);
+    final badgeCode = await _codeAt(c, point, _advisoryLayerId);
+    if (!mounted) return;
+    if (badgeCode != null) {
+      await _selectAdvisoryProvince(badgeCode);
+      return;
+    }
+    final SovereigntyZone? zone =
+        sovereigntyZoneAt(latLng.latitude, latLng.longitude);
     if (zone != null) {
       provider.selectZone(zone, latLng.latitude, latLng.longitude);
       return;
@@ -581,7 +658,8 @@ class _WeatherMapViewWidgetState extends State<WeatherMapViewWidget> {
     String layerId,
   ) async {
     try {
-      final List<dynamic> features = await c.queryRenderedFeatures(point, [layerId], null);
+      final List<dynamic> features =
+          await c.queryRenderedFeatures(point, [layerId], null);
       return features.map(_featureCode).whereType<String>().firstOrNull;
     } catch (_) {
       return null;
@@ -614,7 +692,8 @@ class _WeatherMapViewWidgetState extends State<WeatherMapViewWidget> {
     }
     _projecting = true;
     try {
-      final WeatherMapRepositories provider = context.read<WeatherMapRepositories>();
+      final WeatherMapRepositories provider =
+          context.read<WeatherMapRepositories>();
       final MapSelectionModel? selection = provider.selection;
       final double zoom = c.cameraPosition?.zoom ?? 0;
       final List<SovereigntyLabelModel> labels = [
@@ -622,16 +701,20 @@ class _WeatherMapViewWidgetState extends State<WeatherMapViewWidget> {
           if (zoom >= l.minZoom) l,
       ];
       final List<Point<num>> points = await Future.wait([
-        if (selection != null) c.toScreenLocation(LatLng(selection.lat, selection.lon)),
-        for (final SovereigntyLabelModel l in labels) c.toScreenLocation(LatLng(l.lat, l.lon)),
+        if (selection != null)
+          c.toScreenLocation(LatLng(selection.lat, selection.lon)),
+        for (final SovereigntyLabelModel l in labels)
+          c.toScreenLocation(LatLng(l.lat, l.lon)),
       ]);
       if (!mounted) return;
-      final double ratio = Platform.isAndroid ? MediaQuery.devicePixelRatioOf(context) : 1;
+      final double ratio =
+          Platform.isAndroid ? MediaQuery.devicePixelRatioOf(context) : 1;
       Offset toOffset(Point<num> pt) => Offset(pt.x / ratio, pt.y / ratio);
       int i = 0;
       final Offset? anchor = selection != null ? toOffset(points[i++]) : null;
       final List<({SovereigntyLabelModel label, Offset at})> placed = [
-        for (final SovereigntyLabelModel l in labels) (label: l, at: toOffset(points[i++])),
+        for (final SovereigntyLabelModel l in labels)
+          (label: l, at: toOffset(points[i++])),
       ];
       setState(() {
         _anchor = anchor;
@@ -646,6 +729,74 @@ class _WeatherMapViewWidgetState extends State<WeatherMapViewWidget> {
         _project();
       }
     }
+  }
+
+  Future<void> _syncNativeAdvisories() async {
+    final c = _controller;
+    if (c == null || !mounted || !_advisoryLayerReady) return;
+    if (_syncingAdvisories) {
+      _advisorySyncAgain = true;
+      return;
+    }
+    _syncingAdvisories = true;
+    try {
+      final repo = context.read<WeatherMapRepositories>();
+      for (final items in repo.advisoryGroups.values) {
+        final item = items.first;
+        if (item.rank < 2) continue;
+        final key = 'advisory-${item.type}-${item.level}';
+        if (_advisoryImages.contains(key)) continue;
+        final bytes = await mapAdvisoryMarkerImage(
+            MapWebIcons.advisoriesByType[item.type] ?? MapWebIcons.warning,
+            danger: item.level == 'DANGER',
+            pixelRatio: MediaQuery.devicePixelRatioOf(context));
+        if (!mounted || !identical(c, _controller) || !_advisoryLayerReady)
+          return;
+        await c.addImage(key, bytes);
+        _advisoryImages.add(key);
+      }
+      if (!mounted || !identical(c, _controller) || !_advisoryLayerReady)
+        return;
+      await c.setGeoJsonSource(_advisorySourceId, repo.buildAdvisoryGeoJson());
+    } catch (_) {
+      // Style bị thay/hủy trong lúc nạp icon: đồng bộ lại khi style kế tiếp sẵn sàng.
+    } finally {
+      _syncingAdvisories = false;
+      if (_advisorySyncAgain) {
+        _advisorySyncAgain = false;
+        unawaited(_syncNativeAdvisories());
+      }
+    }
+  }
+
+  Future<void> _selectAdvisoryProvince(String code) async {
+    final repo = context.read<WeatherMapRepositories>();
+    final province = repo.boundaries?.byCode[code];
+    if (province?.centroidLat == null || province?.centroidLon == null) return;
+    repo.selectProvince(code, province!.centroidLat!, province.centroidLon!);
+    final c = _controller;
+    if (c == null) return;
+    await _runSync();
+    if (!mounted) return;
+    final box = province.bbox;
+    if (box != null) {
+      await c.animateCamera(
+          CameraUpdate.newLatLngBounds(
+              LatLngBounds(
+                  southwest: LatLng(box[1], box[0]),
+                  northeast: LatLng(box[3], box[2])),
+              left: 48,
+              top: 130,
+              right: 48,
+              bottom: 320),
+          duration: _flyDuration);
+    } else {
+      await c.animateCamera(
+          CameraUpdate.newLatLngZoom(
+              LatLng(province.centroidLat!, province.centroidLon!), 7),
+          duration: _flyDuration);
+    }
+    _project();
   }
 
   Widget _buildSovereigntyLabel(SovereigntyLabelModel label, Offset at) {
@@ -675,7 +826,8 @@ class _WeatherMapViewWidgetState extends State<WeatherMapViewWidget> {
       child: IgnorePointer(
         child: FractionalTranslation(
           translation: const Offset(-0.5, -1),
-          child: MapCalloutWidget(selection: selection, timeLabel: _calloutTime()),
+          child:
+              MapCalloutWidget(selection: selection, timeLabel: _calloutTime()),
         ),
       ),
     );
@@ -714,8 +866,10 @@ class _WeatherMapViewWidgetState extends State<WeatherMapViewWidget> {
   Widget _buildSuggestions() {
     final List<SearchItemModel> items =
         context.select((WeatherMapRepositories p) => p.suggestions);
-    final bool searching = context.select((WeatherMapRepositories p) => p.searching);
-    final bool completed = context.select((WeatherMapRepositories p) => p.searchCompleted);
+    final bool searching =
+        context.select((WeatherMapRepositories p) => p.searching);
+    final bool completed =
+        context.select((WeatherMapRepositories p) => p.searchCompleted);
     return MapSuggestionListWidget(
       items: items,
       searching: searching,
@@ -724,9 +878,48 @@ class _WeatherMapViewWidgetState extends State<WeatherMapViewWidget> {
     );
   }
 
+  Future<void> _openAdvisories() async {
+    setState(() => _layerPanelOpen = false);
+    final repo = context.read<WeatherMapRepositories>();
+    repo.pause();
+    await showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: ColorApp.white,
+      shape: const RoundedRectangleBorder(
+          borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
+      builder: (_) => ChangeNotifierProvider.value(
+          value: repo, child: const MapAdvisorySheetWidget()),
+    );
+  }
+
   Widget _buildSideButtons() {
     return Column(
       children: [
+        Stack(clipBehavior: Clip.none, children: [
+          MapRoundButton(
+              icon: Icons.warning_amber_rounded,
+              iconWidget: const MapWebIcon(MapWebIcons.warning,
+                  size: 20, color: ColorApp.mapAlertDanger),
+              iconColor: ColorApp.mapAlertDanger,
+              onTap: _openAdvisories),
+          Positioned(
+              right: 0,
+              top: -3,
+              child: Selector<WeatherMapRepositories, int>(
+                selector: (_, p) => p.advisories.items.length,
+                builder: (_, count, __) => count == 0
+                    ? const SizedBox.shrink()
+                    : Container(
+                        padding: const EdgeInsets.all(3),
+                        decoration: const BoxDecoration(
+                            color: ColorApp.mapAlertDanger,
+                            shape: BoxShape.circle),
+                        child: Text('$count', style: OneUiText.mapAlertBadge),
+                      ),
+              )),
+        ]),
+        const SizedBox(height: 12),
         MapRoundButton(
           icon: Icons.navigation_outlined,
           iconColor: ColorApp.mapAccent,
@@ -750,7 +943,8 @@ class _WeatherMapViewWidgetState extends State<WeatherMapViewWidget> {
 
   Future<void> _zoom(CameraUpdate update) async {
     if (_layerPanelOpen) setState(() => _layerPanelOpen = false);
-    await _controller?.animateCamera(update, duration: const Duration(milliseconds: 250));
+    await _controller?.animateCamera(update,
+        duration: const Duration(milliseconds: 250));
   }
 
   void _onSelectLayer(String key) {
@@ -775,7 +969,8 @@ class _WeatherMapViewWidgetState extends State<WeatherMapViewWidget> {
     _searchDebounce?.cancel();
     _searchFocus.unfocus();
     _searchController.text = item.name;
-    final WeatherMapRepositories provider = context.read<WeatherMapRepositories>();
+    final WeatherMapRepositories provider =
+        context.read<WeatherMapRepositories>();
     final Future<void> pick = provider.pickSearchResult(item);
     _flownSelectionToken = provider.selection?.token;
 
@@ -806,7 +1001,8 @@ class _WeatherMapViewWidgetState extends State<WeatherMapViewWidget> {
     await pick;
   }
 
-  Future<void> _onEditSimulationParam(MapSelectionModel selection, SimulationParam param) async {
+  Future<void> _onEditSimulationParam(
+      MapSelectionModel selection, SimulationParam param) async {
     final WeatherMapRepositories repo = context.read<WeatherMapRepositories>();
     final MapSimulationModel? sim = repo.simulation;
     final double? base = sim?.baseOf(param);
@@ -889,11 +1085,14 @@ const List<double> kVietnamMainlandBounds = [8.4, 102.1, 23.4, 109.5];
       (math.log(world / 512) / math.ln2).clamp(minZoom, maxZoom).toDouble();
   final double worldAtZoom = 512 * math.pow(2, zoom).toDouble();
 
-  final double cx = (xW + xE) / 2 - (padding.left - padding.right) / 2 / worldAtZoom;
-  final double cy = (yN + yS) / 2 - (padding.top - padding.bottom) / 2 / worldAtZoom;
+  final double cx =
+      (xW + xE) / 2 - (padding.left - padding.right) / 2 / worldAtZoom;
+  final double cy =
+      (yN + yS) / 2 - (padding.top - padding.bottom) / 2 / worldAtZoom;
   final double lon = cx * 360 - 180;
   final double n = math.pi * (1 - 2 * cy);
-  final double lat = math.atan((math.exp(n) - math.exp(-n)) / 2) * 180 / math.pi;
+  final double lat =
+      math.atan((math.exp(n) - math.exp(-n)) / 2) * 180 / math.pi;
   return (lat: lat, lon: lon, zoom: zoom);
 }
 
@@ -922,7 +1121,8 @@ List<Object> layerFillColorExpression(MapLayerModel layer) {
   ];
 }
 
-Object hourFillColorExpression(MapLayerModel layer, Map<String, double> values) {
+Object hourFillColorExpression(
+    MapLayerModel layer, Map<String, double> values) {
   final String noData = colorToHex(ColorApp.mapNoData);
   if (values.isEmpty) return noData;
   const double missing = -99999;
@@ -932,12 +1132,19 @@ Object hourFillColorExpression(MapLayerModel layer, Map<String, double> values) 
     [
       'match',
       ['get', 'code'],
-      for (final MapEntry<String, double> e in values.entries) ...[e.key, e.value],
+      for (final MapEntry<String, double> e in values.entries) ...[
+        e.key,
+        e.value
+      ],
       missing,
     ],
     [
       'case',
-      ['==', ['var', 'v'], missing],
+      [
+        '==',
+        ['var', 'v'],
+        missing
+      ],
       noData,
       [
         'interpolate',
@@ -952,14 +1159,24 @@ Object hourFillColorExpression(MapLayerModel layer, Map<String, double> values) 
 List<Object> provinceFillOpacityExpression({required bool hasBasemap}) {
   List<Object> withValue(double opacity) => [
         'case',
-        ['==', ['get', 'covered'], true],
+        [
+          '==',
+          ['get', 'covered'],
+          true
+        ],
         0.03,
         ['has', 'value'],
         opacity,
         opacity < 0.2 ? opacity : 0.2,
       ];
   if (!hasBasemap) {
-    return ['step', ['zoom'], withValue(0.82), 8, withValue(0.6)];
+    return [
+      'step',
+      ['zoom'],
+      withValue(0.82),
+      8,
+      withValue(0.6)
+    ];
   }
   return [
     'step',
@@ -1003,10 +1220,13 @@ class _TimelineHost extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final List<DateTime> times = context.select((WeatherMapRepositories p) => p.timeline);
+    final List<DateTime> times =
+        context.select((WeatherMapRepositories p) => p.timeline);
     final int index = context.select((WeatherMapRepositories p) => p.timeIndex);
-    final double position = context.select((WeatherMapRepositories p) => p.position);
-    final bool playing = context.select((WeatherMapRepositories p) => p.playing);
+    final double position =
+        context.select((WeatherMapRepositories p) => p.position);
+    final bool playing =
+        context.select((WeatherMapRepositories p) => p.playing);
     final WeatherMapRepositories repo = context.read<WeatherMapRepositories>();
     if (layerLabel == null) {
       return MapTimelineCompact(

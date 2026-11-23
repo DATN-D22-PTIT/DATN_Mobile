@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 
 class MapRoundButton extends StatelessWidget {
   final IconData icon;
+  final Widget? iconWidget;
   final Color iconColor;
   final VoidCallback? onTap;
   final bool glass;
@@ -12,6 +13,7 @@ class MapRoundButton extends StatelessWidget {
   const MapRoundButton({
     super.key,
     required this.icon,
+    this.iconWidget,
     required this.iconColor,
     this.onTap,
     this.glass = false,
@@ -54,7 +56,7 @@ class MapRoundButton extends StatelessWidget {
                       color: iconColor,
                     ),
                   )
-                : Icon(icon, size: iconSize, color: iconColor),
+                : iconWidget ?? Icon(icon, size: iconSize, color: iconColor),
           ),
         ),
       ),

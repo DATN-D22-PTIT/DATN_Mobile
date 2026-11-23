@@ -14,6 +14,7 @@ class UrlDatn {
   static const String compareForecast = '/forecast/compare-yesterday';
 
   // Module 1 - bản đồ (service1, public)
+  static const String mapAdvisories = '/map/advisories';
   static const String mapConfig = '/map/config';
   static const String mapProvinceBoundaries = '/map/boundaries/provinces';
   static const String mapWeather = '/map/weather';

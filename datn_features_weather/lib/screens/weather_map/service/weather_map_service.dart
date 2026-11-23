@@ -1,12 +1,22 @@
 import 'package:datn_utilities/index.dart';
 
 import '../model/map_config_model.dart';
+import '../model/map_advisory_model.dart';
 import '../model/map_place_model.dart';
 import '../model/map_weather_model.dart';
 import '../model/province_boundary_model.dart';
 
 class WeatherMapService extends BaseService {
   WeatherMapService(super.client);
+
+  /// GET /map/advisories: cảnh báo thật, cùng nguồn với web.
+  Future<MapAdvisoriesModel> getAdvisories() async {
+    final result = await client.fetch<Map<String, dynamic>>(
+      _setStreamType<MapAdvisoriesModel>(Options(method: 'GET')
+          .compose(client.options, UrlDatn.mapAdvisories)),
+    );
+    return MapAdvisoriesModel.fromJson(_data(result.data!));
+  }
 
   /// GET /map/config
   Future<MapConfigModel> getConfig() async {
@@ -35,7 +45,8 @@ class WeatherMapService extends BaseService {
   }
 
   /// GET /map/boundaries/provinces/{code}/communes
-  Future<CommuneBoundariesModel> getCommuneBoundaries(String provinceCode) async {
+  Future<CommuneBoundariesModel> getCommuneBoundaries(
+      String provinceCode) async {
     final result = await client.fetch<Map<String, dynamic>>(
       _setStreamType<CommuneBoundariesModel>(
         Options(
@@ -84,9 +95,9 @@ class WeatherMapService extends BaseService {
     final dynamic times = _data(result.data!)['times'];
     return times is List
         ? [
-          for (final dynamic t in times)
-            if (t is String) t,
-        ]
+            for (final dynamic t in times)
+              if (t is String) t,
+          ]
         : const [];
   }
 

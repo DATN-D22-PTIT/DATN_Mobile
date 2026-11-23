@@ -91,7 +91,8 @@ class LocaleKeys {
   static const String mapMyLocation = 'Vị trí của tôi';
   static const String mapLocating = 'Đang lấy thông tin vị trí...';
   static const String mapOutsideVietnam = 'Vị trí nằm ngoài lãnh thổ Việt Nam.';
-  static const String mapNoPlaceData = 'Chưa có số liệu thời tiết tại điểm này.';
+  static const String mapNoPlaceData =
+      'Chưa có số liệu thời tiết tại điểm này.';
   static const String mapApproximate =
       'Không kết nối được máy chủ, đang hiển thị thông tin gần đúng theo ranh giới tỉnh.';
   static const String mapBoundaryError =
@@ -100,7 +101,8 @@ class LocaleKeys {
   static const String mapIslandHoangSa = 'Quần đảo Hoàng Sa';
   static const String mapIslandTruongSa = 'Quần đảo Trường Sa';
   static const String mapSovereigntyHoangSa = 'Quần đảo Hoàng Sa (TP. Đà Nẵng)';
-  static const String mapSovereigntyTruongSa = 'Quần đảo Trường Sa (tỉnh Khánh Hòa)';
+  static const String mapSovereigntyTruongSa =
+      'Quần đảo Trường Sa (tỉnh Khánh Hòa)';
   static const String mapSovereigntyEastSea = 'Biển Đông';
   static const String mapZoneTruongSa = 'Đặc khu Trường Sa, tỉnh Khánh Hòa';
   static const String mapSearchGroupProvince = 'Tỉnh/thành';
@@ -111,7 +113,8 @@ class LocaleKeys {
 
   // Mô phỏng What-if trên bản đồ
   static const String mapSimulate = 'Mô phỏng';
-  static const String mapSimulationHint = 'Chế độ mô phỏng · Chạm vào ô để sửa số liệu';
+  static const String mapSimulationHint =
+      'Chế độ mô phỏng · Chạm vào ô để sửa số liệu';
   static const String mapSimulationReset = 'Khôi phục gốc';
   static const String mapSimulationCancel = 'Hủy';
   static const String mapSimulationStart = 'Bắt đầu';
@@ -212,7 +215,8 @@ class LocaleKeys {
 
   // Thông tin cá nhân (UC6.1)
   static const String accountProfileTitle = 'Thông tin cá nhân';
-  static const String accountProfileSubtitle = 'Họ tên, số điện thoại, đơn vị công tác';
+  static const String accountProfileSubtitle =
+      'Họ tên, số điện thoại, đơn vị công tác';
   static const String accountJoinedPrefix = 'Tham gia ';
   static const String accountSectionProfile = 'THÔNG TIN CÁ NHÂN';
   static const String accountFullName = 'Họ và tên';
@@ -221,7 +225,8 @@ class LocaleKeys {
   static const String accountPhone = 'Số điện thoại';
   static const String accountPhoneHint = '0912 345 678';
   static const String accountOrganization = 'Đơn vị công tác';
-  static const String accountOrganizationHint = 'Trung tâm Dự báo KTTV Quốc gia';
+  static const String accountOrganizationHint =
+      'Trung tâm Dự báo KTTV Quốc gia';
   static const String accountSectionRoles = 'VAI TRÒ HỆ THỐNG';
   static const String accountRolesHint =
       'Vai trò do quản trị viên cấp, liên hệ quản trị viên nếu cần thay đổi.';
@@ -229,7 +234,8 @@ class LocaleKeys {
   static const String accountFullNameRequired = 'Vui lòng nhập họ tên';
   static const String accountFullNameTooLong = 'Họ tên tối đa 150 ký tự';
   static const String accountPhoneInvalid = 'Số điện thoại không hợp lệ';
-  static const String accountOrganizationTooLong = 'Đơn vị công tác tối đa 255 ký tự';
+  static const String accountOrganizationTooLong =
+      'Đơn vị công tác tối đa 255 ký tự';
 
   // Đổi mật khẩu (UC6.2)
   static const String accountPasswordTitle = 'Đổi mật khẩu';
@@ -245,7 +251,8 @@ class LocaleKeys {
   static const String accountPasswordRuleLength = 'Tối thiểu 8 ký tự';
   static const String accountPasswordRuleLetter = 'Có ít nhất một chữ cái';
   static const String accountPasswordRuleDigit = 'Có ít nhất một chữ số';
-  static const String accountPasswordRuleSpecial = 'Có ký tự đặc biệt (khuyến nghị)';
+  static const String accountPasswordRuleSpecial =
+      'Có ký tự đặc biệt (khuyến nghị)';
   static const String accountPasswordRuleMatch = 'Mật khẩu nhập lại khớp';
   static const String accountPasswordNote =
       'Đổi mật khẩu xong, các thiết bị khác sẽ bị đăng xuất. Thiết bị này vẫn giữ đăng nhập.';
@@ -253,15 +260,18 @@ class LocaleKeys {
       'Tài khoản của bạn đăng nhập bằng Google hoặc mã OTP. Đặt mật khẩu để có thể đăng nhập bằng email / SĐT và mật khẩu.';
   static const String accountPasswordUpdate = 'Cập nhật mật khẩu';
   static const String accountPasswordSetButton = 'Đặt mật khẩu';
-  static const String accountPasswordButtonHint = 'Nút bật khi đủ các yêu cầu bắt buộc';
+  static const String accountPasswordButtonHint =
+      'Nút bật khi đủ các yêu cầu bắt buộc';
   static const String accountPasswordChanged =
       'Đổi mật khẩu thành công. Các thiết bị khác đã bị đăng xuất.';
   static const String accountPasswordSetDone = 'Đã đặt mật khẩu';
-  static const String accountPasswordCurrentRequired = 'Vui lòng nhập mật khẩu hiện tại';
+  static const String accountPasswordCurrentRequired =
+      'Vui lòng nhập mật khẩu hiện tại';
 
   // Lịch sử hoạt động (UC6.6)
   static const String accountActivityTitle = 'Lịch sử hoạt động';
-  static const String accountActivitySubtitle = 'Các thao tác trên tài khoản của bạn';
+  static const String accountActivitySubtitle =
+      'Các thao tác trên tài khoản của bạn';
   static const String accountActivityEmpty = 'Chưa có hoạt động phù hợp';
   static const String accountActivityLoadError =
       'Không tải được lịch sử hoạt động, vui lòng thử lại.';
@@ -278,7 +288,8 @@ class LocaleKeys {
   static const String accountResultFailure = 'Thất bại';
   static const String accountDeviceMobile = 'Ứng dụng di động';
   static const String accountDeviceOther = 'Thiết bị khác';
-  static const String accountAllDevicesLoggedOut = 'Mọi thiết bị khác đã đăng xuất';
+  static const String accountAllDevicesLoggedOut =
+      'Mọi thiết bị khác đã đăng xuất';
   static const String accountFirstPassword = 'Đặt mật khẩu lần đầu';
   static const String accountFactTime = 'Thời gian';
   static const String accountFactIp = 'Địa chỉ IP';
@@ -289,7 +300,8 @@ class LocaleKeys {
   static const String accountDiffField = 'Thông tin';
   static const String accountDiffBefore = 'Trước';
   static const String accountDiffAfter = 'Sau';
-  static const String accountDiffNone = 'Thao tác này không kèm dữ liệu thay đổi.';
+  static const String accountDiffNone =
+      'Thao tác này không kèm dữ liệu thay đổi.';
 
   static const Map<String, String> auditActions = {
     'LOGIN': 'Đăng nhập',
@@ -357,48 +369,71 @@ class LocaleKeys {
   static const String authBrand = 'WeatherTwin AI';
   static const String authBrandSub = 'Digital Twin System';
   static const String authLoginTitle = 'Đăng nhập';
-  static const String authLoginSubtitle = 'Chào mừng trở lại! Vui lòng đăng nhập.';
+  static const String authLoginSubtitle =
+      'Chào mừng trở lại! Vui lòng đăng nhập.';
   static const String authEmail = 'Email';
   static const String authEmailHint = 'you@example.com';
   static const String authPassword = 'Mật khẩu';
   static const String authPasswordHint = '••••••••';
   static const String authRemember = 'Ghi nhớ đăng nhập';
   static const String authForgot = 'Quên mật khẩu?';
-  static const String authForgotSoon = 'Chức năng quên mật khẩu đang được phát triển';
+  static const String authForgotSoon =
+      'Chức năng quên mật khẩu đang được phát triển';
   static const String authLoginButton = 'Đăng nhập';
   static const String authOrContinue = 'hoặc tiếp tục với';
   static const String authGoogle = 'Tiếp tục với Google';
-  static const String authGoogleFailed = 'Không đăng nhập được bằng Google, vui lòng thử lại';
+  static const String authGoogleFailed =
+      'Không đăng nhập được bằng Google, vui lòng thử lại';
   static const String authNoAccount = 'Chưa có tài khoản?';
   static const String authRegisterNow = 'Đăng ký ngay';
   static const String authTerms =
       'Bằng việc đăng nhập, bạn đồng ý với Điều khoản sử dụng và Chính sách bảo mật của WeatherTwin AI.';
   static const String authSecurity = 'Bảo mật bởi WeatherTwin AI';
   static const String authRegisterTitle = 'Tạo tài khoản';
-  static const String authRegisterSubtitle = 'Đăng ký để sử dụng WeatherTwin AI.';
+  static const String authRegisterSubtitle =
+      'Đăng ký để sử dụng WeatherTwin AI.';
   static const String authFullName = 'Họ và tên';
   static const String authFullNameHint = 'Nguyễn Văn An';
   static const String authConfirmPassword = 'Xác nhận mật khẩu';
-  static const String authAcceptTerms = 'Tôi đồng ý với Điều khoản & Chính sách';
+  static const String authAcceptTerms =
+      'Tôi đồng ý với Điều khoản & Chính sách';
   static const String authRegisterButton = 'Tạo tài khoản';
   static const String authHaveAccount = 'Đã có tài khoản?';
   static const String authLoginLink = ' Đăng nhập';
-  static const String authIdentifierRequired = 'Vui lòng nhập email hoặc số điện thoại';
-  static const String authIdentifierInvalid = 'Email hoặc số điện thoại không hợp lệ';
+  static const String authIdentifierRequired =
+      'Vui lòng nhập email hoặc số điện thoại';
+  static const String authIdentifierInvalid =
+      'Email hoặc số điện thoại không hợp lệ';
   static const String authPasswordRequired = 'Vui lòng nhập mật khẩu';
   static const String authFullNameRequired = 'Vui lòng nhập họ tên';
   static const String authEmailRequired = 'Vui lòng nhập email';
   static const String authEmailInvalid = 'Email không hợp lệ';
   static const String authPasswordMinLength = 'Mật khẩu tối thiểu 8 ký tự';
-  static const String authPasswordLettersDigits = 'Mật khẩu phải chứa cả chữ và số';
+  static const String authPasswordLettersDigits =
+      'Mật khẩu phải chứa cả chữ và số';
   static const String authPasswordMismatch = 'Mật khẩu nhập lại không khớp';
-  static const String authAcceptTermsRequired = 'Bạn cần đồng ý với điều khoản sử dụng';
+  static const String authAcceptTermsRequired =
+      'Bạn cần đồng ý với điều khoản sử dụng';
   static const String authNetworkError =
       'Không kết nối được máy chủ, vui lòng kiểm tra mạng và thử lại';
-  static const String authTimeout = 'Máy chủ phản hồi quá lâu, vui lòng thử lại';
-  static const String authSessionExpired = 'Phiên đăng nhập đã hết hạn, vui lòng đăng nhập lại';
+  static const String authTimeout =
+      'Máy chủ phản hồi quá lâu, vui lòng thử lại';
+  static const String authSessionExpired =
+      'Phiên đăng nhập đã hết hạn, vui lòng đăng nhập lại';
 
   // Màn Khởi động
   static const String splashTitle = 'Khởi động';
   static const String splashChecking = 'Đang kiểm tra phiên đăng nhập...';
+  static const mapAlerts = 'Cảnh báo';
+  static const mapToday = 'Hôm nay';
+  static const mapNext48 = '48 giờ';
+  static const mapDangerOnly = 'Chỉ nguy hiểm';
+  static const mapAlertsEmpty = 'Không có cảnh báo trong khoảng đã chọn';
+  static const mapAlertsError = 'Không tải được cảnh báo';
+  static const mapLayerThunder = 'Dông sét';
+  static const mapLayerUv = 'UV';
+  static const mapAlertCount = 'cảnh báo';
+  static const mapAlertActive = 'đang hiệu lực';
+  static const mapAlertUpdated = 'Cập nhật';
+  static const mapAlertHorizon = 'Dự báo 48 giờ tới';
 }

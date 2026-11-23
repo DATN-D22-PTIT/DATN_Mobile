@@ -29,6 +29,7 @@ dev_dependencies:
 flutter:
   assets:
     - assets/svgs/
+    - assets/svgs/primeicons/
   fonts:
     - family: Inter
       fonts:

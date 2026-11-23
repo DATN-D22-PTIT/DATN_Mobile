@@ -24,3 +24,7 @@ export 'utils/token_storage.dart';
 export 'package:dio/dio.dart';
 export 'package:provider/provider.dart';
 export 'package:flutter_progress_hud/flutter_progress_hud.dart';
+
+export 'resources/map_web_icons.dart';
+export 'components/map_web_icon.dart';
+export 'utils/map_advisory_marker_image.dart';

@@ -207,4 +207,14 @@ class ColorApp {
   static const Color authAccent = Color(0xFF0EA5A4);
   static const Color authButtonShadow = Color(0x470EA5A4);
   static const Color authError = Color(0xFFEF4444);
+  // Cảnh báo bản đồ: palette của frame Figma mobile.
+  static const Color mapAlertDanger = Color(0xFFEF2028);
+  static const Color mapAlertDangerBg = Color(0xFFFEE2E2);
+  static const Color mapAlertWarning = Color(0xFFC74C00);
+  static const Color mapAlertWarningBg = Color(0xFFFFEDD5);
+  static const Color mapAlertInfo = Color(0xFF0284C7);
+  static const Color mapAlertInfoBg = Color(0xFFE0F2FE);
+  static const Color mapAlertSegmentBg = Color(0xFFEEF4FF);
+  static const Color mapAlertHandle = Color(0xFFD9E6ED);
+  static const Color mapAlertSwitchOff = Color(0xFFCBD5E1);
 }
