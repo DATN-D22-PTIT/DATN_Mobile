@@ -36,7 +36,23 @@ class _AccountContentWidgetState extends State<AccountContentWidget> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text(LocaleKeys.accountTitle, style: OneUiText.accountTitle),
+            Row(
+              children: [
+                Expanded(
+                  child: Text(LocaleKeys.accountTitle,
+                      style: OneUiText.accountTitle),
+                ),
+                IconButton(
+                  tooltip: LocaleKeys.notification,
+                  icon: const Icon(Icons.notifications_outlined),
+                  color: ColorApp.accountAccent,
+                  onPressed: () => Navigator.of(context).push(
+                    MaterialPageRoute(
+                        builder: (_) => const AccountNotificationsScreen()),
+                  ),
+                ),
+              ],
+            ),
             SizedBox(height: 16),
             AccountProfileCard(user: user),
             SizedBox(height: 16),
@@ -99,11 +115,6 @@ class _AccountContentWidgetState extends State<AccountContentWidget> {
               .text('Tùy chọn cá nhân', 'Personal preferences'),
           AppSvgs.sliders,
           const AccountPreferencesScreen()
-        ),
-        (
-          LocaleKeys.notification,
-          AppSvgs.bell,
-          const AccountNotificationsScreen()
         ),
         (
           PersonalPreferences.instance

@@ -21,7 +21,8 @@ class AccountService extends BaseService {
   }
 
   /// PUT /auth/me: cập nhật họ tên, SĐT, đơn vị; trả hồ sơ sau khi lưu.
-  Future<AccountUserModel> updateProfile(UpdateProfileRequestModel request) async {
+  Future<AccountUserModel> updateProfile(
+      UpdateProfileRequestModel request) async {
     final result = await client.fetch<Map<String, dynamic>>(
       _setStreamType<AccountUserModel>(
         Options(method: 'PUT').compose(
@@ -35,7 +36,8 @@ class AccountService extends BaseService {
   }
 
   /// POST /auth/change-password: thu hồi mọi phiên cũ, trả cặp token mới.
-  Future<SessionTokenModel> changePassword(ChangePasswordRequestModel request) async {
+  Future<SessionTokenModel> changePassword(
+      ChangePasswordRequestModel request) async {
     final result = await client.fetch<Map<String, dynamic>>(
       _setStreamType<SessionTokenModel>(
         Options(method: 'POST').compose(
@@ -49,7 +51,8 @@ class AccountService extends BaseService {
   }
 
   /// GET /auth/me/audit-logs: lịch sử hoạt động của chính người dùng, mới nhất trước.
-  Future<AccountActivityPageModel> getActivities(AccountActivityQuery query) async {
+  Future<AccountActivityPageModel> getActivities(
+      AccountActivityQuery query) async {
     final result = await client.fetch<Map<String, dynamic>>(
       _setStreamType<AccountActivityPageModel>(
         Options(method: 'GET').compose(
@@ -80,7 +83,8 @@ class AccountService extends BaseService {
 
   RequestOptions _setStreamType<T>(RequestOptions r) {
     if (T != dynamic &&
-        !(r.responseType == ResponseType.bytes || r.responseType == ResponseType.stream)) {
+        !(r.responseType == ResponseType.bytes ||
+            r.responseType == ResponseType.stream)) {
       r.responseType = T == String ? ResponseType.plain : ResponseType.json;
     }
     return r;

@@ -21,11 +21,13 @@ class AccountRepositories extends BaseRepository<AccountService> {
       user = await service.getMe();
       finishLoading(() => statusAccount = Status.loaded);
     } on DioException catch (e) {
-      if (ApiStatusCode.isSessionError(e.response?.statusCode, e.response?.data)) return;
+      if (ApiStatusCode.isSessionError(
+          e.response?.statusCode, e.response?.data)) return;
       final Object? data = e.response?.data;
       final Object? message = data is Map ? data['message'] : null;
-      errorMessage =
-          message is String && message.isNotEmpty ? message : LocaleKeys.accountLoadError;
+      errorMessage = message is String && message.isNotEmpty
+          ? message
+          : LocaleKeys.accountLoadError;
       receivedError(() => statusAccount = Status.error);
     } catch (_) {
       errorMessage = LocaleKeys.accountLoadError;

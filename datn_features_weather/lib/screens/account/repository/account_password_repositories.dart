@@ -30,9 +30,12 @@ class AccountPasswordRepositories extends BaseRepository<AccountService> {
   bool get firstTime => !hasPassword;
 
   static List<PasswordRule> rules(String password, String confirm) => [
-        PasswordRule(LocaleKeys.accountPasswordRuleLength, password.length >= minLength),
-        PasswordRule(LocaleKeys.accountPasswordRuleLetter, _letter.hasMatch(password)),
-        PasswordRule(LocaleKeys.accountPasswordRuleDigit, _digit.hasMatch(password)),
+        PasswordRule(
+            LocaleKeys.accountPasswordRuleLength, password.length >= minLength),
+        PasswordRule(
+            LocaleKeys.accountPasswordRuleLetter, _letter.hasMatch(password)),
+        PasswordRule(
+            LocaleKeys.accountPasswordRuleDigit, _digit.hasMatch(password)),
         PasswordRule(
           LocaleKeys.accountPasswordRuleSpecial,
           _special.hasMatch(password),
@@ -83,7 +86,9 @@ class AccountPasswordRepositories extends BaseRepository<AccountService> {
     } catch (e) {
       if (!AccountApiError.isSession(e)) {
         final AccountApiError error = AccountApiError.from(e);
-        formError = error.fields.values.isNotEmpty ? error.fields.values.first : error.message;
+        formError = error.fields.values.isNotEmpty
+            ? error.fields.values.first
+            : error.message;
         errorMessage = formError;
       }
       receivedError(() => statusSave = Status.error);

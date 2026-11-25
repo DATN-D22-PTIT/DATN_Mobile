@@ -89,6 +89,12 @@ class _WeatherMapViewWidgetState extends State<WeatherMapViewWidget> {
   WeatherMapRepositories? _repo;
 
   @override
+  void initState() {
+    super.initState();
+    MapLibreMap.useHybridComposition = true;
+  }
+
+  @override
   void didChangeDependencies() {
     super.didChangeDependencies();
     final WeatherMapRepositories repo = context.read<WeatherMapRepositories>();

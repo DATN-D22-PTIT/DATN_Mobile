@@ -1,6 +1,8 @@
 import 'package:datn_utilities/index.dart';
 import 'package:flutter/material.dart';
 import 'service/account_settings_service.dart';
+import 'widgets/account_select_field.dart';
+import 'widgets/app_time_wheel_sheet.dart';
 
 const notificationTypes = [
   'SEVERE_WEATHER',
@@ -95,7 +97,7 @@ class _AccountSettingsScreenState extends State<AccountSettingsScreen> {
           },
           'minLevel': data['minLevel'] ?? 'WARNING',
           'scope': data['scope'] ?? 'FAVORITES',
-          'quietHours': {
+          'quietHours': <String, dynamic>{
             'enabled': false,
             'start': '22:00',
             'end': '06:00',
@@ -112,13 +114,9 @@ class _AccountSettingsScreenState extends State<AccountSettingsScreen> {
 
   Future<void> time(Map<String, dynamic> target, String key) async {
     final parts = (target[key] as String).split(':');
-    final selected = await showTimePicker(
-        context: context,
-        initialTime:
-            TimeOfDay(hour: int.parse(parts[0]), minute: int.parse(parts[1])),
-        builder: (context, child) => MediaQuery(
-            data: MediaQuery.of(context).copyWith(alwaysUse24HourFormat: true),
-            child: child!));
+    final selected = await showAppTimeWheelSheet(context,
+        initial:
+            TimeOfDay(hour: int.parse(parts[0]), minute: int.parse(parts[1])));
     if (selected != null && mounted)
       setState(() => target[key] =
           '${selected.hour.toString().padLeft(2, '0')}:${selected.minute.toString().padLeft(2, '0')}');
@@ -147,9 +145,11 @@ class _AccountSettingsScreenState extends State<AccountSettingsScreen> {
           widget.commute ? '/geo/favorites/commute' : '/notifications/settings',
           method: 'PUT',
           data: widget.commute ? {'windows': windows} : settings);
-      if (mounted)
+      if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(content: Text(tr('Đã lưu thay đổi', 'Changes saved'))));
+        Navigator.of(context).pop();
+      }
     } catch (_) {
       if (mounted) setState(() => error = LocaleKeys.commonError);
     } finally {
@@ -157,30 +157,89 @@ class _AccountSettingsScreenState extends State<AccountSettingsScreen> {
     }
   }
 
-  Widget window(Map<String, dynamic> w) => Row(children: [
-        Expanded(
-            child: TextButton(
-                onPressed: saving ? null : () => time(w, 'start'),
-                child: Text('${tr('Từ', 'From')} ${w['start']}'))),
-        Expanded(
-            child: TextButton(
-                onPressed: saving ? null : () => time(w, 'end'),
-                child: Text('${tr('Đến', 'Until')} ${w['end']}'))),
-        if (widget.commute)
-          IconButton(
-              tooltip: tr('Xóa', 'Remove'),
-              onPressed: saving || windows.length <= 1
-                  ? null
-                  : () => setState(() => windows.remove(w)),
-              icon: const Icon(Icons.delete_outline)),
-      ]);
+  Widget timeField(Map<String, dynamic> w, String key, String label) =>
+      Expanded(
+        child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Padding(
+                  padding: const EdgeInsets.only(bottom: 6),
+                  child: Text(label,
+                      style: const TextStyle(
+                          fontSize: 11,
+                          fontWeight: FontWeight.w600,
+                          color: ColorApp.accountTextMuted))),
+              Opacity(
+                opacity: saving ? 0.5 : 1,
+                child: InkWell(
+                  onTap: saving ? null : () => time(w, key),
+                  borderRadius: BorderRadius.circular(12),
+                  child: Container(
+                    height: 44,
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                        color: ColorApp.accountPopupIconBg,
+                        borderRadius: BorderRadius.circular(12),
+                        border: Border.all(
+                            color: ColorApp.accountAccent
+                                .withValues(alpha: 0.25))),
+                    child: Row(mainAxisSize: MainAxisSize.min, children: [
+                      const Icon(Icons.schedule_rounded,
+                          size: 16, color: ColorApp.accountAccent),
+                      const SizedBox(width: 7),
+                      Text('${w[key]}',
+                          style: const TextStyle(
+                              fontSize: 15,
+                              fontWeight: FontWeight.w700,
+                              color: ColorApp.accountTextStrong)),
+                    ]),
+                  ),
+                ),
+              ),
+            ]),
+      );
+
+  Widget window(Map<String, dynamic> w) => Container(
+        margin: const EdgeInsets.only(bottom: 12),
+        padding: const EdgeInsets.all(14),
+        decoration: BoxDecoration(
+            color: ColorApp.white,
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(color: ColorApp.accountBorder)),
+        child: Row(children: [
+          timeField(w, 'start', tr('Bắt đầu', 'Start')),
+          const Padding(
+              padding: EdgeInsets.symmetric(horizontal: 10),
+              child: Icon(Icons.arrow_forward_rounded,
+                  size: 18, color: ColorApp.accountHint)),
+          timeField(w, 'end', tr('Kết thúc', 'End')),
+          if (widget.commute)
+            Padding(
+              padding: const EdgeInsets.only(left: 8),
+              child: IconButton(
+                  tooltip: tr('Xóa', 'Remove'),
+                  visualDensity: VisualDensity.compact,
+                  style: IconButton.styleFrom(
+                      backgroundColor: ColorApp.accountCloseBg,
+                      foregroundColor: ColorApp.accountCloseIcon,
+                      shape: const CircleBorder()),
+                  onPressed: saving || windows.length <= 1
+                      ? null
+                      : () => setState(() => windows.remove(w)),
+                  icon: const Icon(Icons.close_rounded, size: 16)),
+            ),
+        ]),
+      );
+
   @override
   Widget build(BuildContext context) => ListenableBuilder(
       listenable: PersonalPreferences.instance,
       builder: (context, _) => Scaffold(
             backgroundColor: ColorApp.accountBackground,
             appBar: AppBar(
-                backgroundColor: ColorApp.accountAccent,
+                backgroundColor: ColorApp.accountBackground,
+                foregroundColor: ColorApp.accountAccent,
                 title: Text(widget.commute
                     ? tr('Giờ đi làm / tan làm', 'Commute hours')
                     : tr('Cài đặt thông báo', 'Notification settings'))),
@@ -203,6 +262,9 @@ class _AccountSettingsScreenState extends State<AccountSettingsScreen> {
                           child: Text(tr('Về mặc định', 'Restore defaults'))),
                     ] else if (settings != null) ...[
                       SwitchListTile(
+                          tileColor: ColorApp.white,
+                          shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(16)),
                           title:
                               Text(tr('Bật thông báo', 'Enable notifications')),
                           value: settings!['enabled'] == true,
@@ -210,19 +272,23 @@ class _AccountSettingsScreenState extends State<AccountSettingsScreen> {
                               ? null
                               : (v) =>
                                   setState(() => settings!['enabled'] = v)),
-                      for (final type in notificationTypes)
+                      for (final type in notificationTypes) ...[
+                        const SizedBox(height: 8),
                         SwitchListTile(
+                            tileColor: ColorApp.white,
+                            shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(16)),
                             title: Text(settingLabel(type)),
                             value: settings!['types'][type] == true,
                             onChanged: saving
                                 ? null
                                 : (v) => setState(
                                     () => settings!['types'][type] = v)),
-                      DropdownButtonFormField<String>(
+                      ],
+                      const SizedBox(height: 20),
+                      AccountSelectField(
                           value: settings!['minLevel'],
-                          decoration: InputDecoration(
-                              labelText:
-                                  tr('Mức tối thiểu', 'Minimum severity')),
+                          label: tr('Mức tối thiểu', 'Minimum severity'),
                           items: ['INFO', 'WARNING', 'DANGER']
                               .map((v) => DropdownMenuItem(
                                   value: v, child: Text(settingLabel(v))))
@@ -231,23 +297,41 @@ class _AccountSettingsScreenState extends State<AccountSettingsScreen> {
                               ? null
                               : (v) =>
                                   setState(() => settings!['minLevel'] = v)),
+                      const SizedBox(height: 20),
                       SwitchListTile(
+                          tileColor: ColorApp.white,
+                          shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(16)),
                           title: Text(tr('Giờ yên lặng', 'Quiet hours')),
+                          subtitle: Text(tr(
+                              'Tạm ngưng thông báo trong khung giờ đã chọn.',
+                              'Pause notifications during these hours.')),
+                          secondary: const Icon(Icons.bedtime_outlined),
                           value: settings!['quietHours']['enabled'] == true,
                           onChanged: saving
                               ? null
                               : (v) => setState(() =>
                                   settings!['quietHours']['enabled'] = v)),
-                      if (settings!['quietHours']['enabled'] == true)
+                      if (settings!['quietHours']['enabled'] == true) ...[
                         window(settings!['quietHours'] as Map<String, dynamic>),
+                        Text(tr('Khung giờ có thể kéo dài qua nửa đêm.',
+                            'The time window can extend past midnight.')),
+                      ],
                     ],
                     if (widget.commute && windows.isNotEmpty ||
                         settings != null)
-                      ElevatedButton(
-                          onPressed: saving ? null : save,
-                          child: Text(saving
-                              ? LocaleKeys.loading
-                              : LocaleKeys.accountSave))
+                      Padding(
+                          padding: const EdgeInsets.only(top: 24),
+                          child: FilledButton(
+                              style: FilledButton.styleFrom(
+                                  backgroundColor: ColorApp.accountAccent,
+                                  minimumSize: const Size.fromHeight(52),
+                                  shape: RoundedRectangleBorder(
+                                      borderRadius: BorderRadius.circular(16))),
+                              onPressed: saving ? null : save,
+                              child: Text(saving
+                                  ? LocaleKeys.loading
+                                  : LocaleKeys.accountSave)))
                     else
                       TextButton(
                           onPressed: load, child: Text(LocaleKeys.retry)),

@@ -1,3 +1,4 @@
+import 'widgets/account_select_field.dart';
 import 'package:datn_utilities/index.dart';
 import 'package:flutter/material.dart';
 
@@ -30,31 +31,27 @@ class AccountPreferencesScreen extends StatelessWidget {
               Text(prefs.text('Tự động lưu theo tài khoản trên thiết bị này.',
                   'Automatically saved for your account on this device.')),
               const SizedBox(height: 20),
-              DropdownButtonFormField<String>(
+              AccountSelectField(
                   value: prefs.tempUnit,
-                  decoration: InputDecoration(
-                      labelText:
-                          prefs.text('Đơn vị nhiệt độ', 'Temperature unit')),
+                  label: prefs.text('Đơn vị nhiệt độ', 'Temperature unit'),
                   items: ['C', 'F']
                       .map(
                           (v) => DropdownMenuItem(value: v, child: Text('°$v')))
                       .toList(),
                   onChanged: (v) => save(temperature: v)),
               const SizedBox(height: 20),
-              DropdownButtonFormField<String>(
+              AccountSelectField(
                   value: prefs.windUnit,
-                  decoration: InputDecoration(
-                      labelText: prefs.text('Đơn vị gió', 'Wind speed unit')),
+                  label: prefs.text('Đơn vị gió', 'Wind speed unit'),
                   items: ['kmh', 'ms']
                       .map((v) => DropdownMenuItem(
                           value: v, child: Text(v == 'ms' ? 'm/s' : 'km/h')))
                       .toList(),
                   onChanged: (v) => save(wind: v)),
               const SizedBox(height: 20),
-              DropdownButtonFormField<String>(
+              AccountSelectField(
                   value: prefs.language,
-                  decoration: InputDecoration(
-                      labelText: prefs.text('Ngôn ngữ', 'Language')),
+                  label: prefs.text('Ngôn ngữ', 'Language'),
                   items: const [
                     DropdownMenuItem(value: 'vi', child: Text('Tiếng Việt')),
                     DropdownMenuItem(value: 'en', child: Text('English'))
