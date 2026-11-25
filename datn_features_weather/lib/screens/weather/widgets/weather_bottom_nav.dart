@@ -2,6 +2,7 @@ import 'package:datn_utilities/index.dart';
 import 'package:flutter/material.dart';
 
 import '../../account/account_screen.dart';
+import '../../data_ai/data_ai_screen.dart';
 import '../../weather_map/weather_map_screen.dart';
 
 class WeatherBottomNav extends StatelessWidget {
@@ -12,6 +13,7 @@ class WeatherBottomNav extends StatelessWidget {
   static const int mapIndex = 0;
   static const int forecastIndex = 1;
   static const int accountIndex = 3;
+  static const int dataIndex = 2;
 
   static List<_NavItem> get _items => [
         _NavItem(LocaleKeys.tabMap, AppSvgs.map),
@@ -75,6 +77,8 @@ class WeatherBottomNav extends StatelessWidget {
         navigator.popUntil((route) => route.isFirst);
       case accountIndex:
         navigator.push(MaterialPageRoute(builder: (_) => AccountScreen()));
+      case dataIndex:
+        navigator.push(MaterialPageRoute(builder: (_) => const DataAiScreen()));
       default:
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
