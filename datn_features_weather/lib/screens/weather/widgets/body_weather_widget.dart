@@ -6,7 +6,9 @@ import '../daily_detail_screen.dart';
 import '../hourly_detail_screen.dart';
 import '../model/weather_model.dart';
 import 'weather_scene.dart';
+import 'compare_yesterday_widget.dart';
 import 'current_weather_widget.dart';
+import 'metric_trend_chart_widget.dart';
 import 'daily_forecast_widget.dart';
 import 'hourly_forecast_widget.dart';
 import 'metric_grid_widget.dart';
@@ -86,6 +88,12 @@ class _BodyWeatherWidgetState extends State<BodyWeatherWidget> {
           ),
           const SizedBox(height: 12),
           MetricGridWidget(current: weather.current),
+          const SizedBox(height: 12),
+          MetricTrendChartWidget(weather: weather),
+          if (provider.compare != null) ...[
+            const SizedBox(height: 12),
+            CompareYesterdayWidget(compare: provider.compare!),
+          ],
         ],
       ),
     );

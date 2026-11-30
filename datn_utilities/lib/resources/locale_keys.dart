@@ -710,4 +710,102 @@ class LocaleKeys {
       PersonalPreferences.instance.text("Cập nhật", "Updated");
   static String get mapAlertHorizon => PersonalPreferences.instance
       .text("Dự báo 48 giờ tới", "Forecast for the next 48 hours");
+
+  // Trợ lý AI (Module 4)
+  static String get accountMenuAssistant => PersonalPreferences.instance
+      .text("Trợ lý AI", "AI assistant");
+  static String get accountMenuAssistantDesc => PersonalPreferences.instance
+      .text("Hỏi đáp thời tiết, mô phỏng", "Weather Q&A, simulations");
+  static String get chatTitle => PersonalPreferences.instance
+      .text("Trợ lý WeatherTwin AI", "WeatherTwin AI assistant");
+  static String get chatSubtitle => PersonalPreferences.instance
+      .text("Hỏi về thời tiết, AQI, cảnh báo", "Ask about weather, AQI, advisories");
+  static String get chatWelcomeTitle => PersonalPreferences.instance
+      .text("Xin chào, mình có thể giúp gì?", "Hi, how can I help?");
+  static String get chatWelcomeHint => PersonalPreferences.instance
+      .text("Hỏi mình về thời tiết, dự báo, AQI, cảnh báo bão/lũ hoặc đề xuất kịch bản mô phỏng.", "Ask about weather, forecasts, AQI, storm/flood advisories, or propose simulation scenarios.");
+  static String get chatSuggestWeather => PersonalPreferences.instance
+      .text("Thời tiết Hà Nội hôm nay thế nào?", "What's the weather in Hanoi today?");
+  static String get chatSuggestAqi => PersonalPreferences.instance
+      .text("Chất lượng không khí ở TP. Hồ Chí Minh ra sao?", "How is the air quality in Ho Chi Minh City?");
+  static String get chatSuggestStorm => PersonalPreferences.instance
+      .text("Có cảnh báo bão hoặc lũ nào gần đây không?", "Are there any recent storm or flood advisories?");
+  static String get chatSuggestSimulation => PersonalPreferences.instance
+      .text("Đề xuất kịch bản mô phỏng mưa lớn ở Đà Nẵng", "Suggest a heavy-rain simulation scenario for Da Nang");
+  static String get chatPlaceholder => PersonalPreferences.instance
+      .text("Nhập câu hỏi...", "Type a question...");
+  static String get chatThinking => PersonalPreferences.instance
+      .text("Đang phân tích dữ liệu...", "Analyzing live data...");
+  static String get chatNewChat => PersonalPreferences.instance
+      .text("Cuộc trò chuyện mới", "New conversation");
+  static String get chatHistory => PersonalPreferences.instance
+      .text("Lịch sử trò chuyện", "Chat history");
+  static String get chatHistoryEmpty => PersonalPreferences.instance
+      .text("Chưa có cuộc trò chuyện nào", "No conversations yet");
+  static String get chatDelete => PersonalPreferences.instance
+      .text("Xóa cuộc trò chuyện", "Delete conversation");
+  static String get chatActionRegion => PersonalPreferences.instance
+      .text("Khu vực", "Region");
+  static String get chatActionHorizon => PersonalPreferences.instance
+      .text("Thời lượng", "Horizon");
+  static String get chatActionParams => PersonalPreferences.instance
+      .text("Tham số", "Parameters");
+  static String get chatActionConfirm => PersonalPreferences.instance
+      .text("Xác nhận chạy", "Confirm & run");
+  static String get chatActionCancel => PersonalPreferences.instance
+      .text("Hủy", "Cancel");
+  static String get chatStatusPending => PersonalPreferences.instance
+      .text("Chờ xác nhận", "Pending");
+  static String get chatStatusConfirmed => PersonalPreferences.instance
+      .text("Đã chạy", "Confirmed");
+  static String get chatStatusCancelled => PersonalPreferences.instance
+      .text("Đã hủy", "Cancelled");
+  static String get chatStatusFailed => PersonalPreferences.instance
+      .text("Thất bại", "Failed");
+  static String get chatLoadError => PersonalPreferences.instance
+      .text("Không tải được lịch sử trò chuyện", "Could not load chat history");
+  static String get chatSendError => PersonalPreferences.instance
+      .text("Không gửi được tin nhắn", "Could not send message");
+  static String get chatActionError => PersonalPreferences.instance
+      .text("Không xử lý được thao tác mô phỏng", "Could not process simulation action");
+  static String get chatDeleteError => PersonalPreferences.instance
+      .text("Không xóa được cuộc trò chuyện", "Could not delete the conversation");
+
+  // Biểu đồ diễn biến & so sánh hôm qua (màn Thời tiết)
+  static String get trendChartTitle => PersonalPreferences.instance
+      .text("DIỄN BIẾN THEO THỜI GIAN", "TREND OVER TIME");
+  static String get trendHumidity => PersonalPreferences.instance
+      .text("Độ ẩm", "Humidity");
+  static String get trendWind => PersonalPreferences.instance
+      .text("Gió", "Wind");
+  static String get trendRain => PersonalPreferences.instance
+      .text("Khả năng mưa", "Rain chance");
+  static String get trendTemp => PersonalPreferences.instance
+      .text("Nhiệt độ", "Temperature");
+  static String get trendRangeHourly => PersonalPreferences.instance
+      .text("24 giờ", "24 hours");
+  static String get trendRangeDaily => PersonalPreferences.instance
+      .text("7 ngày", "7 days");
+  static String get trendStatMax => PersonalPreferences.instance
+      .text("Cao nhất", "Highest");
+  static String get trendStatMin => PersonalPreferences.instance
+      .text("Thấp nhất", "Lowest");
+  static String get trendStatAvg => PersonalPreferences.instance
+      .text("Trung bình", "Average");
+  static String get compareTitle => PersonalPreferences.instance
+      .text("SO SÁNH VỚI HÔM QUA", "VS YESTERDAY");
+  static String get compareYesterday => PersonalPreferences.instance
+      .text("Hôm qua", "Yesterday");
+  static String get compareToday => PersonalPreferences.instance
+      .text("Hôm nay", "Today");
+  static String get compareTempAvg => PersonalPreferences.instance
+      .text("Nhiệt độ trung bình", "Average temperature");
+  static String get compareHumidityAvg => PersonalPreferences.instance
+      .text("Độ ẩm trung bình", "Average humidity");
+  static String get comparePrecipTotal => PersonalPreferences.instance
+      .text("Tổng lượng mưa", "Total rainfall");
+  static String get compareWindAvg => PersonalPreferences.instance
+      .text("Gió trung bình", "Average wind");
+  static String get compareFlat => PersonalPreferences.instance
+      .text("Không đổi", "No change");
 }

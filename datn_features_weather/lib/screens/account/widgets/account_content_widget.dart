@@ -5,6 +5,7 @@ import 'package:datn_utilities/index.dart';
 import 'package:flutter/material.dart';
 
 import '../account_activity_screen.dart';
+import '../../chatbot/chatbot_screen.dart';
 import '../account_password_screen.dart';
 import '../account_profile_screen.dart';
 import '../model/account_user_model.dart';
@@ -87,6 +88,16 @@ class _AccountContentWidgetState extends State<AccountContentWidget> {
         title: LocaleKeys.accountMenuHistory,
         subtitle: LocaleKeys.accountMenuHistoryDesc,
         onTap: _openActivity,
+      ),
+      AccountMenuEntry(
+        icon: AppSvgs.messageCircle,
+        iconColor: ColorApp.accountAccent,
+        iconBackground: ColorApp.accountIconTealBg,
+        title: LocaleKeys.accountMenuAssistant,
+        subtitle: LocaleKeys.accountMenuAssistantDesc,
+        onTap: () => Navigator.of(context).push(
+          MaterialPageRoute(builder: (_) => const ChatbotScreen()),
+        ),
       ),
       for (final entry in <(String, String, Widget)>[
         (

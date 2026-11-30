@@ -6,3 +6,4 @@ export 'screens/auth/login_screen.dart';
 export 'screens/auth/register_screen.dart';
 export 'screens/splash/splash_screen.dart';
 export 'screens/weather_map/weather_map_screen.dart';
+export 'screens/chatbot/chatbot_screen.dart';

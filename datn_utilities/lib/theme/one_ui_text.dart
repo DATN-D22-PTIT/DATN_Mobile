@@ -1039,4 +1039,35 @@ class OneUiText {
       fontSize: 10,
       fontWeight: FontWeight.w700,
       color: ColorApp.white);
+
+  // Trợ lý AI
+  static const TextStyle chatBubble = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 13.5,
+    height: 1.45,
+    fontWeight: FontWeight.w500,
+    color: ColorApp.accountTextPrimary,
+  );
+
+  static const TextStyle chatBubbleUser = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 13.5,
+    height: 1.45,
+    fontWeight: FontWeight.w500,
+    color: ColorApp.white,
+  );
+
+  static const TextStyle chatInput = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 14,
+    fontWeight: FontWeight.w500,
+    color: ColorApp.accountTextPrimary,
+  );
+
+  static const TextStyle chatChip = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 12.5,
+    fontWeight: FontWeight.w600,
+    color: ColorApp.accountAccent,
+  );
 }

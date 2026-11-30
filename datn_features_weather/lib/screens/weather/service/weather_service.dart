@@ -1,5 +1,6 @@
 import 'package:datn_utilities/index.dart';
 
+import '../model/compare_model.dart';
 import '../model/forecast_model.dart';
 import '../model/location_model.dart';
 
@@ -49,6 +50,19 @@ class WeatherService extends BaseService {
       ),
     );
     return DailyForecastModel.fromJson(_data(result.data!));
+  }
+
+  Future<CompareModel> getCompare(String locationId) async {
+    final result = await client.fetch<Map<String, dynamic>>(
+      _setStreamType<CompareModel>(
+        Options(method: 'GET').compose(
+          client.options,
+          UrlDatn.compareForecast,
+          queryParameters: {'locationId': locationId},
+        ),
+      ),
+    );
+    return CompareModel.fromJson(_data(result.data!));
   }
 
   Map<String, dynamic> _data(Map<String, dynamic> body) =>

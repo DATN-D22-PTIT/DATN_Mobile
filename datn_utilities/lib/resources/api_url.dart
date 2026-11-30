@@ -49,6 +49,16 @@ class UrlDatn {
   static String dataExportDownload(String id) =>
       '/data/exports/${Uri.encodeComponent(id)}/download';
 
+  // Module 4 - trợ lý AI (chatbot-service)
+  static const String chatConversations = '/chat/conversations';
+  static String chatConversation(String id) =>
+      '/chat/conversations/${Uri.encodeComponent(id)}';
+  static String chatMessages(String id) => '${chatConversation(id)}/messages';
+  static String chatConfirm(String id, String messageId) =>
+      '${chatMessages(id)}/${Uri.encodeComponent(messageId)}/confirm';
+  static String chatCancel(String id, String messageId) =>
+      '${chatMessages(id)}/${Uri.encodeComponent(messageId)}/cancel';
+
   static String resolve(String path) {
     if (path.startsWith('http://') || path.startsWith('https://')) return path;
     return Uri.parse(baseUrl).resolve(path).toString();

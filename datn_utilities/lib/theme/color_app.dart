@@ -106,6 +106,8 @@ class ColorApp {
   // #E8FEFD, nhiệt độ thấp / nhãn chỉ số #CFEFFB.
   static const Color weatherTextFrost = Color(0xFFD6FBFA);
   static const Color weatherTextSoft = Color(0xFFE8FEFD);
+  static const Color weatherTrendUp = Color(0xFFFCD34D);
+  static const Color weatherTrendDown = Color(0xFF86EFAC);
   static const Color weatherTextLow = Color(0xFFCFEFFB);
 
   /// Icon mặt trời / mặt trăng (Figma #FDE68A); mây, mưa dùng trắng.

@@ -57,4 +57,10 @@ class AppSvgs {
   static const String userCheck = '$_dir/ic_user_check.svg';
   static const String filter = '$_dir/ic_filter.svg';
   static const String chevronDown = '$_dir/ic_chevron_down.svg';
+
+  // Trợ lý AI
+  static const String send = '$_dir/ic_send.svg';
+  static const String plus = '$_dir/ic_plus.svg';
+  static const String messageCircle = '$_dir/ic_message_circle.svg';
+  static const String trash = '$_dir/ic_trash_2.svg';
 }

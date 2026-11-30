@@ -1,5 +1,6 @@
 import 'package:datn_utilities/index.dart';
 
+import '../model/compare_model.dart';
 import '../model/forecast_model.dart';
 import '../model/location_model.dart';
 import '../model/weather_model.dart';
@@ -11,6 +12,9 @@ class WeatherRepositories extends BaseRepository<WeatherService> {
   Status statusWeather = Status.none;
   WeatherModel? weather;
   String locationLabel = '';
+
+  /// So sánh hôm qua / hôm nay; tải riêng, lỗi thì chỉ ẩn thẻ.
+  CompareModel? compare;
 
   Future<void> loadForecast() async {
     startLoading(() => statusWeather = Status.loading);
@@ -55,6 +59,18 @@ class WeatherRepositories extends BaseRepository<WeatherService> {
       receivedNoData(() => statusWeather = Status.noData);
     } else {
       finishLoading(() => statusWeather = Status.loaded);
+      _loadCompare(location.locationId);
     }
+  }
+
+  Future<void> _loadCompare(String locationId) async {
+    compare = null;
+    try {
+      final CompareModel result = await service.getCompare(locationId);
+      compare = result.hasData ? result : null;
+    } catch (_) {
+      compare = null;
+    }
+    notifyListeners();
   }
 }
