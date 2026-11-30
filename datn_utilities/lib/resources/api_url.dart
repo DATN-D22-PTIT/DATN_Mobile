@@ -41,6 +41,14 @@ class UrlDatn {
   static const String authChangePassword = '/auth/change-password';
   static const String authMyAuditLogs = '/auth/me/audit-logs';
 
+  // Module 5 - dữ liệu & AI (nguồn dữ liệu, model AI, xuất Excel)
+  static const String dataModels = '/data/models';
+  static const String dataExports = '/data/exports';
+  static String dataExport(String id) =>
+      '/data/exports/${Uri.encodeComponent(id)}';
+  static String dataExportDownload(String id) =>
+      '/data/exports/${Uri.encodeComponent(id)}/download';
+
   static String resolve(String path) {
     if (path.startsWith('http://') || path.startsWith('https://')) return path;
     return Uri.parse(baseUrl).resolve(path).toString();

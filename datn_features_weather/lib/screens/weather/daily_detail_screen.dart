@@ -21,7 +21,7 @@ class DailyDetailScreen extends StatelessWidget {
         title: LocaleKeys.dailyDetailTitle,
         showAppBar: false,
         backgroundColorBody: weatherGradientFor(weather.current).first,
-        bottomNavigationBar: WeatherBottomNav(),
+        bottomNavigationBar: const WeatherBottomNav(),
         body: BodyDailyDetailWidget(weather: weather),
       ),
     );

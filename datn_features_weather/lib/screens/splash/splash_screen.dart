@@ -33,7 +33,7 @@ class _SplashScreenState extends State<SplashScreen> {
           title: LocaleKeys.splashTitle,
           showAppBar: false,
           backgroundColorBody: ColorApp.authBgTop,
-          body: BodySplashWidget(),
+          body: const BodySplashWidget(),
         ),
       ),
     );

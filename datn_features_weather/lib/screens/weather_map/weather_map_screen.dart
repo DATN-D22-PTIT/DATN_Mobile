@@ -14,7 +14,7 @@ class WeatherMapScreen extends StatefulWidget {
 }
 
 class _WeatherMapScreenState extends State<WeatherMapScreen> {
-  static SystemUiOverlayStyle _overlayStyle = SystemUiOverlayStyle(
+  static SystemUiOverlayStyle _overlayStyle = const SystemUiOverlayStyle(
     statusBarColor: Colors.transparent,
     statusBarIconBrightness: Brightness.dark,
     statusBarBrightness: Brightness.light,
@@ -41,7 +41,7 @@ class _WeatherMapScreenState extends State<WeatherMapScreen> {
           title: LocaleKeys.mapTitle,
           showAppBar: false,
           backgroundColorBody: ColorApp.mapFallbackBackground,
-          body: BodyWeatherMapWidget(),
+          body: const BodyWeatherMapWidget(),
         ),
       ),
     );

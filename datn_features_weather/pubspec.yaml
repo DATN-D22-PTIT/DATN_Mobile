@@ -14,3 +14,5 @@ dependencies:
     path: ../datn_utilities
   # Bản đồ vector: dùng chung style MapLibre (/api/v1/map/style.json) với web.
   maplibre_gl: ^0.27.1
+  path_provider: ^2.1.5
+  share_plus: ^12.0.2

@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../weather/widgets/weather_bottom_nav.dart';
+import 'account_notifications_screen.dart';
 import 'repository/account_repositories.dart';
 import 'service/account_service.dart';
 import 'widgets/body_account_widget.dart';
@@ -15,7 +16,7 @@ class AccountScreen extends StatefulWidget {
 }
 
 class _AccountScreenState extends State<AccountScreen> {
-  static SystemUiOverlayStyle _overlayStyle = SystemUiOverlayStyle(
+  static SystemUiOverlayStyle _overlayStyle = const SystemUiOverlayStyle(
     statusBarColor: Colors.transparent,
     statusBarIconBrightness: Brightness.dark,
     statusBarBrightness: Brightness.light,
@@ -39,8 +40,26 @@ class _AccountScreenState extends State<AccountScreen> {
           showAppBar: false,
           backgroundColorBody: ColorApp.accountBackground,
           bottomNavigationBar:
-              WeatherBottomNav(activeIndex: WeatherBottomNav.accountIndex),
-          body: BodyAccountWidget(),
+              const WeatherBottomNav(activeIndex: WeatherBottomNav.accountIndex),
+          body: Column(
+            children: [
+              Builder(
+                builder: (context) => AppScreenHeader(
+                  title: LocaleKeys.accountTitle,
+                  trailing: IconButton(
+                    tooltip: LocaleKeys.notification,
+                    icon: const Icon(Icons.notifications_outlined),
+                    color: ColorApp.white,
+                    onPressed: () => Navigator.of(context).push(
+                      MaterialPageRoute(
+                          builder: (_) => const AccountNotificationsScreen()),
+                    ),
+                  ),
+                ),
+              ),
+              const Expanded(child: BodyAccountWidget()),
+            ],
+          ),
         ),
       ),
     );

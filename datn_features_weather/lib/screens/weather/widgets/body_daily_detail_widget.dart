@@ -33,11 +33,11 @@ class BodyDailyDetailWidget extends StatelessWidget {
       child: SafeArea(
         bottom: false,
         child: CustomScrollView(
-          physics: AlwaysScrollableScrollPhysics(),
+          physics: const AlwaysScrollableScrollPhysics(),
           slivers: [
             SliverToBoxAdapter(
               child: Padding(
-                padding: EdgeInsets.fromLTRB(20, 8, 20, 0),
+                padding: const EdgeInsets.fromLTRB(20, 8, 20, 0),
                 child: DetailHeaderWidget(
                   title: LocaleKeys.dailyDetailTitle,
                   subtitle: '${weather.location.name} · '
@@ -46,7 +46,7 @@ class BodyDailyDetailWidget extends StatelessWidget {
                 ),
               ),
             ),
-            SliverToBoxAdapter(child: SizedBox(height: 16)),
+            const SliverToBoxAdapter(child: SizedBox(height: 16)),
             SliverToBoxAdapter(child: _buildListHeader()),
             SliverList.builder(
               itemCount: items.length,
@@ -58,14 +58,14 @@ class BodyDailyDetailWidget extends StatelessWidget {
                 globalMax: globalMax,
               ),
             ),
-            SliverToBoxAdapter(child: SizedBox(height: 12)),
+            const SliverToBoxAdapter(child: SizedBox(height: 12)),
             SliverToBoxAdapter(
               child: Padding(
-                padding: EdgeInsets.symmetric(horizontal: 20),
+                padding: const EdgeInsets.symmetric(horizontal: 20),
                 child: HighlightIndicesWidget(current: weather.current),
               ),
             ),
-            SliverToBoxAdapter(child: SizedBox(height: 16)),
+            const SliverToBoxAdapter(child: SizedBox(height: 16)),
           ],
         ),
       ),
@@ -74,9 +74,9 @@ class BodyDailyDetailWidget extends StatelessWidget {
 
   Widget _buildListHeader() {
     return Container(
-      margin: EdgeInsets.symmetric(horizontal: 20),
-      padding: EdgeInsets.fromLTRB(16, 12, 16, 10),
-      decoration: BoxDecoration(
+      margin: const EdgeInsets.symmetric(horizontal: 20),
+      padding: const EdgeInsets.fromLTRB(16, 12, 16, 10),
+      decoration: const BoxDecoration(
         color: ColorApp.weatherCardOverlay,
         border: Border(
           top: BorderSide(color: ColorApp.weatherCardBorder),
@@ -88,9 +88,9 @@ class BodyDailyDetailWidget extends StatelessWidget {
       child: Row(
         children: [
           Text(LocaleKeys.dailyColumnDay, style: OneUiText.weatherColumnLabel),
-          Spacer(),
+          const Spacer(),
           Padding(
-            padding: EdgeInsets.only(right: 12),
+            padding: const EdgeInsets.only(right: 12),
             child: Text(LocaleKeys.dailyColumnTemp,
                 style: OneUiText.weatherColumnLabel),
           ),

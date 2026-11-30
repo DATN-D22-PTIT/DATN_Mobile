@@ -26,7 +26,7 @@ class WeatherBottomNav extends StatelessWidget {
   Widget build(BuildContext context) {
     PersonalPreferences.watch(context);
     return Container(
-      decoration: BoxDecoration(
+      decoration: const BoxDecoration(
         color: ColorApp.white,
         border: Border(top: BorderSide(color: ColorApp.navBorder)),
       ),
@@ -55,7 +55,7 @@ class WeatherBottomNav extends StatelessWidget {
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           AppSvgIcon(item.icon, size: 24, color: color),
-          SizedBox(height: 6),
+          const SizedBox(height: 6),
           Text(
             item.label,
             style: active
@@ -72,13 +72,13 @@ class WeatherBottomNav extends StatelessWidget {
     final NavigatorState navigator = Navigator.of(context);
     switch (index) {
       case mapIndex:
-        navigator.push(MaterialPageRoute(builder: (_) => WeatherMapScreen()));
+        navigator.push(MaterialPageRoute(builder: (_) => const WeatherMapScreen()));
       case forecastIndex:
         navigator.popUntil((route) => route.isFirst);
       case accountIndex:
-        navigator.push(MaterialPageRoute(builder: (_) => AccountScreen()));
+        navigator.push(MaterialPageRoute(builder: (_) => const AccountScreen()));
       case dataIndex:
-        navigator.push(MaterialPageRoute(builder: (_) => const DataAiScreen()));
+        _openData(context, navigator);
       default:
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
@@ -87,6 +87,19 @@ class WeatherBottomNav extends StatelessWidget {
         );
     }
   }
+}
+
+Future<void> _openData(BuildContext context, NavigatorState navigator) async {
+  final ScaffoldMessengerState messenger = ScaffoldMessenger.of(context);
+  final List<String> roles = await AccessRoles.current();
+  if (!AccessRoles.canResearch(roles)) {
+    messenger.showSnackBar(SnackBar(
+        content: Text(PersonalPreferences.instance.text(
+            'Dữ liệu & AI dành cho Nhà nghiên cứu và Quản trị viên.',
+            'Data & AI is available to researchers and administrators.'))));
+    return;
+  }
+  navigator.push(MaterialPageRoute(builder: (_) => const DataAiScreen()));
 }
 
 class _NavItem {

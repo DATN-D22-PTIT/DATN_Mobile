@@ -44,6 +44,7 @@ class _BodyAccountActivityWidgetState extends State<BodyAccountActivityWidget> {
   Widget build(BuildContext context) {
     PersonalPreferences.watch(context);
     return SafeArea(
+      top: false,
       bottom: false,
       child: Column(
         children: [
@@ -52,7 +53,7 @@ class _BodyAccountActivityWidgetState extends State<BodyAccountActivityWidget> {
             subtitle: LocaleKeys.accountActivitySubtitle,
           ),
           _buildFilters(),
-          SizedBox(height: 6),
+          const SizedBox(height: 6),
           Expanded(
             child: SelectorBase<AccountActivityRepositories>(
               selector: (ctx, p) => p.statusList,
@@ -65,7 +66,7 @@ class _BodyAccountActivityWidgetState extends State<BodyAccountActivityWidget> {
                     LocaleKeys.accountActivityLoadError,
                 onTryAgain: repo.load,
               ),
-              onRepository: (repo) => SizedBox.shrink(),
+              onRepository: (repo) => const SizedBox.shrink(),
             ),
           ),
         ],
@@ -80,7 +81,7 @@ class _BodyAccountActivityWidgetState extends State<BodyAccountActivityWidget> {
       height: 34,
       child: ListView(
         scrollDirection: Axis.horizontal,
-        padding: EdgeInsets.symmetric(horizontal: 20),
+        padding: const EdgeInsets.symmetric(horizontal: 20),
         children: [
           _FilterChip(
             icon: AppSvgs.calendar,
@@ -88,7 +89,7 @@ class _BodyAccountActivityWidgetState extends State<BodyAccountActivityWidget> {
             active: repo.range != AccountActivityRange.all,
             onTap: _pickRange,
           ),
-          SizedBox(width: 8),
+          const SizedBox(width: 8),
           _FilterChip(
             icon: AppSvgs.filter,
             label: repo.action == null
@@ -111,20 +112,20 @@ class _BodyAccountActivityWidgetState extends State<BodyAccountActivityWidget> {
       onRefresh: () => repo.load(silent: true),
       child: ListView(
         controller: _scroll,
-        physics: AlwaysScrollableScrollPhysics(),
+        physics: const AlwaysScrollableScrollPhysics(),
         padding: EdgeInsets.fromLTRB(
             20, 10, 20, MediaQuery.paddingOf(context).bottom + 20),
         children: [
           for (final _Group g in groups) ...[
             Padding(
-              padding: EdgeInsets.only(bottom: 8),
+              padding: const EdgeInsets.only(bottom: 8),
               child: Text(g.label, style: OneUiText.accountGroupLabel),
             ),
             _buildCard(g.items),
-            SizedBox(height: 18),
+            const SizedBox(height: 18),
           ],
           if (repo.loadingMore)
-            Center(
+            const Center(
               child: SizedBox(
                 width: 22,
                 height: 22,
@@ -153,7 +154,7 @@ class _BodyAccountActivityWidgetState extends State<BodyAccountActivityWidget> {
           children: [
             for (int i = 0; i < items.length; i++) ...[
               if (i > 0)
-                Padding(
+                const Padding(
                   padding: EdgeInsets.only(left: 60, right: 14),
                   child: Divider(
                       height: 1, thickness: 1, color: ColorApp.accountDivider),
@@ -260,19 +261,19 @@ class _FilterChip extends StatelessWidget {
             color: active ? ColorApp.accountAccent : ColorApp.accountBorder),
       ),
       child: InkWell(
-        customBorder: StadiumBorder(),
+        customBorder: const StadiumBorder(),
         onTap: onTap,
         child: Padding(
-          padding: EdgeInsets.symmetric(horizontal: 12),
+          padding: const EdgeInsets.symmetric(horizontal: 12),
           child: Row(
             children: [
               AppSvgIcon(icon, size: 14, color: color),
-              SizedBox(width: 6),
+              const SizedBox(width: 6),
               Text(label,
                   style: active
                       ? OneUiText.accountChipActive
                       : OneUiText.accountChip),
-              SizedBox(width: 4),
+              const SizedBox(width: 4),
               AppSvgIcon(AppSvgs.chevronDown, size: 14, color: color),
             ],
           ),

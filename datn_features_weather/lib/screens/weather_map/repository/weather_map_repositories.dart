@@ -6,7 +6,6 @@ import '../model/map_config_model.dart';
 import '../model/map_advisory_model.dart';
 import '../model/map_place_model.dart';
 import '../model/map_selection_model.dart';
-import '../model/map_simulation_model.dart';
 import '../model/map_weather_model.dart';
 import '../model/province_boundary_model.dart';
 import '../service/weather_map_service.dart';
@@ -51,7 +50,7 @@ class WeatherMapRepositories extends BaseRepository<WeatherMapService> {
     notifyListeners();
   }
 
-  MapAdvisoriesModel advisories = MapAdvisoriesModel();
+  MapAdvisoriesModel advisories = const MapAdvisoriesModel();
   Status statusAdvisories = Status.none;
 
   Future<void> loadAdvisories() async {
@@ -72,7 +71,7 @@ class WeatherMapRepositories extends BaseRepository<WeatherMapService> {
     }
   }
 
-  static Duration refreshInterval = Duration(minutes: 10);
+  static Duration refreshInterval = const Duration(minutes: 10);
   static const int searchMinLength = 2;
 
   static List<String> _extraLayerKeys = ['uv', 'pressure'];
@@ -114,10 +113,9 @@ class WeatherMapRepositories extends BaseRepository<WeatherMapService> {
 
   String? notice;
 
-  MapSimulationModel? _simulation;
 
   static const int timelineHours = 12;
-  static Duration playStep = Duration(milliseconds: 700);
+  static Duration playStep = const Duration(milliseconds: 700);
 
   static Duration playTick = mapPlayTick;
   List<DateTime> timeline = [];
@@ -583,45 +581,6 @@ class WeatherMapRepositories extends BaseRepository<WeatherMapService> {
     if (selection == null) return;
     _selectionToken++;
     selection = null;
-    _simulation = null;
-    notifyListeners();
-  }
-
-  /// Bản nháp mô phỏng của nơi đang chọn; chọn nơi khác thì tự hết hiệu lực.
-  MapSimulationModel? get simulation {
-    final MapSimulationModel? s = _simulation;
-    return s != null && s.selectionToken == selection?.token ? s : null;
-  }
-
-  /// Bấm "Mô phỏng": dừng phát dự báo, chốt số liệu đang xem làm gốc để sửa.
-  void startSimulationEdit() {
-    final MapSelectionModel? s = selection;
-    final WeatherMetricsModel? metrics = s?.metrics;
-    if (s == null || metrics == null || !s.hasWeather || s.loading) return;
-    pause();
-    _simulation = MapSimulationModel(selectionToken: s.token, base: metrics);
-    notifyListeners();
-  }
-
-  void setSimulationValue(SimulationParam param, double value) {
-    final MapSimulationModel? s = simulation;
-    if (s == null) return;
-    final MapSimulationModel next = s.withValue(param, value);
-    if (identical(next, s)) return;
-    _simulation = next;
-    notifyListeners();
-  }
-
-  void resetSimulation() {
-    final MapSimulationModel? s = simulation;
-    if (s == null || !s.hasChanges) return;
-    _simulation = s.cleared();
-    notifyListeners();
-  }
-
-  void cancelSimulation() {
-    if (_simulation == null) return;
-    _simulation = null;
     notifyListeners();
   }
 
@@ -700,7 +659,7 @@ class WeatherMapRepositories extends BaseRepository<WeatherMapService> {
     final double? uv = _extraLayers['uv']?[code]?.value;
     final double? pressure = _extraLayers['pressure']?[code]?.value;
     if (base == null && uv == null && pressure == null) return null;
-    return (base ?? WeatherMetricsModel())
+    return (base ?? const WeatherMetricsModel())
         .withExtra(uvIndex: uv, pressure: pressure);
   }
 
@@ -718,7 +677,7 @@ class WeatherMapRepositories extends BaseRepository<WeatherMapService> {
         provinceFallback && provinceCode != null
             ? _provinceMetrics(provinceCode)
             : null;
-    final WeatherMetricsModel merged = (point ?? WeatherMetricsModel())
+    final WeatherMetricsModel merged = (point ?? const WeatherMetricsModel())
         .mergeMissing(commune)
         .mergeMissing(province);
     return merged.isEmpty ? null : merged;
@@ -903,7 +862,7 @@ class WeatherMapRepositories extends BaseRepository<WeatherMapService> {
     }
     final DateTime? failedAt = _communeGeoFailedAt[provinceCode];
     if (failedAt != null &&
-        DateTime.now().difference(failedAt) < Duration(seconds: 30)) {
+        DateTime.now().difference(failedAt) < const Duration(seconds: 30)) {
       return;
     }
     _communeGeoPending.add(provinceCode);
@@ -1170,7 +1129,7 @@ class WeatherMapRepositories extends BaseRepository<WeatherMapService> {
         k: _provinceAt['$k@$time']?[province],
     });
     final WeatherMetricsModel merged =
-        (byCommune ?? WeatherMetricsModel()).mergeMissing(
+        (byCommune ?? const WeatherMetricsModel()).mergeMissing(
       start.specialZone == null ? byProvince : null,
     );
     if (merged.isEmpty) return;
@@ -1333,7 +1292,7 @@ class _LayerCache {
   factory _LayerCache.retrySoon(
       Map<String, LayerValueModel>? previous, Duration ttl) {
     return _LayerCache(
-      DateTime.now().subtract(ttl).add(Duration(minutes: 1)),
+      DateTime.now().subtract(ttl).add(const Duration(minutes: 1)),
       previous ?? {},
     );
   }

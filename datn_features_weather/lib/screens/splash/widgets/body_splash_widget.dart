@@ -49,7 +49,7 @@ class _BodySplashWidgetState extends State<BodySplashWidget> {
       child: SafeArea(
         child: Center(
           child: Padding(
-            padding: EdgeInsets.symmetric(horizontal: 32),
+            padding: const EdgeInsets.symmetric(horizontal: 32),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
@@ -57,18 +57,18 @@ class _BodySplashWidgetState extends State<BodySplashWidget> {
                   width: 88,
                   height: 88,
                   alignment: Alignment.center,
-                  decoration: BoxDecoration(
+                  decoration: const BoxDecoration(
                     shape: BoxShape.circle,
                     color: ColorApp.authGlass,
                   ),
-                  child: AppSvgIcon(AppSvgs.cloud,
+                  child: const AppSvgIcon(AppSvgs.cloud,
                       size: 36, color: ColorApp.white),
                 ),
-                SizedBox(height: 18),
+                const SizedBox(height: 18),
                 Text(LocaleKeys.authBrand, style: OneUiText.authBrand),
-                SizedBox(height: 4),
+                const SizedBox(height: 4),
                 Text(LocaleKeys.authBrandSub, style: OneUiText.authBrandSub),
-                SizedBox(height: 40),
+                const SizedBox(height: 40),
                 if (error == null)
                   ..._buildLoading()
                 else
@@ -83,13 +83,13 @@ class _BodySplashWidgetState extends State<BodySplashWidget> {
 
   List<Widget> _buildLoading() {
     return [
-      SizedBox(
+      const SizedBox(
         width: 28,
         height: 28,
         child:
             CircularProgressIndicator(strokeWidth: 2.5, color: ColorApp.white),
       ),
-      SizedBox(height: 14),
+      const SizedBox(height: 14),
       Text(LocaleKeys.splashChecking, style: OneUiText.splashMessage),
     ];
   }
@@ -97,7 +97,7 @@ class _BodySplashWidgetState extends State<BodySplashWidget> {
   List<Widget> _buildError(String error) {
     return [
       Text(error, style: OneUiText.splashMessage, textAlign: TextAlign.center),
-      SizedBox(height: 20),
+      const SizedBox(height: 20),
       SizedBox(
         width: 200,
         child: AuthPrimaryButton(
@@ -118,8 +118,8 @@ class _BodySplashWidgetState extends State<BodySplashWidget> {
       Navigator.of(context).pushAndRemoveUntil(
         MaterialPageRoute(
           builder: (_) => destination == SplashDestination.forecast
-              ? WeatherScreen()
-              : LoginScreen(),
+              ? const WeatherScreen()
+              : const LoginScreen(),
         ),
         (_) => false,
       );

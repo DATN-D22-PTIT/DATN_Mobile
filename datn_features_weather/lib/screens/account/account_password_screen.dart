@@ -40,7 +40,7 @@ class _AccountPasswordScreenState extends State<AccountPasswordScreen> {
               : LocaleKeys.accountPasswordSetTitle,
           showAppBar: false,
           backgroundColorBody: ColorApp.accountBackground,
-          body: BodyAccountPasswordWidget(),
+          body: const BodyAccountPasswordWidget(),
         ),
       ),
     );

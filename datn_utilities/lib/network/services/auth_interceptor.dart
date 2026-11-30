@@ -6,19 +6,7 @@ import '../../utils/token_storage.dart';
 import '../models/session_token_model.dart';
 import 'api_status_code.dart';
 
-/// Interceptor xác thực dùng chung cho mọi Dio tạo bởi `DioClient`.
-///
-/// - Gắn `Authorization: Bearer <accessToken>` (trừ login / register / Google / refresh).
-/// - 403 ([ApiStatusCode.tokenExpired]) hoặc 401 do token, với request có token:
-///   làm mới token bằng refresh token rồi gọi lại request; làm mới thất bại ->
-///   [SessionManager.expire].
-/// - 401 không do token ([ApiStatusCode.noRefreshCodes]: không đủ quyền, tài
-///   khoản bị khoá): trả lỗi cho repository, giữ phiên.
-/// - Mất mạng khi làm mới: giữ phiên, trả lỗi mạng cho repository.
-///
-/// `QueuedInterceptor`: nhiều request cùng hết hạn chỉ làm mới một lần.
 class AuthInterceptor extends QueuedInterceptor {
-  /// [plainClient]: chỉ dùng trong test (thay Dio gọi /auth/refresh và gọi lại).
   AuthInterceptor(String baseUrl, {Dio? plainClient})
       : _plain = plainClient ??
             Dio(
@@ -33,6 +21,7 @@ class AuthInterceptor extends QueuedInterceptor {
 
   static const String _authHeader = 'Authorization';
   static const String _bearer = 'Bearer ';
+  static const String _roleRetryKey = 'roleRefreshed';
   static const Set<String> _publicPaths = {
     UrlDatn.authLogin,
     UrlDatn.authRegister,
@@ -62,15 +51,19 @@ class AuthInterceptor extends QueuedInterceptor {
     if (_isPublic(request) || !request.headers.containsKey(_authHeader)) {
       return handler.next(err);
     }
-    // 401 không đủ quyền / tài khoản bị khoá: trả lỗi luôn, giữ phiên.
-    if (!ApiStatusCode.isSessionError(
-        err.response?.statusCode, err.response?.data)) {
+    final int? status = err.response?.statusCode;
+    final Object? body = err.response?.data;
+    final bool roleRetry = ApiStatusCode.isForbidden(status, body) &&
+        request.extra[_roleRetryKey] != true;
+    if (!roleRetry && !ApiStatusCode.isSessionError(status, body)) {
       return handler.next(err);
     }
+    if (roleRetry) request.extra[_roleRetryKey] = true;
 
     try {
       final String? access = await _freshAccessToken(request);
       if (access == null) {
+        if (roleRetry) return handler.next(err);
         await SessionManager.expire();
         return handler.next(err);
       }
@@ -85,8 +78,7 @@ class AuthInterceptor extends QueuedInterceptor {
     }
   }
 
-  /// Access token mới: request khác đã làm mới thì dùng luôn, không thì gọi
-  /// /auth/refresh. null = phiên không làm mới được.
+
   Future<String?> _freshAccessToken(RequestOptions request) async {
     final String? current = await TokenStorage.accessToken();
     if (current != null && request.headers[_authHeader] != '$_bearer$current') {

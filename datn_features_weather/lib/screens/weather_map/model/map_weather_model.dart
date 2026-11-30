@@ -212,7 +212,7 @@ class AllWeatherModel {
     this.source,
   });
 
-  static AllWeatherModel empty = AllWeatherModel(byCode: {});
+  static AllWeatherModel empty = const AllWeatherModel(byCode: {});
 
   factory AllWeatherModel.fromJson(Map<String, dynamic> json) {
     final List<dynamic> values = json['values'] as List<dynamic>? ?? [];
@@ -347,4 +347,4 @@ String formatCalloutLine(WeatherMetricsModel? m) {
   return parts.isEmpty ? '--' : parts.join(' · ');
 }
 
-Duration mapPlayTick = Duration(milliseconds: 50);
+Duration mapPlayTick = const Duration(milliseconds: 50);

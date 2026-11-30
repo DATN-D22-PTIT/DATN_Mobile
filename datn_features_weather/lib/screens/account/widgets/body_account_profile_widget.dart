@@ -61,6 +61,7 @@ class _BodyAccountProfileWidgetState extends State<BodyAccountProfileWidget> {
         context.watch<AccountProfileRepositories>();
     final AccountUserModel user = repo.user;
     return SafeArea(
+      top: false,
       child: Column(
         children: [
           AccountSubHeader(
@@ -69,15 +70,15 @@ class _BodyAccountProfileWidgetState extends State<BodyAccountProfileWidget> {
           ),
           Expanded(
             child: ListView(
-              padding: EdgeInsets.fromLTRB(20, 2, 20, 20),
+              padding: const EdgeInsets.fromLTRB(20, 2, 20, 20),
               children: [
                 _buildSummary(user),
-                SizedBox(height: 20),
+                const SizedBox(height: 20),
                 AccountSectionLabel(
                   icon: AppSvgs.user,
                   text: LocaleKeys.accountSectionProfile,
                 ),
-                SizedBox(height: 10),
+                const SizedBox(height: 10),
                 AccountInputField(
                   label: LocaleKeys.accountFullName,
                   icon: AppSvgs.user,
@@ -88,13 +89,13 @@ class _BodyAccountProfileWidgetState extends State<BodyAccountProfileWidget> {
                   onChanged: (_) =>
                       _changed(AccountProfileRepositories.fieldFullName),
                 ),
-                SizedBox(height: 14),
+                const SizedBox(height: 14),
                 AccountInputField(
                   label: LocaleKeys.accountEmail,
                   icon: AppSvgs.mail,
                   readOnlyText: user.email ?? LocaleKeys.accountNoEmail,
                 ),
-                SizedBox(height: 14),
+                const SizedBox(height: 14),
                 AccountInputField(
                   label: LocaleKeys.accountPhone,
                   icon: AppSvgs.phone,
@@ -106,7 +107,7 @@ class _BodyAccountProfileWidgetState extends State<BodyAccountProfileWidget> {
                   onChanged: (_) =>
                       _changed(AccountProfileRepositories.fieldPhone),
                 ),
-                SizedBox(height: 14),
+                const SizedBox(height: 14),
                 AccountInputField(
                   label: LocaleKeys.accountOrganization,
                   icon: AppSvgs.briefcase,
@@ -118,12 +119,12 @@ class _BodyAccountProfileWidgetState extends State<BodyAccountProfileWidget> {
                   onChanged: (_) =>
                       _changed(AccountProfileRepositories.fieldOrganization),
                 ),
-                SizedBox(height: 22),
+                const SizedBox(height: 22),
                 AccountSectionLabel(
                   icon: AppSvgs.shield,
                   text: LocaleKeys.accountSectionRoles,
                 ),
-                SizedBox(height: 10),
+                const SizedBox(height: 10),
                 Wrap(
                   spacing: 6,
                   runSpacing: 6,
@@ -131,14 +132,14 @@ class _BodyAccountProfileWidgetState extends State<BodyAccountProfileWidget> {
                     for (final String r in _roleLabels(user)) _buildRoleChip(r)
                   ],
                 ),
-                SizedBox(height: 8),
+                const SizedBox(height: 8),
                 Text(LocaleKeys.accountRolesHint,
                     style: OneUiText.accountHelper),
               ],
             ),
           ),
           Padding(
-            padding: EdgeInsets.fromLTRB(20, 8, 20, 12),
+            padding: const EdgeInsets.fromLTRB(20, 8, 20, 12),
             child: Column(
               children: [
                 AccountFormError(message: repo.formError),
@@ -167,7 +168,7 @@ class _BodyAccountProfileWidgetState extends State<BodyAccountProfileWidget> {
   Widget _buildSummary(AccountUserModel user) {
     final DateTime? joined = user.createdAt?.toLocal();
     return Container(
-      padding: EdgeInsets.all(14),
+      padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
         color: ColorApp.white,
         borderRadius: BorderRadius.circular(16),
@@ -176,7 +177,7 @@ class _BodyAccountProfileWidgetState extends State<BodyAccountProfileWidget> {
       child: Row(
         children: [
           _buildAvatar(user),
-          SizedBox(width: 14),
+          const SizedBox(width: 14),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -188,13 +189,13 @@ class _BodyAccountProfileWidgetState extends State<BodyAccountProfileWidget> {
                   overflow: TextOverflow.ellipsis,
                 ),
                 if (joined != null) ...[
-                  SizedBox(height: 3),
+                  const SizedBox(height: 3),
                   Text(
                     '${LocaleKeys.accountJoinedPrefix}${_date(joined)}',
                     style: OneUiText.accountSummaryMeta,
                   ),
                 ],
-                SizedBox(height: 6),
+                const SizedBox(height: 6),
                 Wrap(
                   spacing: 6,
                   runSpacing: 4,
@@ -221,7 +222,7 @@ class _BodyAccountProfileWidgetState extends State<BodyAccountProfileWidget> {
       width: 48,
       height: 48,
       alignment: Alignment.center,
-      decoration: BoxDecoration(
+      decoration: const BoxDecoration(
         color: ColorApp.accountAccent,
         shape: BoxShape.circle,
       ),
@@ -238,7 +239,7 @@ class _BodyAccountProfileWidgetState extends State<BodyAccountProfileWidget> {
   Widget _buildProviderPill(String provider) {
     final String label = LocaleKeys.auditLoginMethods[provider] ?? provider;
     return Container(
-      padding: EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
       decoration: BoxDecoration(
         color: ColorApp.accountPopupIconBg,
         borderRadius: BorderRadius.circular(9999),
@@ -246,8 +247,8 @@ class _BodyAccountProfileWidgetState extends State<BodyAccountProfileWidget> {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          AppSvgIcon(AppSvgs.link, size: 11, color: ColorApp.accountAccent),
-          SizedBox(width: 4),
+          const AppSvgIcon(AppSvgs.link, size: 11, color: ColorApp.accountAccent),
+          const SizedBox(width: 4),
           Text(label, style: OneUiText.accountPillAccent),
         ],
       ),
@@ -256,7 +257,7 @@ class _BodyAccountProfileWidgetState extends State<BodyAccountProfileWidget> {
 
   Widget _buildPill(String text, TextStyle style, Color background) {
     return Container(
-      padding: EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
       decoration: BoxDecoration(
         color: background,
         borderRadius: BorderRadius.circular(9999),
@@ -267,7 +268,7 @@ class _BodyAccountProfileWidgetState extends State<BodyAccountProfileWidget> {
 
   Widget _buildRoleChip(String label) {
     return Container(
-      padding: EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
       decoration: BoxDecoration(
         color: ColorApp.accountFieldDisabledBg,
         borderRadius: BorderRadius.circular(9999),

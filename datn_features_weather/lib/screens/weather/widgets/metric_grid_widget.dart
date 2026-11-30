@@ -19,19 +19,19 @@ class MetricGridWidget extends StatelessWidget {
           label: LocaleKeys.metricUv,
           value: formatUv(current?.uvIndex),
         ),
-        SizedBox(width: 8),
+        const SizedBox(width: 8),
         _MetricTile(
           icon: AppSvgs.wind,
           label: LocaleKeys.metricWind,
           value: formatWindKmh(current?.windSpeed),
         ),
-        SizedBox(width: 8),
+        const SizedBox(width: 8),
         _MetricTile(
           icon: AppSvgs.droplet,
           label: LocaleKeys.metricHumidity,
           value: formatHumidity(current?.humidity),
         ),
-        SizedBox(width: 8),
+        const SizedBox(width: 8),
         _MetricTile(
           icon: AppSvgs.activity,
           label: LocaleKeys.metricPressure,
@@ -60,7 +60,7 @@ class _MetricTile extends StatelessWidget {
       child: WeatherGlassCard(
         height: 60,
         radius: 16,
-        padding: EdgeInsets.symmetric(horizontal: 11, vertical: 10),
+        padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 10),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -68,7 +68,7 @@ class _MetricTile extends StatelessWidget {
             Row(
               children: [
                 AppSvgIcon(icon, size: 15, color: ColorApp.weatherTextSoft),
-                SizedBox(width: 4),
+                const SizedBox(width: 4),
                 Expanded(
                   child: Text(
                     label,

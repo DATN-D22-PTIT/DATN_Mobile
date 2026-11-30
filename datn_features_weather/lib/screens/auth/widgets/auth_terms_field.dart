@@ -31,7 +31,7 @@ class AuthTermsField extends StatelessWidget {
           },
         ),
         if (error != null) ...[
-          SizedBox(height: 4),
+          const SizedBox(height: 4),
           Text(error, style: OneUiText.authFieldError),
         ],
       ],

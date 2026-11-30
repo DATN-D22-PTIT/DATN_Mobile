@@ -32,8 +32,8 @@ class _WeatherScreenState extends State<WeatherScreen> {
           title: LocaleKeys.appName,
           showAppBar: false,
           backgroundColorBody: ColorApp.weatherGradientTop,
-          bottomNavigationBar: WeatherBottomNav(),
-          body: BodyWeatherWidget(),
+          bottomNavigationBar: const WeatherBottomNav(),
+          body: const BodyWeatherWidget(),
         ),
       ),
     );

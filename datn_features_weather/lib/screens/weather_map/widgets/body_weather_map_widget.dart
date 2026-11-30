@@ -28,7 +28,7 @@ class _BodyWeatherMapWidgetState extends State<BodyWeatherMapWidget> {
     return SelectorBase<WeatherMapRepositories>(
       selector: (ctx, p) => p.statusMap,
       contextParrent: context,
-      onRepositorySuccess: (repo) => WeatherMapViewWidget(),
+      onRepositorySuccess: (repo) => const WeatherMapViewWidget(),
       onRepositoryNoData: (repo) =>
           _buildMessage(repo as WeatherMapRepositories),
       onRepositoryError: (repo) =>
@@ -42,7 +42,7 @@ class _BodyWeatherMapWidgetState extends State<BodyWeatherMapWidget> {
       child: Align(
         alignment: Alignment.topLeft,
         child: Padding(
-          padding: EdgeInsets.fromLTRB(16, 11, 16, 0),
+          padding: const EdgeInsets.fromLTRB(16, 11, 16, 0),
           child: MapRoundButton(
             icon: Icons.chevron_left,
             iconColor: ColorApp.mapTextPrimary,
@@ -59,13 +59,13 @@ class _BodyWeatherMapWidgetState extends State<BodyWeatherMapWidget> {
       children: [
         Center(
           child: Padding(
-            padding: EdgeInsets.all(24),
+            padding: const EdgeInsets.all(24),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Icon(Icons.map_outlined,
+                const Icon(Icons.map_outlined,
                     size: 56, color: ColorApp.weatherTextFrost),
-                SizedBox(height: 12),
+                const SizedBox(height: 12),
                 Text(
                   provider.error?.isNotEmpty == true
                       ? provider.error!
@@ -73,10 +73,10 @@ class _BodyWeatherMapWidgetState extends State<BodyWeatherMapWidget> {
                   textAlign: TextAlign.center,
                   style: OneUiText.weatherCondition,
                 ),
-                SizedBox(height: 16),
+                const SizedBox(height: 16),
                 ElevatedButton.icon(
                   onPressed: provider.retry,
-                  icon: Icon(Icons.refresh),
+                  icon: const Icon(Icons.refresh),
                   label: Text(LocaleKeys.retry),
                 ),
               ],

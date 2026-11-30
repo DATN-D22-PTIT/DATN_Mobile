@@ -46,6 +46,7 @@ class _BodyAccountPasswordWidgetState extends State<BodyAccountPasswordWidget> {
     final bool canSubmit =
         repo.canSubmit(_current.text, _password.text, _confirm.text);
     return SafeArea(
+      top: false,
       child: Column(
         children: [
           AccountSubHeader(
@@ -56,12 +57,12 @@ class _BodyAccountPasswordWidgetState extends State<BodyAccountPasswordWidget> {
           ),
           Expanded(
             child: ListView(
-              padding: EdgeInsets.fromLTRB(20, 2, 20, 20),
+              padding: const EdgeInsets.fromLTRB(20, 2, 20, 20),
               children: [
                 if (firstTime) ...[
                   AccountNoteBox(
                       text: LocaleKeys.accountPasswordFirstTime, accent: true),
-                  SizedBox(height: 16),
+                  const SizedBox(height: 16),
                 ] else ...[
                   AccountInputField(
                     label: LocaleKeys.accountPasswordCurrent,
@@ -71,7 +72,7 @@ class _BodyAccountPasswordWidgetState extends State<BodyAccountPasswordWidget> {
                     password: true,
                     onChanged: _changed,
                   ),
-                  SizedBox(height: 14),
+                  const SizedBox(height: 14),
                 ],
                 AccountInputField(
                   label: LocaleKeys.accountPasswordNew,
@@ -81,7 +82,7 @@ class _BodyAccountPasswordWidgetState extends State<BodyAccountPasswordWidget> {
                   password: true,
                   onChanged: _changed,
                 ),
-                SizedBox(height: 14),
+                const SizedBox(height: 14),
                 AccountInputField(
                   label: LocaleKeys.accountPasswordConfirm,
                   icon: AppSvgs.key,
@@ -92,17 +93,17 @@ class _BodyAccountPasswordWidgetState extends State<BodyAccountPasswordWidget> {
                   onChanged: _changed,
                   onSubmitted: (_) => _submit(),
                 ),
-                SizedBox(height: 18),
+                const SizedBox(height: 18),
                 _buildRules(),
                 if (!firstTime) ...[
-                  SizedBox(height: 16),
+                  const SizedBox(height: 16),
                   AccountNoteBox(text: LocaleKeys.accountPasswordNote),
                 ],
               ],
             ),
           ),
           Padding(
-            padding: EdgeInsets.fromLTRB(20, 8, 20, 12),
+            padding: const EdgeInsets.fromLTRB(20, 8, 20, 12),
             child: Column(
               children: [
                 AccountFormError(message: repo.formError),
@@ -133,7 +134,7 @@ class _BodyAccountPasswordWidgetState extends State<BodyAccountPasswordWidget> {
     final List<PasswordRule> rules =
         AccountPasswordRepositories.rules(_password.text, _confirm.text);
     return Container(
-      padding: EdgeInsets.fromLTRB(14, 14, 14, 6),
+      padding: const EdgeInsets.fromLTRB(14, 14, 14, 6),
       decoration: BoxDecoration(
         color: ColorApp.white,
         borderRadius: BorderRadius.circular(16),
@@ -144,10 +145,10 @@ class _BodyAccountPasswordWidgetState extends State<BodyAccountPasswordWidget> {
         children: [
           AccountSectionLabel(
               icon: AppSvgs.shield, text: LocaleKeys.accountPasswordRules),
-          SizedBox(height: 10),
+          const SizedBox(height: 10),
           for (final PasswordRule r in rules)
             Padding(
-              padding: EdgeInsets.only(bottom: 10),
+              padding: const EdgeInsets.only(bottom: 10),
               child: Row(
                 children: [
                   AppSvgIcon(
@@ -156,7 +157,7 @@ class _BodyAccountPasswordWidgetState extends State<BodyAccountPasswordWidget> {
                     color:
                         r.ok ? ColorApp.accountSuccess : ColorApp.accountHint,
                   ),
-                  SizedBox(width: 10),
+                  const SizedBox(width: 10),
                   Text(
                     r.label,
                     style: r.ok

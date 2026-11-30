@@ -20,7 +20,7 @@ class AccountProfileCard extends StatelessWidget {
         clipBehavior: Clip.antiAlias,
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(18),
-          gradient: LinearGradient(
+          gradient: const LinearGradient(
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
             colors: [ColorApp.accountCardTop, ColorApp.accountCardBottom],
@@ -34,7 +34,7 @@ class AccountProfileCard extends StatelessWidget {
               child: Container(
                 width: 150,
                 height: 150,
-                decoration: BoxDecoration(
+                decoration: const BoxDecoration(
                   shape: BoxShape.circle,
                   color: ColorApp.accountCardDecor,
                 ),
@@ -54,14 +54,14 @@ class AccountProfileCard extends StatelessWidget {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),
-                  SizedBox(height: 5),
+                  const SizedBox(height: 5),
                   Text(
                     u?.contact ?? LocaleKeys.accountGuestEmail,
                     style: OneUiText.accountEmail,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),
-                  SizedBox(height: 11),
+                  const SizedBox(height: 11),
                   _buildRolePill(u?.roleLabel ?? LocaleKeys.accountGuestName),
                 ],
               ),
@@ -74,7 +74,7 @@ class AccountProfileCard extends StatelessWidget {
 
   Widget _buildAvatar(AccountUserModel? u) {
     final Widget fallback = u == null
-        ? AppSvgIcon(AppSvgs.user, size: 28, color: ColorApp.white)
+        ? const AppSvgIcon(AppSvgs.user, size: 28, color: ColorApp.white)
         : Text(u.initials, style: OneUiText.accountInitials);
     final String? url = u?.avatarUrl;
     return Container(
@@ -82,7 +82,7 @@ class AccountProfileCard extends StatelessWidget {
       height: 62,
       alignment: Alignment.center,
       clipBehavior: Clip.antiAlias,
-      decoration: BoxDecoration(
+      decoration: const BoxDecoration(
         shape: BoxShape.circle,
         color: ColorApp.accountAvatarBg,
       ),
@@ -100,7 +100,7 @@ class AccountProfileCard extends StatelessWidget {
   Widget _buildRolePill(String label) {
     return Container(
       height: 24,
-      padding: EdgeInsets.symmetric(horizontal: 14),
+      padding: const EdgeInsets.symmetric(horizontal: 14),
       alignment: Alignment.center,
       decoration: BoxDecoration(
         color: ColorApp.accountPillBg,

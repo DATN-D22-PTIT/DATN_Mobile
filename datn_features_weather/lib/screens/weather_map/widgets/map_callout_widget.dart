@@ -24,11 +24,11 @@ class MapCalloutWidget extends StatelessWidget {
         children: [
           Container(
             width: width,
-            padding: EdgeInsets.fromLTRB(12, 8, 12, 7),
+            padding: const EdgeInsets.fromLTRB(12, 8, 12, 7),
             decoration: BoxDecoration(
               color: ColorApp.white,
               borderRadius: BorderRadius.circular(13),
-              boxShadow: [
+              boxShadow: const [
                 BoxShadow(
                     color: ColorApp.mapShadow,
                     blurRadius: 16,
@@ -53,11 +53,11 @@ class MapCalloutWidget extends StatelessWidget {
                       Text(' · $timeLabel', style: OneUiText.mapCalloutTitle),
                   ],
                 ),
-                SizedBox(height: 5),
+                const SizedBox(height: 5),
                 Row(
                   children: [
-                    Icon(Icons.thermostat, size: 14, color: ColorApp.mapAccent),
-                    SizedBox(width: 4),
+                    const Icon(Icons.thermostat, size: 14, color: ColorApp.mapAccent),
+                    const SizedBox(width: 4),
                     Expanded(
                       child: Text(
                         selection.loading
@@ -73,8 +73,8 @@ class MapCalloutWidget extends StatelessWidget {
               ],
             ),
           ),
-          SizedBox(height: 8),
-          Icon(Icons.location_on_outlined,
+          const SizedBox(height: 8),
+          const Icon(Icons.location_on_outlined,
               size: pinSize, color: ColorApp.mapAccent),
         ],
       ),

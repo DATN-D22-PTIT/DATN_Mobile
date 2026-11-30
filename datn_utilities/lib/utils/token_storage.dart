@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'personal_preferences.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -16,6 +18,10 @@ class TokenStorage {
   static String? _memoryAccess;
   static String? _memoryRefresh;
 
+  /// Vai trò lấy từ /auth/me (xem `AccessRoles`); đổi token / đăng xuất thì bỏ.
+  static List<String>? rolesCache;
+  static DateTime? rolesCachedAt;
+
   static Future<String?> accessToken() async =>
       _memoryAccess ??
       (await SharedPreferences.getInstance()).getString(_accessKey);
@@ -23,6 +29,20 @@ class TokenStorage {
   static Future<String?> refreshToken() async =>
       _memoryRefresh ??
       (await SharedPreferences.getInstance()).getString(_refreshKey);
+
+  /// Vai trò trong claim `roles` của access token hiện tại (rỗng nếu không đọc được).
+  static Future<List<String>> roles() async {
+    try {
+      final List<String> parts = (await accessToken() ?? '').split('.');
+      if (parts.length < 2) return const [];
+      final Object? claims =
+          jsonDecode(utf8.decode(base64Url.decode(base64Url.normalize(parts[1]))));
+      final Object? roles = claims is Map ? claims['roles'] : null;
+      return roles is List ? roles.whereType<String>().toList() : const [];
+    } catch (_) {
+      return const [];
+    }
+  }
 
   static Future<bool> hasSession() async =>
       (await accessToken()) != null || (await refreshToken()) != null;
@@ -33,6 +53,7 @@ class TokenStorage {
     String? refreshToken,
     bool? persist,
   }) async {
+    rolesCache = null;
     if (accessToken != null)
       await PersonalPreferences.instance.activateToken(accessToken);
     if (persist != null) _persist = persist;
@@ -52,6 +73,7 @@ class TokenStorage {
   }
 
   static Future<void> clear() async {
+    rolesCache = null;
     await PersonalPreferences.instance.activateToken(null);
     _memoryAccess = null;
     _memoryRefresh = null;

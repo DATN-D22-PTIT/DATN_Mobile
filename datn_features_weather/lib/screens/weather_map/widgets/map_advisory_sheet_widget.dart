@@ -36,7 +36,7 @@ class _MapAdvisorySheetWidgetState extends State<MapAdvisorySheetWidget> {
         child: SafeArea(
           top: false,
           child: Padding(
-            padding: EdgeInsets.fromLTRB(20, 12, 20, 12),
+            padding: const EdgeInsets.fromLTRB(20, 12, 20, 12),
             child:
                 Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Center(
@@ -46,18 +46,18 @@ class _MapAdvisorySheetWidgetState extends State<MapAdvisorySheetWidget> {
                       decoration: BoxDecoration(
                           color: ColorApp.mapAlertHandle,
                           borderRadius: BorderRadius.circular(2)))),
-              SizedBox(height: 12),
+              const SizedBox(height: 12),
               SizedBox(
                   width: double.infinity,
                   child: Stack(children: [
                     Padding(
-                        padding: EdgeInsets.only(right: 36),
+                        padding: const EdgeInsets.only(right: 36),
                         child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(LocaleKeys.mapAlerts,
                                   style: OneUiText.mapAlertHeading),
-                              SizedBox(height: 3),
+                              const SizedBox(height: 3),
                               Text(
                                   '$count ${LocaleKeys.mapAlertCount} ${LocaleKeys.mapAlertActive}${time.isEmpty ? '' : ' · ${LocaleKeys.mapAlertUpdated} $time'}',
                                   style: OneUiText.mapAlertSubtitle),
@@ -72,13 +72,13 @@ class _MapAdvisorySheetWidgetState extends State<MapAdvisorySheetWidget> {
                             child: InkWell(
                                 onTap: () => Navigator.of(context).pop(),
                                 borderRadius: BorderRadius.circular(20),
-                                child: Padding(
+                                child: const Padding(
                                     padding: EdgeInsets.all(8),
                                     child: MapWebIcon(MapWebIcons.close,
                                         size: 16,
                                         color: ColorApp.mapTextMuted))))),
                   ])),
-              SizedBox(height: 12),
+              const SizedBox(height: 12),
               MapAdvisoryFilterWidget(
                   todayOnly: todayOnly,
                   dangerOnly: dangerOnly,
@@ -88,10 +88,10 @@ class _MapAdvisorySheetWidgetState extends State<MapAdvisorySheetWidget> {
                   onDangerChanged: (value) => context
                       .read<WeatherMapRepositories>()
                       .setAdvisoryFilter(dangerOnly: value)),
-              SizedBox(height: 14),
-              Divider(height: 1, thickness: .7, color: ColorApp.mapDivider),
+              const SizedBox(height: 14),
+              const Divider(height: 1, thickness: .7, color: ColorApp.mapDivider),
               if (status == Status.loading)
-                LinearProgressIndicator(color: ColorApp.mapAccent),
+                const LinearProgressIndicator(color: ColorApp.mapAccent),
               if (status == Status.error)
                 Row(children: [
                   Expanded(
@@ -108,14 +108,14 @@ class _MapAdvisorySheetWidgetState extends State<MapAdvisorySheetWidget> {
                           context.read<WeatherMapRepositories>().loadAdvisories,
                       color: ColorApp.mapAccent,
                       child: ListView(
-                          padding: EdgeInsets.only(top: 2),
-                          physics: AlwaysScrollableScrollPhysics(),
+                          padding: const EdgeInsets.only(top: 2),
+                          physics: const AlwaysScrollableScrollPhysics(),
                           children: [
                             if (groups.isEmpty &&
                                 status != Status.loading &&
                                 status != Status.error)
                               Padding(
-                                  padding: EdgeInsets.symmetric(vertical: 24),
+                                  padding: const EdgeInsets.symmetric(vertical: 24),
                                   child: Text(LocaleKeys.mapAlertsEmpty,
                                       style: OneUiText.mapAlertSubtitle)),
                             for (final entry in groups.entries)
@@ -129,7 +129,7 @@ class _MapAdvisorySheetWidgetState extends State<MapAdvisorySheetWidget> {
                                       })),
                             if (updated != null)
                               Padding(
-                                  padding: EdgeInsets.only(top: 8),
+                                  padding: const EdgeInsets.only(top: 8),
                                   child: Text(
                                       '${LocaleKeys.mapAlertUpdated} $time · ${updated.day.toString().padLeft(2, '0')}/${updated.month.toString().padLeft(2, '0')}/${updated.year} · ${LocaleKeys.mapAlertHorizon}',
                                       style: OneUiText.mapAlertMeta)),

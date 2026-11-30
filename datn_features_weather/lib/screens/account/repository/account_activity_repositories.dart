@@ -22,8 +22,8 @@ extension AccountActivityRangeLabel on AccountActivityRange {
     return switch (this) {
       AccountActivityRange.all => null,
       AccountActivityRange.today => today,
-      AccountActivityRange.days7 => today.subtract(Duration(days: 6)),
-      AccountActivityRange.days30 => today.subtract(Duration(days: 29)),
+      AccountActivityRange.days7 => today.subtract(const Duration(days: 6)),
+      AccountActivityRange.days30 => today.subtract(const Duration(days: 29)),
     };
   }
 }

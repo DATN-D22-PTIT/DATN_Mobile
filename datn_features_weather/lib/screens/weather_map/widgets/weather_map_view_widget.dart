@@ -13,7 +13,6 @@ import '../model/map_config_model.dart';
 import '../model/map_advisory_model.dart';
 import '../model/map_place_model.dart';
 import '../model/map_selection_model.dart';
-import '../model/map_simulation_model.dart';
 import '../model/map_weather_model.dart';
 import 'map_callout_widget.dart';
 import 'map_detail_sheet_widget.dart';
@@ -23,8 +22,6 @@ import 'map_zoom_control_widget.dart';
 import 'map_round_button.dart';
 import 'map_advisory_sheet_widget.dart';
 import 'map_search_bar_widget.dart';
-import 'map_simulation_actions_widget.dart';
-import 'map_simulation_editor_sheet.dart';
 import 'map_sovereignty_label_widget.dart';
 import 'map_timeline_widget.dart';
 import 'map_suggestion_list_widget.dart';
@@ -150,8 +147,6 @@ class _WeatherMapViewWidgetState extends State<WeatherMapViewWidget> {
         context.select((WeatherMapRepositories p) => p.timeline);
     final int timeIndex =
         context.select((WeatherMapRepositories p) => p.timeIndex);
-    final MapSimulationModel? simulation =
-        context.select((WeatherMapRepositories p) => p.simulation);
     final bool hasTimeline = times.length > 1;
 
     _scheduleSync(version, communeVersion, layer.key, selection);
@@ -200,14 +195,7 @@ class _WeatherMapViewWidgetState extends State<WeatherMapViewWidget> {
               selection: selection,
               forecastAt:
                   timeIndex > 0 && hasTimeline ? times[timeIndex] : null,
-              timeline: hasTimeline && simulation == null
-                  ? const _TimelineHost()
-                  : null,
-              simulation: simulation,
-              onEditParam: (p) => _onEditSimulationParam(selection, p),
-              onResetSimulation:
-                  context.read<WeatherMapRepositories>().resetSimulation,
-              footer: const MapSimulationActionsWidget(),
+              timeline: hasTimeline ? const _TimelineHost() : null,
               onClose: () =>
                   context.read<WeatherMapRepositories>().clearSelection(),
             ),
@@ -1006,24 +994,6 @@ class _WeatherMapViewWidgetState extends State<WeatherMapViewWidget> {
       }
     }
     await pick;
-  }
-
-  Future<void> _onEditSimulationParam(
-      MapSelectionModel selection, SimulationParam param) async {
-    final WeatherMapRepositories repo = context.read<WeatherMapRepositories>();
-    final MapSimulationModel? sim = repo.simulation;
-    final double? base = sim?.baseOf(param);
-    final double? value = sim?.valueOf(param);
-    if (base == null || value == null) return;
-    final double? picked = await showMapSimulationEditor(
-      context,
-      placeName: selection.title,
-      param: param,
-      base: base,
-      value: value,
-    );
-    if (picked == null || !mounted) return;
-    repo.setSimulationValue(param, picked);
   }
 
   Future<void> _onLocate() async {

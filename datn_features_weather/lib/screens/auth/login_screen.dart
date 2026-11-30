@@ -30,7 +30,7 @@ class _LoginScreenState extends State<LoginScreen> {
           title: LocaleKeys.authLoginTitle,
           showAppBar: false,
           backgroundColorBody: ColorApp.authBgTop,
-          body: BodyLoginWidget(),
+          body: const BodyLoginWidget(),
         ),
       ),
     );

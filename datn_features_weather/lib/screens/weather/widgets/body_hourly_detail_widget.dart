@@ -23,22 +23,22 @@ class BodyHourlyDetailWidget extends StatelessWidget {
       child: SafeArea(
         bottom: false,
         child: CustomScrollView(
-          physics: AlwaysScrollableScrollPhysics(),
+          physics: const AlwaysScrollableScrollPhysics(),
           slivers: [
             SliverToBoxAdapter(
               child: Padding(
-                padding: EdgeInsets.fromLTRB(20, 8, 20, 0),
+                padding: const EdgeInsets.fromLTRB(20, 8, 20, 0),
                 child: _buildHeader(context),
               ),
             ),
-            SliverToBoxAdapter(child: SizedBox(height: 24)),
+            const SliverToBoxAdapter(child: SizedBox(height: 24)),
             SliverToBoxAdapter(
               child: Padding(
-                padding: EdgeInsets.symmetric(horizontal: 20),
+                padding: const EdgeInsets.symmetric(horizontal: 20),
                 child: HourlyTemperatureChartWidget(items: items),
               ),
             ),
-            SliverToBoxAdapter(child: SizedBox(height: 12)),
+            const SliverToBoxAdapter(child: SizedBox(height: 12)),
             SliverList.builder(
               itemCount: items.length,
               itemBuilder: (context, index) => ItemHourlyDetail(
@@ -47,7 +47,7 @@ class BodyHourlyDetailWidget extends StatelessWidget {
                 isLast: index == items.length - 1,
               ),
             ),
-            SliverToBoxAdapter(child: SizedBox(height: 16)),
+            const SliverToBoxAdapter(child: SizedBox(height: 16)),
           ],
         ),
       ),
@@ -63,14 +63,14 @@ class BodyHourlyDetailWidget extends StatelessWidget {
           title: LocaleKeys.hourlyDetailTitle,
           subtitle: '${weather.location.name} · ${LocaleKeys.today}',
         ),
-        SizedBox(height: 6),
+        const SizedBox(height: 6),
         Row(
           children: [
             Text(
               formatTemp(current?.temperature),
               style: OneUiText.weatherDetailTemperature,
             ),
-            SizedBox(width: 12),
+            const SizedBox(width: 12),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -81,7 +81,7 @@ class BodyHourlyDetailWidget extends StatelessWidget {
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                   ),
-                  SizedBox(height: 8),
+                  const SizedBox(height: 8),
                   Text(
                     formatDetailHighLow(weather.tempMax, weather.tempMin),
                     style: OneUiText.weatherDetailHighLow,
@@ -89,7 +89,7 @@ class BodyHourlyDetailWidget extends StatelessWidget {
                 ],
               ),
             ),
-            SizedBox(width: 8),
+            const SizedBox(width: 8),
             _WeatherArt(current: current),
           ],
         ),
@@ -108,7 +108,7 @@ class _WeatherArt extends StatelessWidget {
     PersonalPreferences.watch(context);
     return WeatherConditionIcon(
       condition:
-          current?.condition ?? ConditionModel(code: '', description: ''),
+          current?.condition ?? const ConditionModel(code: '', description: ''),
       isDay: current?.isDay ?? true,
       size: 56,
     );

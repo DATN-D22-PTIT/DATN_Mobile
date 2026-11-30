@@ -23,7 +23,7 @@ class _SheetFrame extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          SizedBox(height: 10),
+          const SizedBox(height: 10),
           Center(
             child: Container(
               width: 40,
@@ -35,17 +35,17 @@ class _SheetFrame extends StatelessWidget {
             ),
           ),
           Padding(
-            padding: EdgeInsets.fromLTRB(20, 14, 16, 12),
+            padding: const EdgeInsets.fromLTRB(20, 14, 16, 12),
             child: Row(
               children: [
                 Expanded(child: header),
                 Material(
                   color: ColorApp.accountCloseBg,
-                  shape: CircleBorder(),
+                  shape: const CircleBorder(),
                   child: InkWell(
-                    customBorder: CircleBorder(),
+                    customBorder: const CircleBorder(),
                     onTap: () => Navigator.of(context).pop(),
-                    child: SizedBox(
+                    child: const SizedBox(
                       width: 34,
                       height: 34,
                       child: Center(
@@ -76,7 +76,7 @@ Future<T?> _show<T>(BuildContext context, Widget child) {
     barrierColor: ColorApp.accountScrim,
     constraints:
         BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * 0.85),
-    shape: RoundedRectangleBorder(
+    shape: const RoundedRectangleBorder(
       borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
     ),
     builder: (_) => child,
@@ -105,7 +105,7 @@ Future<AccountSheetOption<T>?> showAccountOptionSheet<T>(
       header: Text(title, style: OneUiText.accountSheetTitle),
       child: ListView(
         shrinkWrap: true,
-        padding: EdgeInsets.fromLTRB(12, 0, 12, 12),
+        padding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
         children: [
           for (final AccountSheetOption<T> o in options)
             Builder(
@@ -119,7 +119,7 @@ Future<AccountSheetOption<T>?> showAccountOptionSheet<T>(
                     onTap: () => Navigator.of(ctx).pop(o),
                     child: Padding(
                       padding:
-                          EdgeInsets.symmetric(horizontal: 14, vertical: 13),
+                          const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
                       child: Row(
                         children: [
                           Expanded(
@@ -131,7 +131,7 @@ Future<AccountSheetOption<T>?> showAccountOptionSheet<T>(
                             ),
                           ),
                           if (on)
-                            AppSvgIcon(
+                            const AppSvgIcon(
                               AppSvgs.check,
                               size: 18,
                               color: ColorApp.accountAccent,
@@ -177,13 +177,13 @@ Future<void> showAccountActivityDetail(
             ),
             child: AppSvgIcon(v.icon, size: 18, color: v.color),
           ),
-          SizedBox(width: 12),
+          const SizedBox(width: 12),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(item.actionLabel, style: OneUiText.accountSheetTitle),
-                SizedBox(height: 4),
+                const SizedBox(height: 4),
                 AccountResultPill(failed: item.failed),
               ],
             ),
@@ -192,11 +192,11 @@ Future<void> showAccountActivityDetail(
       ),
       child: ListView(
         shrinkWrap: true,
-        padding: EdgeInsets.fromLTRB(20, 4, 20, 16),
+        padding: const EdgeInsets.fromLTRB(20, 4, 20, 16),
         children: [
           for (final (String, String) f in facts)
             Padding(
-              padding: EdgeInsets.only(bottom: 12),
+              padding: const EdgeInsets.only(bottom: 12),
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -209,15 +209,15 @@ Future<void> showAccountActivityDetail(
                 ],
               ),
             ),
-          Divider(height: 1, thickness: 1, color: ColorApp.accountDivider),
-          SizedBox(height: 16),
+          const Divider(height: 1, thickness: 1, color: ColorApp.accountDivider),
+          const SizedBox(height: 16),
           Text(LocaleKeys.accountDiffTitle, style: OneUiText.accountGroupLabel),
-          SizedBox(height: 10),
+          const SizedBox(height: 10),
           if (changes.isEmpty)
             Text(LocaleKeys.accountDiffNone, style: OneUiText.accountHelper)
           else
             _buildDiff(changes),
-          SizedBox(height: 20),
+          const SizedBox(height: 20),
           Builder(
             builder: (ctx) => Material(
               color: ColorApp.accountFieldDisabledBg,
@@ -242,13 +242,13 @@ Future<void> showAccountActivityDetail(
 }
 
 Widget _buildDiff(List<AccountActivityChange> changes) {
-  BorderSide line = BorderSide(color: ColorApp.accountDivider);
+  BorderSide line = const BorderSide(color: ColorApp.accountDivider);
   TableRow row(List<Widget> cells, {Color? background}) => TableRow(
         decoration: BoxDecoration(color: background, border: Border(top: line)),
         children: [
           for (final Widget c in cells)
             Padding(
-                padding: EdgeInsets.symmetric(horizontal: 12, vertical: 11),
+                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
                 child: c),
         ],
       );
@@ -261,14 +261,14 @@ Widget _buildDiff(List<AccountActivityChange> changes) {
     child: Table(
       defaultVerticalAlignment: TableCellVerticalAlignment.middle,
       // Cột tên trường đủ rộng cho "Cách đăng nhập", "Đặt mật khẩu lần đầu" trên một dòng.
-      columnWidths: {
+      columnWidths: const {
         0: FixedColumnWidth(_diffFieldWidth),
         1: FlexColumnWidth(1),
         2: FlexColumnWidth(1.3),
       },
       children: [
         TableRow(
-          decoration: BoxDecoration(color: ColorApp.accountTableHeadBg),
+          decoration: const BoxDecoration(color: ColorApp.accountTableHeadBg),
           children: [
             for (final String h in [
               LocaleKeys.accountDiffField,
@@ -276,7 +276,7 @@ Widget _buildDiff(List<AccountActivityChange> changes) {
               LocaleKeys.accountDiffAfter,
             ])
               Padding(
-                padding: EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
                 child: Text(h, style: OneUiText.accountDiffHead),
               ),
           ],

@@ -27,9 +27,9 @@ class _BodyAccountWidgetState extends State<BodyAccountWidget> {
     return SelectorBase<AccountRepositories>(
       selector: (ctx, p) => p.statusAccount,
       contextParrent: context,
-      onRepositorySuccess: (repo) => AccountContentWidget(),
+      onRepositorySuccess: (repo) => const AccountContentWidget(),
       onRepositoryError: (repo) => _buildError(repo as AccountRepositories),
-      onRepository: (repo) => SizedBox.shrink(),
+      onRepository: (repo) => const SizedBox.shrink(),
     );
   }
 

@@ -47,7 +47,7 @@ class AccountResultPill extends StatelessWidget {
   Widget build(BuildContext context) {
     PersonalPreferences.watch(context);
     return Container(
-      padding: EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
       decoration: BoxDecoration(
         color: failed ? ColorApp.accountIconRedBg : ColorApp.accountSuccessBg,
         borderRadius: BorderRadius.circular(9999),
@@ -78,7 +78,7 @@ class ItemAccountActivity extends StatelessWidget {
     return InkWell(
       onTap: onTap,
       child: Padding(
-        padding: EdgeInsets.fromLTRB(12, 12, 14, 12),
+        padding: const EdgeInsets.fromLTRB(12, 12, 14, 12),
         child: Row(
           children: [
             Container(
@@ -91,7 +91,7 @@ class ItemAccountActivity extends StatelessWidget {
               ),
               child: AppSvgIcon(v.icon, size: 18, color: v.color),
             ),
-            SizedBox(width: 12),
+            const SizedBox(width: 12),
             // Hai hàng: tiêu đề / giờ thẳng baseline; mô tả / nhãn kết quả thẳng tâm.
             Expanded(
               child: Column(
@@ -108,12 +108,12 @@ class ItemAccountActivity extends StatelessWidget {
                           overflow: TextOverflow.ellipsis,
                         ),
                       ),
-                      SizedBox(width: 8),
+                      const SizedBox(width: 8),
                       Text(_time(item.createdAt),
                           style: OneUiText.accountItemTime),
                     ],
                   ),
-                  SizedBox(height: 4),
+                  const SizedBox(height: 4),
                   Row(
                     children: [
                       Expanded(
@@ -124,7 +124,7 @@ class ItemAccountActivity extends StatelessWidget {
                           overflow: TextOverflow.ellipsis,
                         ),
                       ),
-                      SizedBox(width: 8),
+                      const SizedBox(width: 8),
                       AccountResultPill(failed: item.failed),
                     ],
                   ),

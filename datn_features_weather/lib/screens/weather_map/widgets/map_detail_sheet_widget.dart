@@ -2,7 +2,7 @@ import 'package:datn_utilities/index.dart';
 import 'package:flutter/material.dart';
 
 import '../model/map_selection_model.dart';
-import '../model/map_simulation_model.dart';
+import '../model/map_metric.dart';
 import '../model/map_weather_model.dart';
 import 'item_map_metric.dart';
 import 'map_commute_outlook_widget.dart';
@@ -15,24 +15,12 @@ class MapDetailSheetWidget extends StatelessWidget {
 
   final Widget? timeline;
 
-  /// Khác null = đang ở chế độ mô phỏng (ô thông số sửa được).
-  final MapSimulationModel? simulation;
-  final ValueChanged<SimulationParam>? onEditParam;
-  final VoidCallback? onResetSimulation;
-
-  /// Nút cuối bảng (Mô phỏng / Hủy + Bắt đầu), chỉ hiện khi nơi chọn có số liệu.
-  final Widget? footer;
-
   const MapDetailSheetWidget({
     super.key,
     required this.selection,
     required this.onClose,
     this.forecastAt,
     this.timeline,
-    this.simulation,
-    this.onEditParam,
-    this.onResetSimulation,
-    this.footer,
   });
 
   static const double _bottomGap = 17;
@@ -49,7 +37,7 @@ class MapDetailSheetWidget extends StatelessWidget {
         decoration: BoxDecoration(
           color: ColorApp.white,
           borderRadius: BorderRadius.circular(28),
-          boxShadow: [
+          boxShadow: const [
             BoxShadow(
                 color: ColorApp.mapShadow,
                 blurRadius: 34,
@@ -57,7 +45,7 @@ class MapDetailSheetWidget extends StatelessWidget {
           ],
         ),
         child: Padding(
-          padding: EdgeInsets.fromLTRB(20, 12, 20, 16),
+          padding: const EdgeInsets.fromLTRB(20, 12, 20, 16),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -72,15 +60,15 @@ class MapDetailSheetWidget extends StatelessWidget {
                   ),
                 ),
               ),
-              SizedBox(height: 8),
+              const SizedBox(height: 8),
               _buildHeader(),
-              if (timeline != null) ...[SizedBox(height: 10), timeline!],
-              SizedBox(height: 8),
+              if (timeline != null) ...[const SizedBox(height: 10), timeline!],
+              const SizedBox(height: 8),
               _buildMetaLine(),
-              SizedBox(height: 12),
-              Divider(height: 1, thickness: 1, color: ColorApp.mapDivider),
+              const SizedBox(height: 12),
+              const Divider(height: 1, thickness: 1, color: ColorApp.mapDivider),
               ..._buildBody(),
-              if (selection.provinceCode != null && simulation == null)
+              if (selection.provinceCode != null)
                 MapCommuteOutlookWidget(regionCode: selection.provinceCode!),
             ],
           ),
@@ -106,7 +94,7 @@ class MapDetailSheetWidget extends StatelessWidget {
                 overflow: TextOverflow.ellipsis,
               ),
               if (subtitle != null && subtitle != selection.title) ...[
-                SizedBox(height: 2),
+                const SizedBox(height: 2),
                 Text(
                   subtitle,
                   style: OneUiText.mapSheetMeta,
@@ -119,8 +107,8 @@ class MapDetailSheetWidget extends StatelessWidget {
         ),
         InkWell(
           onTap: onClose,
-          customBorder: CircleBorder(),
-          child: Padding(
+          customBorder: const CircleBorder(),
+          child: const Padding(
             padding: EdgeInsets.all(4),
             child: Icon(Icons.close, size: 18, color: ColorApp.mapTextMuted),
           ),
@@ -130,32 +118,10 @@ class MapDetailSheetWidget extends StatelessWidget {
   }
 
   Widget _buildMetaLine() {
-    final MapSimulationModel? sim = simulation;
-    if (sim == null) {
-      return Text(
-        formatDataLine(selection.observedAt, selection.source,
-            forecastAt: forecastAt),
-        style: OneUiText.mapSheetMeta,
-      );
-    }
-    return Row(
-      children: [
-        Expanded(
-          child: Text(
-            LocaleKeys.mapSimulationHint,
-            style: OneUiText.mapSimHint,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-          ),
-        ),
-        if (sim.hasChanges)
-          GestureDetector(
-            onTap: onResetSimulation,
-            behavior: HitTestBehavior.opaque,
-            child: Text(LocaleKeys.mapSimulationReset,
-                style: OneUiText.mapSimHint),
-          ),
-      ],
+    return Text(
+      formatDataLine(selection.observedAt, selection.source,
+          forecastAt: forecastAt),
+      style: OneUiText.mapSheetMeta,
     );
   }
 
@@ -172,20 +138,19 @@ class MapDetailSheetWidget extends StatelessWidget {
     }
     return [
       _buildCurrent(m),
-      Divider(height: 1, thickness: 1, color: ColorApp.mapDivider),
-      SizedBox(height: 13),
+      const Divider(height: 1, thickness: 1, color: ColorApp.mapDivider),
+      const SizedBox(height: 13),
       _buildGrid(m),
-      if (footer != null) ...[SizedBox(height: 16), footer!],
     ];
   }
 
   Widget _buildCurrent(WeatherMetricsModel m) {
     return Padding(
-      padding: EdgeInsets.symmetric(vertical: 8),
+      padding: const EdgeInsets.symmetric(vertical: 8),
       child: Row(
         children: [
           Text(formatTempDegree(m.temp), style: OneUiText.mapSheetTemperature),
-          SizedBox(width: 18),
+          const SizedBox(width: 18),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -197,7 +162,7 @@ class MapDetailSheetWidget extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                 ),
                 if (m.feelsLike != null) ...[
-                  SizedBox(height: 6),
+                  const SizedBox(height: 6),
                   Text(
                     '${LocaleKeys.mapFeelsLike} ${formatTempDegree(m.feelsLike)}',
                     style: OneUiText.mapSheetFeelsLike,
@@ -216,34 +181,34 @@ class MapDetailSheetWidget extends StatelessWidget {
     );
   }
 
-  static List<({SimulationParam param, IconData icon, Color color})> _tiles = [
+  static List<({MapMetric param, IconData icon, Color color})> _tiles = [
     (
-      param: SimulationParam.temp,
+      param: MapMetric.temp,
       icon: Icons.thermostat,
       color: ColorApp.mapIconBlue
     ),
     (
-      param: SimulationParam.humidity,
+      param: MapMetric.humidity,
       icon: Icons.water_drop_outlined,
       color: ColorApp.mapAccent
     ),
     (
-      param: SimulationParam.wind,
+      param: MapMetric.wind,
       icon: Icons.air,
       color: ColorApp.mapTextMuted
     ),
     (
-      param: SimulationParam.uv,
+      param: MapMetric.uv,
       icon: Icons.wb_sunny_outlined,
       color: ColorApp.mapIconAmber
     ),
     (
-      param: SimulationParam.pressure,
+      param: MapMetric.pressure,
       icon: Icons.speed,
       color: ColorApp.mapTextMuted
     ),
     (
-      param: SimulationParam.rain,
+      param: MapMetric.rain,
       icon: Icons.grain,
       color: ColorApp.mapIconBlue
     ),
@@ -256,11 +221,11 @@ class MapDetailSheetWidget extends StatelessWidget {
     return Column(
       children: [
         for (int row = 0; row < items.length; row += 2) ...[
-          if (row > 0) SizedBox(height: 4),
+          if (row > 0) const SizedBox(height: 4),
           Row(
             children: [
               Expanded(child: items[row]),
-              SizedBox(width: 9),
+              const SizedBox(width: 9),
               Expanded(child: items[row + 1]),
             ],
           ),
@@ -270,47 +235,32 @@ class MapDetailSheetWidget extends StatelessWidget {
   }
 
   Widget _buildTile(
-      WeatherMetricsModel m, SimulationParam p, IconData icon, Color color) {
+      WeatherMetricsModel m, MapMetric p, IconData icon, Color color) {
     final String label =
-        p == SimulationParam.wind ? windLabel(m.windDirection) : p.label;
-    final MapSimulationModel? sim = simulation;
-    if (sim == null) {
-      return ItemMapMetric(
-        icon: icon,
-        iconColor: color,
-        label: label,
-        value: p.formatValue(p.baseOf(m)),
-      );
-    }
-    final double? delta = sim.deltaOf(p);
-    final double? base = sim.baseOf(p);
-    final ValueChanged<SimulationParam>? onEdit = onEditParam;
+        p == MapMetric.wind ? windLabel(m.windDirection) : p.label;
     return ItemMapMetric(
       icon: icon,
       iconColor: color,
       label: label,
-      value: p.formatValue(sim.valueOf(p)),
-      onTap: base == null || onEdit == null ? null : () => onEdit(p),
-      delta: delta == null ? null : p.formatDelta(delta),
-      baseValue: delta == null || base == null ? null : p.withUnit(base),
+      value: p.formatValue(p.valueOf(m)),
     );
   }
 
   Widget _buildMessage(String text, {bool loading = false}) {
     return Padding(
-      padding: EdgeInsets.symmetric(vertical: 20),
+      padding: const EdgeInsets.symmetric(vertical: 20),
       child: Row(
         children: [
           if (loading)
-            SizedBox(
+            const SizedBox(
               width: 16,
               height: 16,
               child: CircularProgressIndicator(
                   strokeWidth: 2, color: ColorApp.mapAccent),
             )
           else
-            Icon(Icons.cloud_outlined, size: 18, color: ColorApp.mapTextMuted),
-          SizedBox(width: 10),
+            const Icon(Icons.cloud_outlined, size: 18, color: ColorApp.mapTextMuted),
+          const SizedBox(width: 10),
           Expanded(child: Text(text, style: OneUiText.mapSheetCondition)),
         ],
       ),

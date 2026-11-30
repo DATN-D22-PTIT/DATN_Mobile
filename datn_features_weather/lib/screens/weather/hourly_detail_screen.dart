@@ -21,7 +21,7 @@ class HourlyDetailScreen extends StatelessWidget {
         title: LocaleKeys.hourlyDetailTitle,
         showAppBar: false,
         backgroundColorBody: weatherGradientFor(weather.current).first,
-        bottomNavigationBar: WeatherBottomNav(),
+        bottomNavigationBar: const WeatherBottomNav(),
         body: BodyHourlyDetailWidget(weather: weather),
       ),
     );

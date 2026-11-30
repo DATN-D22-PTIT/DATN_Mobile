@@ -14,12 +14,12 @@ class HourlyForecastWidget extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     PersonalPreferences.watch(context);
-    if (items.isEmpty) return SizedBox.shrink();
+    if (items.isEmpty) return const SizedBox.shrink();
     return GestureDetector(
       onTap: onTap,
       behavior: HitTestBehavior.opaque,
       child: WeatherGlassCard(
-        padding: EdgeInsets.fromLTRB(16, 12, 16, 14),
+        padding: const EdgeInsets.fromLTRB(16, 12, 16, 14),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -27,23 +27,23 @@ class HourlyForecastWidget extends StatelessWidget {
               children: [
                 Text(LocaleKeys.hourlyTitle,
                     style: OneUiText.weatherSectionTitle),
-                SizedBox(width: 6),
-                AppSvgIcon(
+                const SizedBox(width: 6),
+                const AppSvgIcon(
                   AppSvgs.clock,
                   size: 12,
                   color: ColorApp.weatherTextFrost,
                 ),
               ],
             ),
-            SizedBox(height: 12),
+            const SizedBox(height: 12),
             SingleChildScrollView(
               scrollDirection: Axis.horizontal,
-              physics: BouncingScrollPhysics(),
+              physics: const BouncingScrollPhysics(),
               child: Row(
                 children: [
                   for (int i = 0; i < items.length; i++) ...[
                     SizedBox(width: 56, child: _buildHourColumn(items[i])),
-                    if (i != items.length - 1) SizedBox(width: 8),
+                    if (i != items.length - 1) const SizedBox(width: 8),
                   ],
                 ],
               ),
@@ -58,13 +58,13 @@ class HourlyForecastWidget extends StatelessWidget {
     return Column(
       children: [
         Text(formatHourLabel(item), style: OneUiText.weatherHourLabel),
-        SizedBox(height: 10),
+        const SizedBox(height: 10),
         WeatherConditionIcon(
           condition: item.condition,
           isDay: item.isDay,
           size: 24,
         ),
-        SizedBox(height: 8),
+        const SizedBox(height: 8),
         Text(
           formatTemp(item.temperature),
           style: OneUiText.weatherHourTemperature,

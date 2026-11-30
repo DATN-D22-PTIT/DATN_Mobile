@@ -246,7 +246,7 @@ class _AccountNotificationsScreenState
                         Container(
                             width: 7,
                             height: 7,
-                            decoration: BoxDecoration(
+                            decoration: const BoxDecoration(
                                 color: ColorApp.accountAccent,
                                 shape: BoxShape.circle)),
                     ]),
@@ -307,31 +307,20 @@ class _AccountNotificationsScreenState
           value: SystemUiOverlayStyle.dark,
           child: Scaffold(
             backgroundColor: ColorApp.accountBackground,
-            appBar: AppBar(
-              backgroundColor: ColorApp.white,
-              foregroundColor: ColorApp.accountTextStrong,
-              surfaceTintColor: Colors.transparent,
-              elevation: 0,
-              scrolledUnderElevation: 0,
-              shape: const Border(
-                  bottom: BorderSide(color: ColorApp.accountBorder, width: 1)),
-              title: Text(LocaleKeys.notification,
-                  style: const TextStyle(
-                      fontWeight: FontWeight.w700,
-                      color: ColorApp.accountTextStrong)),
-              actions: [
-                IconButton(
+            body: Column(children: [
+              AppScreenHeader(
+                title: LocaleKeys.notification,
+                onBack: () => Navigator.of(context).maybePop(),
+                trailing: IconButton(
                     tooltip: tr('Cài đặt thông báo', 'Notification settings'),
                     icon: const Icon(Icons.settings_outlined),
+                    color: ColorApp.white,
                     onPressed: () => Navigator.of(context).push(
                         MaterialPageRoute(
                             builder: (_) => const AccountSettingsScreen()))),
-                const SizedBox(width: 8),
-              ],
-            ),
-            body: Column(children: [
+              ),
               Padding(
-                padding: const EdgeInsets.fromLTRB(20, 8, 20, 0),
+                padding: const EdgeInsets.fromLTRB(20, 16, 20, 0),
                 child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -455,10 +444,10 @@ class _AccountNotificationsScreenState
                           child: Column(children: [
                             Container(
                                 padding: const EdgeInsets.all(24),
-                                decoration: BoxDecoration(
+                                decoration: const BoxDecoration(
                                     color: ColorApp.accountIconTealBg,
                                     shape: BoxShape.circle),
-                                child: Icon(Icons.notifications_none_rounded,
+                                child: const Icon(Icons.notifications_none_rounded,
                                     color: ColorApp.accountAccent, size: 40)),
                             const SizedBox(height: 20),
                             Text(

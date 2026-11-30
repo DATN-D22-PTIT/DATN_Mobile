@@ -30,10 +30,7 @@ class _AccountSelectFieldState extends State<AccountSelectField>
   static const Duration _duration = Duration(milliseconds: 200);
   static const double _rowHeight = 44;
 
-  late final AnimationController _animCtrl = AnimationController(
-    vsync: this,
-    duration: _duration,
-  );
+  late final AnimationController _animCtrl;
   final LayerLink _layerLink = LayerLink();
   final GlobalKey _headerKey = GlobalKey();
   OverlayEntry? _entry;
@@ -49,6 +46,13 @@ class _AccountSelectFieldState extends State<AccountSelectField>
       ...widget.items.where((e) => e.value == widget.value),
       ...widget.items.where((e) => e.value != widget.value),
     ];
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    // Tạo sớm: tạo lười sẽ rơi vào dispose() nếu chưa mở dropdown lần nào.
+    _animCtrl = AnimationController(vsync: this, duration: _duration);
   }
 
   @override

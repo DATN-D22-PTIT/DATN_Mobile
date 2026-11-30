@@ -22,19 +22,19 @@ class MapSearchBarWidget extends StatelessWidget {
     PersonalPreferences.watch(context);
     return Container(
       height: 44,
-      padding: EdgeInsets.only(left: 14, right: 4),
+      padding: const EdgeInsets.only(left: 14, right: 4),
       decoration: BoxDecoration(
         color: ColorApp.mapButton,
         borderRadius: BorderRadius.circular(14),
-        boxShadow: [
+        boxShadow: const [
           BoxShadow(
               color: ColorApp.mapShadow, blurRadius: 12, offset: Offset(0, 4)),
         ],
       ),
       child: Row(
         children: [
-          Icon(Icons.search, size: 18, color: ColorApp.mapTextMuted),
-          SizedBox(width: 8),
+          const Icon(Icons.search, size: 18, color: ColorApp.mapTextMuted),
+          const SizedBox(width: 8),
           Expanded(
             child: TextField(
               controller: controller,
@@ -55,11 +55,11 @@ class MapSearchBarWidget extends StatelessWidget {
           ValueListenableBuilder<TextEditingValue>(
             valueListenable: controller,
             builder: (_, value, __) => value.text.isEmpty
-                ? SizedBox(width: 10)
+                ? const SizedBox(width: 10)
                 : IconButton(
                     onPressed: onClear,
                     splashRadius: 18,
-                    icon: Icon(Icons.close,
+                    icon: const Icon(Icons.close,
                         size: 18, color: ColorApp.mapTextMuted),
                   ),
           ),

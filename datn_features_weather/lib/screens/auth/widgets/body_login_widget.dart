@@ -74,27 +74,27 @@ class _BodyLoginWidgetState extends State<BodyLoginWidget> {
                 width: 64,
                 height: 64,
                 alignment: Alignment.center,
-                decoration: BoxDecoration(
+                decoration: const BoxDecoration(
                   shape: BoxShape.circle,
                   color: ColorApp.authGlass,
                 ),
                 child:
-                    AppSvgIcon(AppSvgs.cloud, size: 24, color: ColorApp.white),
+                    const AppSvgIcon(AppSvgs.cloud, size: 24, color: ColorApp.white),
               ),
-              SizedBox(width: 14),
+              const SizedBox(width: 14),
               Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(LocaleKeys.authBrand, style: OneUiText.authBrand),
-                  SizedBox(height: 4),
+                  const SizedBox(height: 4),
                   Text(LocaleKeys.authBrandSub, style: OneUiText.authBrandSub),
                 ],
               ),
             ],
           ),
-          SizedBox(height: 20),
+          const SizedBox(height: 20),
           Text(LocaleKeys.authLoginTitle, style: OneUiText.authTitle),
-          SizedBox(height: 4),
+          const SizedBox(height: 4),
           Text(LocaleKeys.authLoginSubtitle, style: OneUiText.authSubtitle),
         ],
       ),
@@ -103,8 +103,8 @@ class _BodyLoginWidgetState extends State<BodyLoginWidget> {
 
   Widget _buildCard() {
     return Container(
-      padding: EdgeInsets.fromLTRB(24, 30, 24, 24),
-      decoration: BoxDecoration(
+      padding: const EdgeInsets.fromLTRB(24, 30, 24, 24),
+      decoration: const BoxDecoration(
         color: ColorApp.white,
         borderRadius: BorderRadius.vertical(top: Radius.circular(32)),
       ),
@@ -119,7 +119,7 @@ class _BodyLoginWidgetState extends State<BodyLoginWidget> {
             controller: _identifier,
             keyboardType: TextInputType.emailAddress,
           ),
-          SizedBox(height: 16),
+          const SizedBox(height: 16),
           AuthTextField(
             fieldKey: AuthRepositories.fieldPassword,
             label: LocaleKeys.authPassword,
@@ -130,36 +130,36 @@ class _BodyLoginWidgetState extends State<BodyLoginWidget> {
             textInputAction: TextInputAction.done,
             onSubmitted: (_) => _submit(),
           ),
-          SizedBox(height: 14),
+          const SizedBox(height: 14),
           _buildOptionsRow(),
-          SizedBox(height: 12),
-          AuthFormError(),
+          const SizedBox(height: 12),
+          const AuthFormError(),
           AuthPrimaryButton(label: LocaleKeys.authLoginButton, onTap: _submit),
-          SizedBox(height: 28),
+          const SizedBox(height: 28),
           _buildDivider(),
-          SizedBox(height: 25),
+          const SizedBox(height: 25),
           _buildGoogleButton(),
-          SizedBox(height: 28),
+          const SizedBox(height: 28),
           AuthLinkRow(
             text: LocaleKeys.authNoAccount,
             link: LocaleKeys.authRegisterNow,
             onTap: _openRegister,
           ),
-          SizedBox(height: 13),
+          const SizedBox(height: 13),
           Padding(
-            padding: EdgeInsets.symmetric(horizontal: 23),
+            padding: const EdgeInsets.symmetric(horizontal: 23),
             child: Text(
               LocaleKeys.authTerms,
               style: OneUiText.authTerms,
               textAlign: TextAlign.center,
             ),
           ),
-          SizedBox(height: 12),
+          const SizedBox(height: 12),
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              AppSvgIcon(AppSvgs.lock, size: 14, color: ColorApp.authHint),
-              SizedBox(width: 6),
+              const AppSvgIcon(AppSvgs.lock, size: 14, color: ColorApp.authHint),
+              const SizedBox(width: 6),
               Text(LocaleKeys.authSecurity, style: OneUiText.authSecurity),
             ],
           ),
@@ -192,13 +192,13 @@ class _BodyLoginWidgetState extends State<BodyLoginWidget> {
   Widget _buildDivider() {
     return Row(
       children: [
-        Expanded(
+        const Expanded(
             child:
                 Divider(height: 1, thickness: 1, color: ColorApp.authBorder)),
-        SizedBox(width: 10),
+        const SizedBox(width: 10),
         Text(LocaleKeys.authOrContinue, style: OneUiText.authDivider),
-        SizedBox(width: 10),
-        Expanded(
+        const SizedBox(width: 10),
+        const Expanded(
             child:
                 Divider(height: 1, thickness: 1, color: ColorApp.authBorder)),
       ],
@@ -218,8 +218,8 @@ class _BodyLoginWidgetState extends State<BodyLoginWidget> {
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            AppSvgIcon(AppSvgs.google, size: 20),
-            SizedBox(width: 10),
+            const AppSvgIcon(AppSvgs.google, size: 20),
+            const SizedBox(width: 10),
             Text(LocaleKeys.authGoogle, style: OneUiText.authGoogle),
           ],
         ),
@@ -249,7 +249,7 @@ class _BodyLoginWidgetState extends State<BodyLoginWidget> {
 
   Future<void> _openRegister() async {
     final bool? registered = await Navigator.of(context).push<bool>(
-      MaterialPageRoute(builder: (_) => RegisterScreen()),
+      MaterialPageRoute(builder: (_) => const RegisterScreen()),
     );
     if (!mounted || registered != true) return;
     _openForecast();
@@ -257,7 +257,7 @@ class _BodyLoginWidgetState extends State<BodyLoginWidget> {
 
   void _openForecast() {
     Navigator.of(context).pushAndRemoveUntil(
-      MaterialPageRoute(builder: (_) => WeatherScreen()),
+      MaterialPageRoute(builder: (_) => const WeatherScreen()),
       (_) => false,
     );
   }

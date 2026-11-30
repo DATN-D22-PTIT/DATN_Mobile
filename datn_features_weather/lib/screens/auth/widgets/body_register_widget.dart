@@ -78,23 +78,23 @@ class _BodyRegisterWidgetState extends State<BodyRegisterWidget> {
               width: 38,
               height: 38,
               alignment: Alignment.center,
-              decoration: BoxDecoration(
+              decoration: const BoxDecoration(
                 shape: BoxShape.circle,
                 color: ColorApp.authGlass,
               ),
-              child: AppSvgIcon(AppSvgs.chevronLeft,
+              child: const AppSvgIcon(AppSvgs.chevronLeft,
                   size: 22, color: ColorApp.white),
             ),
           ),
-          SizedBox(height: 16),
+          const SizedBox(height: 16),
           Padding(
-            padding: EdgeInsets.only(left: 4),
+            padding: const EdgeInsets.only(left: 4),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(LocaleKeys.authRegisterTitle,
                     style: OneUiText.authRegisterTitle),
-                SizedBox(height: 5),
+                const SizedBox(height: 5),
                 Text(LocaleKeys.authRegisterSubtitle,
                     style: OneUiText.authRegisterSubtitle),
               ],
@@ -107,8 +107,8 @@ class _BodyRegisterWidgetState extends State<BodyRegisterWidget> {
 
   Widget _buildCard() {
     return Container(
-      padding: EdgeInsets.fromLTRB(24, 28, 24, 24),
-      decoration: BoxDecoration(
+      padding: const EdgeInsets.fromLTRB(24, 28, 24, 24),
+      decoration: const BoxDecoration(
         color: ColorApp.white,
         borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
       ),
@@ -124,7 +124,7 @@ class _BodyRegisterWidgetState extends State<BodyRegisterWidget> {
             compact: true,
             keyboardType: TextInputType.name,
           ),
-          SizedBox(height: 14),
+          const SizedBox(height: 14),
           AuthTextField(
             fieldKey: AuthRepositories.fieldEmail,
             label: LocaleKeys.authEmail,
@@ -134,7 +134,7 @@ class _BodyRegisterWidgetState extends State<BodyRegisterWidget> {
             compact: true,
             keyboardType: TextInputType.emailAddress,
           ),
-          SizedBox(height: 14),
+          const SizedBox(height: 14),
           AuthTextField(
             fieldKey: AuthRepositories.fieldPassword,
             label: LocaleKeys.authPassword,
@@ -144,7 +144,7 @@ class _BodyRegisterWidgetState extends State<BodyRegisterWidget> {
             password: true,
             compact: true,
           ),
-          SizedBox(height: 14),
+          const SizedBox(height: 14),
           AuthTextField(
             fieldKey: AuthRepositories.fieldConfirmPassword,
             label: LocaleKeys.authConfirmPassword,
@@ -156,19 +156,19 @@ class _BodyRegisterWidgetState extends State<BodyRegisterWidget> {
             textInputAction: TextInputAction.done,
             onSubmitted: (_) => _submit(),
           ),
-          SizedBox(height: 18),
+          const SizedBox(height: 18),
           AuthTermsField(
             value: _acceptTerms,
             onChanged: (v) => setState(() => _acceptTerms = v),
           ),
-          SizedBox(height: 22),
-          AuthFormError(),
+          const SizedBox(height: 22),
+          const AuthFormError(),
           AuthPrimaryButton(
             label: LocaleKeys.authRegisterButton,
             onTap: _submit,
             compact: true,
           ),
-          SizedBox(height: 24),
+          const SizedBox(height: 24),
           AuthLinkRow(
             text: LocaleKeys.authHaveAccount,
             link: LocaleKeys.authLoginLink,

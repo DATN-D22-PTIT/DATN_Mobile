@@ -60,13 +60,13 @@ class _BodyWeatherWidgetState extends State<BodyWeatherWidget> {
       );
     }
     return SingleChildScrollView(
-      physics: AlwaysScrollableScrollPhysics(),
-      padding: EdgeInsets.fromLTRB(20, 8, 20, 16),
+      physics: const AlwaysScrollableScrollPhysics(),
+      padding: const EdgeInsets.fromLTRB(20, 8, 20, 16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           CurrentWeatherWidget(weather: weather),
-          SizedBox(height: 24),
+          const SizedBox(height: 24),
           HourlyForecastWidget(
             items: weather.visibleHourly,
             onTap: () => Navigator.of(context).push(
@@ -75,7 +75,7 @@ class _BodyWeatherWidgetState extends State<BodyWeatherWidget> {
               ),
             ),
           ),
-          SizedBox(height: 12),
+          const SizedBox(height: 12),
           DailyForecastWidget(
             items: weather.visibleDaily,
             onTap: () => Navigator.of(context).push(
@@ -84,7 +84,7 @@ class _BodyWeatherWidgetState extends State<BodyWeatherWidget> {
               ),
             ),
           ),
-          SizedBox(height: 12),
+          const SizedBox(height: 12),
           MetricGridWidget(current: weather.current),
         ],
       ),
@@ -94,25 +94,25 @@ class _BodyWeatherWidgetState extends State<BodyWeatherWidget> {
   Widget _buildError(WeatherRepositories provider) {
     return Center(
       child: Padding(
-        padding: EdgeInsets.all(24),
+        padding: const EdgeInsets.all(24),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(
+            const Icon(
               Icons.location_off,
               size: 56,
               color: ColorApp.weatherTextFrost,
             ),
-            SizedBox(height: 12),
+            const SizedBox(height: 12),
             Text(
               provider.error ?? LocaleKeys.commonError,
               textAlign: TextAlign.center,
               style: OneUiText.weatherCondition,
             ),
-            SizedBox(height: 16),
+            const SizedBox(height: 16),
             ElevatedButton.icon(
               onPressed: provider.retry,
-              icon: Icon(Icons.refresh),
+              icon: const Icon(Icons.refresh),
               label: Text(LocaleKeys.retry),
             ),
           ],

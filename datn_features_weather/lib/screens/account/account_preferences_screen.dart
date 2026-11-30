@@ -23,11 +23,12 @@ class AccountPreferencesScreen extends StatelessWidget {
 
           return Scaffold(
             backgroundColor: ColorApp.accountBackground,
-            appBar: AppBar(
-                title: Text(
-                    prefs.text('Tùy chọn cá nhân', 'Personal preferences')),
-                backgroundColor: ColorApp.accountAccent),
-            body: ListView(padding: const EdgeInsets.all(20), children: [
+            body: Column(children: [
+              AppScreenHeader(
+                  title: prefs.text('Tùy chọn cá nhân', 'Personal preferences'),
+                  onBack: () => Navigator.of(context).maybePop()),
+              Expanded(
+                  child: ListView(padding: const EdgeInsets.all(20), children: [
               Text(prefs.text('Tự động lưu theo tài khoản trên thiết bị này.',
                   'Automatically saved for your account on this device.')),
               const SizedBox(height: 20),
@@ -57,6 +58,7 @@ class AccountPreferencesScreen extends StatelessWidget {
                     DropdownMenuItem(value: 'en', child: Text('English'))
                   ],
                   onChanged: (v) => save(locale: v)),
+            ])),
             ]),
           );
         },

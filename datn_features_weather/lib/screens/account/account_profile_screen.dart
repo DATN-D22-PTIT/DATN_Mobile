@@ -36,7 +36,7 @@ class _AccountProfileScreenState extends State<AccountProfileScreen> {
           title: LocaleKeys.accountProfileTitle,
           showAppBar: false,
           backgroundColorBody: ColorApp.accountBackground,
-          body: BodyAccountProfileWidget(),
+          body: const BodyAccountProfileWidget(),
         ),
       ),
     );

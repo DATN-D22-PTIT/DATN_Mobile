@@ -200,34 +200,6 @@ class LocaleKeys {
   static String get mapSearchGroupAddress =>
       PersonalPreferences.instance.text("Địa chỉ", "Addresses");
 
-  // Mô phỏng What-if trên bản đồ
-  static String get mapSimulate =>
-      PersonalPreferences.instance.text("Mô phỏng", "Simulation");
-  static String get mapSimulationHint => PersonalPreferences.instance.text(
-      "Chế độ mô phỏng · Chạm vào ô để sửa số liệu",
-      "Simulation mode · Tap a cell to edit values");
-  static String get mapSimulationReset =>
-      PersonalPreferences.instance.text("Khôi phục gốc", "Restore original");
-  static String get mapSimulationCancel =>
-      PersonalPreferences.instance.text("Hủy", "Cancel");
-  static String get mapSimulationStart =>
-      PersonalPreferences.instance.text("Bắt đầu", "Start");
-  static String get mapSimulationBase =>
-      PersonalPreferences.instance.text("gốc", "original");
-  static String get mapSimulationBaseTitle =>
-      PersonalPreferences.instance.text("Gốc", "Baseline");
-  static String get mapSimulationVsBase =>
-      PersonalPreferences.instance.text("so với gốc", "compared with original");
-  static String get mapSimulationRestore =>
-      PersonalPreferences.instance.text("Về gốc", "Restore");
-  static String get mapSimulationDone =>
-      PersonalPreferences.instance.text("Xong", "Xong");
-  static String get mapSimulationRangeFrom => PersonalPreferences.instance
-      .text("Nhập giá trị từ", "Enter a value from");
-  static String get mapSimulationRangeTo =>
-      PersonalPreferences.instance.text("đến", "to");
-  static String get mapSimulationSuggest =>
-      PersonalPreferences.instance.text("Cộng / trừ nhanh", "Quick adjustment");
   static String get mapUnitCelsius =>
       PersonalPreferences.instance.text("°C", "°C");
   static String get mapUnitPercent =>

@@ -29,54 +29,33 @@ class _AccountContentWidgetState extends State<AccountContentWidget> {
         context.select((AccountRepositories p) => p.user);
     final bool loggingOut =
         context.select((AccountRepositories p) => p.loggingOut);
-    return SafeArea(
-      bottom: false,
-      child: SingleChildScrollView(
-        padding: EdgeInsets.fromLTRB(20, 15, 20, 24),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Row(
-              children: [
-                Expanded(
-                  child: Text(LocaleKeys.accountTitle,
-                      style: OneUiText.accountTitle),
+    return SingleChildScrollView(
+      padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          AccountProfileCard(user: user),
+          const SizedBox(height: 16),
+          Row(
+            children: [
+              Expanded(
+                child: AccountStatCard(
+                  label: LocaleKeys.accountRole,
+                  value: user?.roleShortLabel ?? '',
                 ),
-                IconButton(
-                  tooltip: LocaleKeys.notification,
-                  icon: const Icon(Icons.notifications_outlined),
-                  color: ColorApp.accountAccent,
-                  onPressed: () => Navigator.of(context).push(
-                    MaterialPageRoute(
-                        builder: (_) => const AccountNotificationsScreen()),
-                  ),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: AccountStatCard(
+                  label: LocaleKeys.accountStatus,
+                  value: user?.statusLabel ?? '',
                 ),
-              ],
-            ),
-            SizedBox(height: 16),
-            AccountProfileCard(user: user),
-            SizedBox(height: 16),
-            Row(
-              children: [
-                Expanded(
-                  child: AccountStatCard(
-                    label: LocaleKeys.accountRole,
-                    value: user?.roleShortLabel ?? '',
-                  ),
-                ),
-                SizedBox(width: 10),
-                Expanded(
-                  child: AccountStatCard(
-                    label: LocaleKeys.accountStatus,
-                    value: user?.statusLabel ?? '',
-                  ),
-                ),
-              ],
-            ),
-            SizedBox(height: 18),
-            AccountMenuWidget(items: _menuItems(user, loggingOut)),
-          ],
-        ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 18),
+          AccountMenuWidget(items: _menuItems(user, loggingOut)),
+        ],
       ),
     );
   }
@@ -170,7 +149,7 @@ class _AccountContentWidgetState extends State<AccountContentWidget> {
 
   void _openActivity() {
     Navigator.of(context).push(
-      MaterialPageRoute(builder: (_) => AccountActivityScreen()),
+      MaterialPageRoute(builder: (_) => const AccountActivityScreen()),
     );
   }
 }

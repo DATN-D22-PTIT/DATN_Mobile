@@ -31,11 +31,11 @@ class MapTimelineBar extends StatelessWidget {
   Widget build(BuildContext context) {
     PersonalPreferences.watch(context);
     return Container(
-      padding: EdgeInsets.fromLTRB(14, 14, 14, 8),
+      padding: const EdgeInsets.fromLTRB(14, 14, 14, 8),
       decoration: BoxDecoration(
         color: ColorApp.mapButton,
         borderRadius: BorderRadius.circular(22),
-        boxShadow: [
+        boxShadow: const [
           BoxShadow(
               color: ColorApp.mapShadow, blurRadius: 18, offset: Offset(0, 6)),
         ],
@@ -46,7 +46,7 @@ class MapTimelineBar extends StatelessWidget {
           Row(
             children: [
               _PlayButton(playing: playing, size: 44, onTap: onTogglePlay),
-              SizedBox(width: 12),
+              const SizedBox(width: 12),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -57,23 +57,23 @@ class MapTimelineBar extends StatelessWidget {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                     ),
-                    SizedBox(height: 3),
+                    const SizedBox(height: 3),
                     Text(_status(), style: OneUiText.mapTimelineSub),
                   ],
                 ),
               ),
-              SizedBox(width: 8),
+              const SizedBox(width: 8),
               _TimePill(label: timelineLabel(times, index)),
             ],
           ),
-          SizedBox(height: 10),
+          const SizedBox(height: 10),
           MapTimelineSlider(
             times: times,
             index: index,
             position: position,
             playing: playing,
             onSeek: onSeek,
-            tickLabels: [0, 3, 6, 9, 11],
+            tickLabels: const [0, 3, 6, 9, 11],
           ),
         ],
       ),
@@ -113,7 +113,7 @@ class MapTimelineCompact extends StatelessWidget {
   Widget build(BuildContext context) {
     PersonalPreferences.watch(context);
     return Container(
-      padding: EdgeInsets.fromLTRB(8, 8, 8, 4),
+      padding: const EdgeInsets.fromLTRB(8, 8, 8, 4),
       decoration: BoxDecoration(
         color: ColorApp.mapTimelineCompactBg,
         borderRadius: BorderRadius.circular(14),
@@ -121,7 +121,7 @@ class MapTimelineCompact extends StatelessWidget {
       child: Row(
         children: [
           _PlayButton(playing: playing, size: 34, onTap: onTogglePlay),
-          SizedBox(width: 10),
+          const SizedBox(width: 10),
           Expanded(
             child: MapTimelineSlider(
               times: times,
@@ -133,7 +133,7 @@ class MapTimelineCompact extends StatelessWidget {
               compact: true,
             ),
           ),
-          SizedBox(width: 10),
+          const SizedBox(width: 10),
           _TimePill(label: timelineLabel(times, index)),
         ],
       ),
@@ -246,7 +246,7 @@ class MapTimelineSlider extends StatelessWidget {
                       color: ColorApp.white,
                       shape: BoxShape.circle,
                       border: Border.all(color: ColorApp.mapAccent, width: 3),
-                      boxShadow: [
+                      boxShadow: const [
                         BoxShadow(
                             color: ColorApp.mapShadow,
                             blurRadius: 6,
@@ -300,9 +300,9 @@ class _PlayButton extends StatelessWidget {
       label: playing ? LocaleKeys.mapTimelinePause : LocaleKeys.mapTimelinePlay,
       child: Material(
         color: ColorApp.mapAccent,
-        shape: CircleBorder(),
+        shape: const CircleBorder(),
         child: InkWell(
-          customBorder: CircleBorder(),
+          customBorder: const CircleBorder(),
           onTap: onTap,
           child: SizedBox(
             width: size,
@@ -328,8 +328,8 @@ class _TimePill extends StatelessWidget {
   Widget build(BuildContext context) {
     PersonalPreferences.watch(context);
     return Container(
-      constraints: BoxConstraints(minWidth: 60),
-      padding: EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+      constraints: const BoxConstraints(minWidth: 60),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
       decoration: BoxDecoration(
         color: ColorApp.mapTimelinePill,
         borderRadius: BorderRadius.circular(9999),

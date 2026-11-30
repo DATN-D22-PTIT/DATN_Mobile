@@ -30,7 +30,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
           title: LocaleKeys.authRegisterTitle,
           showAppBar: false,
           backgroundColorBody: ColorApp.authBgTop,
-          body: BodyRegisterWidget(),
+          body: const BodyRegisterWidget(),
         ),
       ),
     );

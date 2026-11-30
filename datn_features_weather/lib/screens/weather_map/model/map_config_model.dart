@@ -82,12 +82,12 @@ class MapLayerCatalog {
         unit: '°C',
         metricField: 'temp',
         stops: [
-          MapColorStop(-10, '#3b82f6'),
-          MapColorStop(0, '#22d3ee'),
-          MapColorStop(15, '#4ade80'),
-          MapColorStop(25, '#facc15'),
-          MapColorStop(32, '#f97316'),
-          MapColorStop(45, '#dc2626')
+          const MapColorStop(-10, '#3b82f6'),
+          const MapColorStop(0, '#22d3ee'),
+          const MapColorStop(15, '#4ade80'),
+          const MapColorStop(25, '#facc15'),
+          const MapColorStop(32, '#f97316'),
+          const MapColorStop(45, '#dc2626')
         ],
         ticks: [
           -10,
@@ -102,12 +102,12 @@ class MapLayerCatalog {
         unit: 'mm',
         metricField: 'precipitation',
         stops: [
-          MapColorStop(0, '#eef2f7'),
-          MapColorStop(1, '#bae6fd'),
-          MapColorStop(5, '#38bdf8'),
-          MapColorStop(15, '#2563eb'),
-          MapColorStop(30, '#7c3aed'),
-          MapColorStop(50, '#be185d')
+          const MapColorStop(0, '#eef2f7'),
+          const MapColorStop(1, '#bae6fd'),
+          const MapColorStop(5, '#38bdf8'),
+          const MapColorStop(15, '#2563eb'),
+          const MapColorStop(30, '#7c3aed'),
+          const MapColorStop(50, '#be185d')
         ],
         ticks: [
           0,
@@ -122,11 +122,11 @@ class MapLayerCatalog {
         unit: 'km/h',
         metricField: 'windSpeed',
         stops: [
-          MapColorStop(0, '#d1fae5'),
-          MapColorStop(10, '#34d399'),
-          MapColorStop(20, '#0ea5e9'),
-          MapColorStop(30, '#6366f1'),
-          MapColorStop(50, '#a21caf')
+          const MapColorStop(0, '#d1fae5'),
+          const MapColorStop(10, '#34d399'),
+          const MapColorStop(20, '#0ea5e9'),
+          const MapColorStop(30, '#6366f1'),
+          const MapColorStop(50, '#a21caf')
         ],
         ticks: [
           0,
@@ -141,9 +141,9 @@ class MapLayerCatalog {
         unit: '%',
         metricField: 'cloudCover',
         stops: [
-          MapColorStop(0, '#e0f2fe'),
-          MapColorStop(40, '#a5b4c8'),
-          MapColorStop(100, '#475569')
+          const MapColorStop(0, '#e0f2fe'),
+          const MapColorStop(40, '#a5b4c8'),
+          const MapColorStop(100, '#475569')
         ],
         ticks: [
           0,
@@ -158,12 +158,12 @@ class MapLayerCatalog {
         unit: 'J/kg',
         metricField: 'cape',
         stops: [
-          MapColorStop(0, '#eef2f7'),
-          MapColorStop(300, '#a7f3d0'),
-          MapColorStop(1000, '#facc15'),
-          MapColorStop(2500, '#f97316'),
-          MapColorStop(3500, '#dc2626'),
-          MapColorStop(5000, '#7e22ce')
+          const MapColorStop(0, '#eef2f7'),
+          const MapColorStop(300, '#a7f3d0'),
+          const MapColorStop(1000, '#facc15'),
+          const MapColorStop(2500, '#f97316'),
+          const MapColorStop(3500, '#dc2626'),
+          const MapColorStop(5000, '#7e22ce')
         ],
         ticks: [
           0,
@@ -177,12 +177,12 @@ class MapLayerCatalog {
         unit: '',
         metricField: 'uvIndex',
         stops: [
-          MapColorStop(0, '#4ade80'),
-          MapColorStop(3, '#facc15'),
-          MapColorStop(6, '#f97316'),
-          MapColorStop(8, '#dc2626'),
-          MapColorStop(11, '#7e22ce'),
-          MapColorStop(14, '#581c87')
+          const MapColorStop(0, '#4ade80'),
+          const MapColorStop(3, '#facc15'),
+          const MapColorStop(6, '#f97316'),
+          const MapColorStop(8, '#dc2626'),
+          const MapColorStop(11, '#7e22ce'),
+          const MapColorStop(14, '#581c87')
         ],
         ticks: [
           0,
@@ -266,7 +266,7 @@ class MapViewModel {
     required this.maxBounds,
   });
 
-  static MapViewModel defaults = MapViewModel(
+  static MapViewModel defaults = const MapViewModel(
     centerLat: 16.2,
     centerLon: 106.3,
     zoom: 5.5,

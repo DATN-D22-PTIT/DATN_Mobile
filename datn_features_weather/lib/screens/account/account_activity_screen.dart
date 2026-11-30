@@ -32,7 +32,7 @@ class _AccountActivityScreenState extends State<AccountActivityScreen> {
           title: LocaleKeys.accountActivityTitle,
           showAppBar: false,
           backgroundColorBody: ColorApp.accountBackground,
-          body: BodyAccountActivityWidget(),
+          body: const BodyAccountActivityWidget(),
         ),
       ),
     );

@@ -1,6 +1,7 @@
 import 'package:datn_utilities/index.dart';
 import 'package:flutter/material.dart';
 import 'service/account_settings_service.dart';
+import 'widgets/account_form_parts.dart';
 import 'widgets/account_select_field.dart';
 import 'widgets/app_time_wheel_sheet.dart';
 
@@ -232,109 +233,198 @@ class _AccountSettingsScreenState extends State<AccountSettingsScreen> {
         ]),
       );
 
+  /// Khối nền trắng bo góc như các thẻ form ở màn Hồ sơ / Mật khẩu.
+  Widget card(List<Widget> children) => Container(
+        decoration: BoxDecoration(
+            color: ColorApp.white,
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(color: ColorApp.accountBorder)),
+        child: Column(children: children),
+      );
+
+  Widget switchRow(String title, bool value, ValueChanged<bool> onChanged,
+          {String? subtitle}) =>
+      Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+        child: Row(children: [
+          Expanded(
+              child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                Text(title,
+                    style: const TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w600,
+                        color: ColorApp.accountTextStrong)),
+                if (subtitle != null) ...[
+                  const SizedBox(height: 2),
+                  Text(subtitle,
+                      style: const TextStyle(
+                          fontSize: 12, color: ColorApp.accountTextMuted)),
+                ],
+              ])),
+          Switch.adaptive(
+              value: value,
+              activeTrackColor: ColorApp.accountAccent,
+              onChanged: saving ? null : onChanged),
+        ]),
+      );
+
+  Widget divider() => const Divider(
+      height: 1, indent: 16, endIndent: 16, color: ColorApp.accountBorder);
+
+  Widget section(String icon, String text) => Padding(
+        padding: const EdgeInsets.only(bottom: 10),
+        child: AccountSectionLabel(icon: icon, text: text),
+      );
+
+  List<Widget> notificationForm() {
+    final s = settings!;
+    final types = s['types'] as Map;
+    final quiet = s['quietHours'] as Map<String, dynamic>;
+    return [
+      section(AppSvgs.bell, tr('THÔNG BÁO', 'NOTIFICATIONS')),
+      card([
+        switchRow(tr('Bật thông báo', 'Enable notifications'),
+            s['enabled'] == true, (v) => setState(() => s['enabled'] = v),
+            subtitle: tr('Tắt để không nhận bất kỳ thông báo nào.',
+                'Turn off to stop receiving any notification.')),
+      ]),
+      const SizedBox(height: 20),
+      section(AppSvgs.sliders, tr('LOẠI THÔNG BÁO', 'NOTIFICATION TYPES')),
+      card([
+        for (int i = 0; i < notificationTypes.length; i++) ...[
+          if (i > 0) divider(),
+          switchRow(settingLabel(notificationTypes[i]),
+              types[notificationTypes[i]] == true,
+              (v) => setState(() => types[notificationTypes[i]] = v)),
+        ],
+      ]),
+      const SizedBox(height: 20),
+      AccountSelectField(
+          value: s['minLevel'],
+          label: tr('Mức tối thiểu', 'Minimum severity'),
+          items: ['INFO', 'WARNING', 'DANGER']
+              .map((v) =>
+                  DropdownMenuItem(value: v, child: Text(settingLabel(v))))
+              .toList(),
+          onChanged: saving ? null : (v) => setState(() => s['minLevel'] = v)),
+      const SizedBox(height: 20),
+      section(AppSvgs.moon, tr('GIỜ YÊN LẶNG', 'QUIET HOURS')),
+      card([
+        switchRow(tr('Giờ yên lặng', 'Quiet hours'), quiet['enabled'] == true,
+            (v) => setState(() => quiet['enabled'] = v),
+            subtitle: tr('Tạm ngưng thông báo trong khung giờ đã chọn.',
+                'Pause notifications during these hours.')),
+        if (quiet['enabled'] == true) ...[
+          divider(),
+          Padding(
+              padding: const EdgeInsets.all(14),
+              child: Row(children: [
+                timeField(quiet, 'start', tr('Bắt đầu', 'Start')),
+                const Padding(
+                    padding: EdgeInsets.symmetric(horizontal: 10),
+                    child: Icon(Icons.arrow_forward_rounded,
+                        size: 18, color: ColorApp.accountHint)),
+                timeField(quiet, 'end', tr('Kết thúc', 'End')),
+              ])),
+        ],
+      ]),
+      if (quiet['enabled'] == true) ...[
+        const SizedBox(height: 12),
+        AccountNoteBox(
+            text: tr('Khung giờ có thể kéo dài qua nửa đêm.',
+                'The time window can extend past midnight.')),
+      ],
+    ];
+  }
+
+  List<Widget> commuteForm() => [
+        AccountNoteBox(
+            accent: true,
+            text: tr(
+                'Chọn tối đa 3 khung giờ đi làm / tan làm để nhận gợi ý thời tiết đúng lúc.',
+                'Pick up to 3 commute windows to get weather tips at the right time.')),
+        const SizedBox(height: 20),
+        section(AppSvgs.clock, tr('KHUNG GIỜ', 'TIME WINDOWS')),
+        ...windows.map(window),
+        OutlinedButton.icon(
+            style: OutlinedButton.styleFrom(
+                minimumSize: const Size.fromHeight(46),
+                foregroundColor: ColorApp.accountAccent,
+                side: BorderSide(
+                    color: ColorApp.accountAccent.withValues(alpha: 0.4)),
+                shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(14))),
+            onPressed: saving || windows.length >= 3
+                ? null
+                : () => setState(
+                    () => windows.add({'start': '12:00', 'end': '13:00'})),
+            icon: const Icon(Icons.add_rounded, size: 18),
+            label: Text(tr('Thêm khung giờ', 'Add time window'))),
+        Align(
+            alignment: Alignment.centerRight,
+            child: TextButton(
+                onPressed: saving ? null : () => setState(defaults),
+                child: Text(tr('Về mặc định', 'Restore defaults')))),
+      ];
+
   @override
-  Widget build(BuildContext context) => ListenableBuilder(
+  Widget build(BuildContext context) {
+    final bool ready = widget.commute ? windows.isNotEmpty : settings != null;
+    return ListenableBuilder(
       listenable: PersonalPreferences.instance,
       builder: (context, _) => Scaffold(
-            backgroundColor: ColorApp.accountBackground,
-            appBar: AppBar(
-                backgroundColor: ColorApp.accountBackground,
-                foregroundColor: ColorApp.accountAccent,
-                title: Text(widget.commute
+        backgroundColor: ColorApp.accountBackground,
+        body: SafeArea(
+          top: false,
+          child: Column(children: [
+            AppScreenHeader(
+                title: widget.commute
                     ? tr('Giờ đi làm / tan làm', 'Commute hours')
-                    : tr('Cài đặt thông báo', 'Notification settings'))),
-            body: loading
-                ? const Center(child: CircularProgressIndicator())
-                : ListView(padding: const EdgeInsets.all(20), children: [
-                    if (error != null)
-                      Text(error!, style: const TextStyle(color: Colors.red)),
-                    if (widget.commute) ...[
-                      ...windows.map(window),
-                      TextButton.icon(
-                          onPressed: saving || windows.length >= 3
-                              ? null
-                              : () => setState(() => windows
-                                  .add({'start': '12:00', 'end': '13:00'})),
-                          icon: const Icon(Icons.add),
-                          label: Text(tr('Thêm khung giờ', 'Add time window'))),
-                      TextButton(
-                          onPressed: saving ? null : () => setState(defaults),
-                          child: Text(tr('Về mặc định', 'Restore defaults'))),
-                    ] else if (settings != null) ...[
-                      SwitchListTile(
-                          tileColor: ColorApp.white,
-                          shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(16)),
-                          title:
-                              Text(tr('Bật thông báo', 'Enable notifications')),
-                          value: settings!['enabled'] == true,
-                          onChanged: saving
-                              ? null
-                              : (v) =>
-                                  setState(() => settings!['enabled'] = v)),
-                      for (final type in notificationTypes) ...[
-                        const SizedBox(height: 8),
-                        SwitchListTile(
-                            tileColor: ColorApp.white,
-                            shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(16)),
-                            title: Text(settingLabel(type)),
-                            value: settings!['types'][type] == true,
-                            onChanged: saving
-                                ? null
-                                : (v) => setState(
-                                    () => settings!['types'][type] = v)),
-                      ],
-                      const SizedBox(height: 20),
-                      AccountSelectField(
-                          value: settings!['minLevel'],
-                          label: tr('Mức tối thiểu', 'Minimum severity'),
-                          items: ['INFO', 'WARNING', 'DANGER']
-                              .map((v) => DropdownMenuItem(
-                                  value: v, child: Text(settingLabel(v))))
-                              .toList(),
-                          onChanged: saving
-                              ? null
-                              : (v) =>
-                                  setState(() => settings!['minLevel'] = v)),
-                      const SizedBox(height: 20),
-                      SwitchListTile(
-                          tileColor: ColorApp.white,
-                          shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(16)),
-                          title: Text(tr('Giờ yên lặng', 'Quiet hours')),
-                          subtitle: Text(tr(
-                              'Tạm ngưng thông báo trong khung giờ đã chọn.',
-                              'Pause notifications during these hours.')),
-                          secondary: const Icon(Icons.bedtime_outlined),
-                          value: settings!['quietHours']['enabled'] == true,
-                          onChanged: saving
-                              ? null
-                              : (v) => setState(() =>
-                                  settings!['quietHours']['enabled'] = v)),
-                      if (settings!['quietHours']['enabled'] == true) ...[
-                        window(settings!['quietHours'] as Map<String, dynamic>),
-                        Text(tr('Khung giờ có thể kéo dài qua nửa đêm.',
-                            'The time window can extend past midnight.')),
-                      ],
-                    ],
-                    if (widget.commute && windows.isNotEmpty ||
-                        settings != null)
-                      Padding(
-                          padding: const EdgeInsets.only(top: 24),
-                          child: FilledButton(
-                              style: FilledButton.styleFrom(
-                                  backgroundColor: ColorApp.accountAccent,
-                                  minimumSize: const Size.fromHeight(52),
-                                  shape: RoundedRectangleBorder(
-                                      borderRadius: BorderRadius.circular(16))),
-                              onPressed: saving ? null : save,
-                              child: Text(saving
-                                  ? LocaleKeys.loading
-                                  : LocaleKeys.accountSave)))
-                    else
-                      TextButton(
-                          onPressed: load, child: Text(LocaleKeys.retry)),
-                  ]),
-          ));
+                    : tr('Cài đặt thông báo', 'Notification settings'),
+                subtitle: widget.commute
+                    ? tr('Nhận gợi ý đúng lúc bạn di chuyển',
+                        'Get tips when you travel')
+                    : tr('Chọn loại và thời điểm nhận thông báo',
+                        'Choose what and when you get notified'),
+                onBack: () => Navigator.of(context).maybePop()),
+            Expanded(
+                child: loading
+                    ? const Center(child: CircularProgressIndicator())
+                    : ListView(
+                        padding: const EdgeInsets.fromLTRB(20, 20, 20, 20),
+                        children: [
+                          if (!ready)
+                            Center(
+                                child: TextButton(
+                                    onPressed: load,
+                                    child: Text(LocaleKeys.retry)))
+                          else if (widget.commute)
+                            ...commuteForm()
+                          else
+                            ...notificationForm(),
+                        ],
+                      )),
+            if (!loading && ready)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(20, 8, 20, 12),
+                child: Column(children: [
+                  AccountFormError(message: error),
+                  AccountPrimaryButton(
+                    label: saving ? LocaleKeys.loading : LocaleKeys.accountSave,
+                    icon: AppSvgs.check,
+                    onTap: saving ? null : save,
+                  ),
+                ]),
+              )
+            else if (error != null)
+              Padding(
+                  padding: const EdgeInsets.fromLTRB(20, 0, 20, 12),
+                  child: AccountFormError(message: error)),
+          ]),
+        ),
+      ),
+    );
+  }
 }

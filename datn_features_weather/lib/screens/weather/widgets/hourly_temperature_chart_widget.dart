@@ -17,10 +17,10 @@ class HourlyTemperatureChartWidget extends StatelessWidget {
     PersonalPreferences.watch(context);
     final data =
         items.where((e) => e.temperature != null).take(_maxPoints).toList();
-    if (data.length < 2) return SizedBox.shrink();
+    if (data.length < 2) return const SizedBox.shrink();
 
     return Container(
-      padding: EdgeInsets.fromLTRB(16, 12, 16, 16),
+      padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
       decoration: BoxDecoration(
         color: ColorApp.weatherCardOverlay,
         borderRadius: BorderRadius.circular(22),
@@ -33,15 +33,15 @@ class HourlyTemperatureChartWidget extends StatelessWidget {
             children: [
               Text(LocaleKeys.hourlyChartTitle,
                   style: OneUiText.weatherChartTitle),
-              Spacer(),
-              Icon(
+              const Spacer(),
+              const Icon(
                 Icons.thermostat,
                 size: 15,
                 color: ColorApp.weatherTextPrimary,
               ),
             ],
           ),
-          SizedBox(height: 22),
+          const SizedBox(height: 22),
           SizedBox(
             height: 128,
             child: CustomPaint(
