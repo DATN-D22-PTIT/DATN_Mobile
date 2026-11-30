@@ -72,11 +72,13 @@ class WeatherBottomNav extends StatelessWidget {
     final NavigatorState navigator = Navigator.of(context);
     switch (index) {
       case mapIndex:
-        navigator.push(MaterialPageRoute(builder: (_) => const WeatherMapScreen()));
+        navigator
+            .push(MaterialPageRoute(builder: (_) => const WeatherMapScreen()));
       case forecastIndex:
         navigator.popUntil((route) => route.isFirst);
       case accountIndex:
-        navigator.push(MaterialPageRoute(builder: (_) => const AccountScreen()));
+        navigator
+            .push(MaterialPageRoute(builder: (_) => const AccountScreen()));
       case dataIndex:
         _openData(context, navigator);
       default:

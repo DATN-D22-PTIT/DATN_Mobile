@@ -30,6 +30,7 @@ flutter:
   assets:
     - assets/svgs/
     - assets/svgs/primeicons/
+    - assets/weather/
   fonts:
     - family: Inter
       fonts:

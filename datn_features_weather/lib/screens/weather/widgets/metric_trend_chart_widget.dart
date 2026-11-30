@@ -360,8 +360,8 @@ class _TrendPainter extends CustomPainter {
     }
   }
 
-  void _text(Canvas canvas, Size size, String text, TextStyle style,
-      Offset center) {
+  void _text(
+      Canvas canvas, Size size, String text, TextStyle style, Offset center) {
     final TextPainter painter = TextPainter(
       text: TextSpan(text: text, style: style),
       textDirection: TextDirection.ltr,
