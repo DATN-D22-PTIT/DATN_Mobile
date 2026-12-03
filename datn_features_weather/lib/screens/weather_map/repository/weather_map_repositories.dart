@@ -9,9 +9,36 @@ import '../model/map_selection_model.dart';
 import '../model/map_weather_model.dart';
 import '../model/province_boundary_model.dart';
 import '../service/weather_map_service.dart';
+import 'map_simulation_mixin.dart';
 
-class WeatherMapRepositories extends BaseRepository<WeatherMapService> {
+class WeatherMapRepositories extends BaseRepository<WeatherMapService>
+    with MapSimulationMixin {
   WeatherMapRepositories(super.service);
+
+  // ---- MapSimulationMixin ----
+  @override
+  String get layerMetricField => layer.metricField;
+
+  @override
+  bool get isDisposed => _disposed;
+
+  @override
+  void onSimulationOverlayChanged() {
+    colorVersion++;
+    notifyListeners();
+  }
+
+  /// Tên tỉnh đang mô phỏng (backend chạy theo cả tỉnh).
+  String? get simulationProvinceName {
+    final String? code = simulation?.regionCode;
+    if (code == null) return null;
+    final ProvinceModel? p = boundaries?.byCode[code];
+    return p?.fullName ?? p?.name ?? simulation!.placeName;
+  }
+
+  /// Vùng đang tô kết quả mô phỏng lần build trước: đổi (bắt đầu / dừng / chọn
+  /// nơi khác) thì vẽ lại màu và lớp xã.
+  String? _lastSimOverlay;
 
   bool advisoryTodayOnly = true;
   bool advisoryDangerOnly = false;
@@ -113,7 +140,6 @@ class WeatherMapRepositories extends BaseRepository<WeatherMapService> {
 
   String? notice;
 
-
   static const int timelineHours = 12;
   static Duration playStep = const Duration(milliseconds: 700);
 
@@ -150,6 +176,8 @@ class WeatherMapRepositories extends BaseRepository<WeatherMapService> {
   DateTime? _extraLoadedAt;
   Future<void>? _extraLoading;
   Timer? _refreshTimer;
+  Timer? _communeBump;
+  static const Duration communeBatchDelay = Duration(milliseconds: 200);
   int _selectionToken = 0;
   int _searchToken = 0;
   bool _disposed = false;
@@ -175,11 +203,14 @@ class WeatherMapRepositories extends BaseRepository<WeatherMapService> {
       index <= 0 || index >= _timelineIso.length ? null : _timelineIso[index];
 
   Map<String, double>? get hourProvinceValues {
+    final Map<String, double>? sim = simOverlayValues;
+    if (sim != null) return sim;
     if (atNow && phase == 0) return null;
     return _blend((t) => _provinceValuesAt(layerKey, t));
   }
 
   Map<String, double>? get hourCommuneValues {
+    if (simOverlayRegion != null) return const {};
     if (atNow && phase == 0) return null;
     return _blend((t) => _communeValuesAt(layerKey, t));
   }
@@ -260,6 +291,7 @@ class WeatherMapRepositories extends BaseRepository<WeatherMapService> {
         receivedNoData(() => statusMap = Status.noData);
       } else {
         finishLoading(() => statusMap = Status.loaded);
+        unawaited(loadSimulationAccess());
       }
     } on DioException catch (e) {
       errorMessage = e.message ?? LocaleKeys.mapBoundaryError;
@@ -308,7 +340,6 @@ class WeatherMapRepositories extends BaseRepository<WeatherMapService> {
     final String code = props['code'] as String? ?? '';
     final double? value = valueOf(code);
     if (value != null) props['value'] = value;
-    if (communeProvinces.contains(code)) props['covered'] = true;
     return {
       'type': 'Feature',
       'geometry': feature['geometry'],
@@ -796,6 +827,8 @@ class WeatherMapRepositories extends BaseRepository<WeatherMapService> {
   }
 
   List<String> _computeCommuneProvinces() {
+    // Đang xem kết quả mô phỏng: chỉ tô tỉnh mô phỏng, không hiện lớp xã.
+    if (simOverlayRegion != null) return [];
     final ProvinceBoundariesModel? b = boundaries;
     final List<double>? view = _viewBbox;
     if (b == null) return [];
@@ -825,11 +858,16 @@ class WeatherMapRepositories extends BaseRepository<WeatherMapService> {
     final String? time = _timeIso;
     for (final String pc in _wantedCommuneProvinces) {
       _loadCommuneGeo(pc);
+      // Số liệu còn mới trong cache thì lớp xã trên bản đồ đã có rồi: không
+      // gửi lại GeoJSON (trước đây mỗi lần dừng kéo đều gửi lại cả MB).
+      if (_communeFresh(key, pc, null) &&
+          (time == null || _communeFresh(key, pc, time))) {
+        continue;
+      }
       _loadCommuneValues(key, pc).then((_) {
         if (_disposed || key != layerKey || !communeProvinces.contains(pc))
           return;
-        communeVersion++;
-        notifyListeners();
+        _bumpCommunes();
       });
       if (time == null) continue;
       _loadCommuneValues(key, pc, time: time).then((_) {
@@ -850,9 +888,22 @@ class WeatherMapRepositories extends BaseRepository<WeatherMapService> {
         _wantedCommuneProvinces.where(_communeGeo.containsKey).toList();
     if (shown.join(',') == communeProvinces.join(',')) return;
     communeProvinces = shown;
-    communeVersion++;
-    choroplethVersion++;
-    notifyListeners();
+    _bumpCommunes();
+  }
+
+  /// Gộp các lần đổi lớp phường / xã (mỗi tỉnh về ranh giới, số liệu lúc một
+  /// khác nhau) thành một lần gửi GeoJSON sang bản đồ: mỗi lần gửi là cả
+  /// trăm KB / tỉnh, gửi liền nhiều lần làm khựng khi kéo / phóng to.
+  /// Tỉnh nào đã có lớp xã (tô mờ tỉnh) nằm trong biểu thức độ mờ nên chỉ
+  /// cần tăng [colorVersion], không gửi lại ranh giới tỉnh.
+  void _bumpCommunes() {
+    if (_communeBump?.isActive ?? false) return;
+    _communeBump = Timer(communeBatchDelay, () {
+      if (_disposed) return;
+      communeVersion++;
+      colorVersion++;
+      notifyListeners();
+    });
   }
 
   Future<void> _loadCommuneGeo(String provinceCode) async {
@@ -879,6 +930,11 @@ class WeatherMapRepositories extends BaseRepository<WeatherMapService> {
     if (_disposed) return;
     _refreshShownCommunes();
   }
+
+  bool _communeFresh(String layer, String provinceCode, String? time) =>
+      _communeValues[_communeKey(layer, provinceCode, time)]
+          ?.isFresh(refreshInterval) ??
+      false;
 
   static String _communeKey(String layer, String provinceCode, String? time) =>
       time == null ? '$layer:$provinceCode' : '$layer:$provinceCode@$time';
@@ -1271,6 +1327,12 @@ class WeatherMapRepositories extends BaseRepository<WeatherMapService> {
   @override
   void notifyListeners() {
     if (_disposed) return;
+    final String? overlay = simOverlayRegion;
+    if (overlay != _lastSimOverlay) {
+      _lastSimOverlay = overlay;
+      colorVersion++;
+      _syncCommuneProvinces();
+    }
     super.notifyListeners();
   }
 
@@ -1279,6 +1341,8 @@ class WeatherMapRepositories extends BaseRepository<WeatherMapService> {
     _disposed = true;
     _refreshTimer?.cancel();
     _playTimer?.cancel();
+    _communeBump?.cancel();
+    disposeSimulation();
     super.dispose();
   }
 }

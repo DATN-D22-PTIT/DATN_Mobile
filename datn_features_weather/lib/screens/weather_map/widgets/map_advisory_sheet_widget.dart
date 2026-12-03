@@ -89,7 +89,8 @@ class _MapAdvisorySheetWidgetState extends State<MapAdvisorySheetWidget> {
                       .read<WeatherMapRepositories>()
                       .setAdvisoryFilter(dangerOnly: value)),
               const SizedBox(height: 14),
-              const Divider(height: 1, thickness: .7, color: ColorApp.mapDivider),
+              const Divider(
+                  height: 1, thickness: .7, color: ColorApp.mapDivider),
               if (status == Status.loading)
                 const LinearProgressIndicator(color: ColorApp.mapAccent),
               if (status == Status.error)
@@ -115,7 +116,8 @@ class _MapAdvisorySheetWidgetState extends State<MapAdvisorySheetWidget> {
                                 status != Status.loading &&
                                 status != Status.error)
                               Padding(
-                                  padding: const EdgeInsets.symmetric(vertical: 24),
+                                  padding:
+                                      const EdgeInsets.symmetric(vertical: 24),
                                   child: Text(LocaleKeys.mapAlertsEmpty,
                                       style: OneUiText.mapAlertSubtitle)),
                             for (final entry in groups.entries)

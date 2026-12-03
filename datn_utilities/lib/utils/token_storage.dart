@@ -35,8 +35,8 @@ class TokenStorage {
     try {
       final List<String> parts = (await accessToken() ?? '').split('.');
       if (parts.length < 2) return const [];
-      final Object? claims =
-          jsonDecode(utf8.decode(base64Url.decode(base64Url.normalize(parts[1]))));
+      final Object? claims = jsonDecode(
+          utf8.decode(base64Url.decode(base64Url.normalize(parts[1]))));
       final Object? roles = claims is Map ? claims['roles'] : null;
       return roles is List ? roles.whereType<String>().toList() : const [];
     } catch (_) {

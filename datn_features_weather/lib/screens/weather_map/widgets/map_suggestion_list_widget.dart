@@ -18,12 +18,12 @@ class MapSuggestionListWidget extends StatelessWidget {
   });
 
   static Map<String, String> get _groupLabels => {
-    SearchItemType.province: LocaleKeys.mapSearchGroupProvince,
-    SearchItemType.commune: LocaleKeys.mapSearchGroupCommune,
-    SearchItemType.landmark: LocaleKeys.mapSearchGroupLandmark,
-    SearchItemType.poi: LocaleKeys.mapSearchGroupPoi,
-    SearchItemType.address: LocaleKeys.mapSearchGroupAddress,
-  };
+        SearchItemType.province: LocaleKeys.mapSearchGroupProvince,
+        SearchItemType.commune: LocaleKeys.mapSearchGroupCommune,
+        SearchItemType.landmark: LocaleKeys.mapSearchGroupLandmark,
+        SearchItemType.poi: LocaleKeys.mapSearchGroupPoi,
+        SearchItemType.address: LocaleKeys.mapSearchGroupAddress,
+      };
 
   static Map<String, IconData> _groupIcons = {
     SearchItemType.province: Icons.map_outlined,

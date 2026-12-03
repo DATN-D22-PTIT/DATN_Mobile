@@ -25,11 +25,23 @@ class UrlDatn {
   static String mapCommuneBoundaries(String provinceCode) =>
       '/map/boundaries/provinces/$provinceCode/communes';
 
+  // Module 3 - mô phỏng What-if (simulation-service, RESEARCHER / ADMIN)
+  static const String simParams = '/simulation/params';
+  static const String simAvailability = '/simulation/availability';
+  static const String simScenarios = '/simulation/scenarios';
+  static String simRunScenario(String id) => '/simulation/scenarios/$id/runs';
+  static String simSession(String id) => '/simulation/sessions/$id';
+  static String simSessionRegion(String id, String regionCode) =>
+      '/simulation/sessions/$id/results/$regionCode';
+
   // Module 1 - tìm kiếm / tra ngược toạ độ (service1, public)
   static const String geoSuggest = '/geo/search/suggest';
   static const String geoSearch = '/geo/search';
   static const String geoReverse = '/geo/reverse';
   static const String geoMyLocation = '/geo/my-location';
+
+  // Tin thời tiết từ báo điện tử (service1, public): bài mới nhất trước.
+  static const String newsWeather = '/news/weather';
 
   // Module 6 - tài khoản (authen-service)
   static const String authLogin = '/auth/login';

@@ -13,6 +13,7 @@ import '../model/map_config_model.dart';
 import '../model/map_advisory_model.dart';
 import '../model/map_place_model.dart';
 import '../model/map_selection_model.dart';
+import '../model/map_simulation_model.dart';
 import '../model/map_weather_model.dart';
 import 'map_callout_widget.dart';
 import 'map_detail_sheet_widget.dart';
@@ -22,6 +23,8 @@ import 'map_zoom_control_widget.dart';
 import 'map_round_button.dart';
 import 'map_advisory_sheet_widget.dart';
 import 'map_search_bar_widget.dart';
+import 'map_simulation_actions_widget.dart';
+import 'map_simulation_editor_sheet.dart';
 import 'map_sovereignty_label_widget.dart';
 import 'map_timeline_widget.dart';
 import 'map_suggestion_list_widget.dart';
@@ -62,9 +65,11 @@ class _WeatherMapViewWidgetState extends State<WeatherMapViewWidget> {
   int? _appliedSelectionToken;
   int? _flownSelectionToken;
 
-  Offset? _anchor;
-
-  List<({SovereigntyLabelModel label, Offset at})> _labels = const [];
+  /// Vị trí callout + nhãn chủ quyền trên màn hình. Đổi theo từng khung hình khi
+  /// kéo bản đồ nên tách riêng: chỉ lớp phủ build lại, không build lại cả màn
+  /// (kể cả MapLibreMap).
+  final ValueNotifier<_MapOverlay> _overlay =
+      ValueNotifier<_MapOverlay>(_MapOverlay.empty);
   static const _advisorySourceId = 'wf-advisories';
   static const _advisoryLayerId = 'wf-advisories-symbols';
   final Set<String> _advisoryImages = {};
@@ -125,6 +130,7 @@ class _WeatherMapViewWidgetState extends State<WeatherMapViewWidget> {
     _controller?.removeListener(_onCameraChanged);
     _searchController.dispose();
     _searchFocus.dispose();
+    _overlay.dispose();
     super.dispose();
   }
 
@@ -148,6 +154,16 @@ class _WeatherMapViewWidgetState extends State<WeatherMapViewWidget> {
     final int timeIndex =
         context.select((WeatherMapRepositories p) => p.timeIndex);
     final bool hasTimeline = times.length > 1;
+    final MapSimulationModel? simulation =
+        context.select((WeatherMapRepositories p) => p.simulation);
+    final SimulationPhase simPhase =
+        context.select((WeatherMapRepositories p) => p.simPhase);
+    final SimulationHourModel? simHour =
+        context.select((WeatherMapRepositories p) => p.simHour);
+    final bool simLayerSupported =
+        context.select((WeatherMapRepositories p) => p.simLayerSupported);
+    final bool canSimulate =
+        context.select((WeatherMapRepositories p) => p.canSimulate);
 
     _scheduleSync(version, communeVersion, layer.key, selection);
     if (notice != null) _scheduleNotice(notice);
@@ -156,10 +172,22 @@ class _WeatherMapViewWidgetState extends State<WeatherMapViewWidget> {
     return Stack(
       children: [
         Positioned.fill(child: _buildMap()),
-        for (final l in _labels) _buildSovereigntyLabel(l.label, l.at),
+        Positioned.fill(
+          child: ValueListenableBuilder<_MapOverlay>(
+            valueListenable: _overlay,
+            builder: (_, overlay, __) => Stack(
+              clipBehavior: Clip.none,
+              children: [
+                for (final l in overlay.labels)
+                  _buildSovereigntyLabel(l.label, l.at),
+                if (selection != null && overlay.anchor != null)
+                  _buildCallout(selection, overlay.anchor!),
+              ],
+            ),
+          ),
+        ),
         Positioned(
             top: top + 112, left: 14, child: MapLegendWidget(layer: layer)),
-        if (selection != null && _anchor != null) _buildCallout(selection),
         Positioned(top: top + 65, right: 16, child: _buildSideButtons()),
         if (_layerPanelOpen)
           Positioned(
@@ -179,7 +207,7 @@ class _WeatherMapViewWidgetState extends State<WeatherMapViewWidget> {
         Positioned(top: top + 11, left: 16, right: 16, child: _buildTopBar()),
         Positioned(
             top: top + 63, left: 68, right: 16, child: _buildSuggestions()),
-        if (selection == null && hasTimeline)
+        if (selection == null && hasTimeline && simulation == null)
           Positioned(
             left: 16,
             right: 16,
@@ -193,11 +221,33 @@ class _WeatherMapViewWidgetState extends State<WeatherMapViewWidget> {
             bottom: 0,
             child: MapDetailSheetWidget(
               selection: selection,
-              forecastAt:
-                  timeIndex > 0 && hasTimeline ? times[timeIndex] : null,
-              timeline: hasTimeline ? const _TimelineHost() : null,
-              onClose: () =>
-                  context.read<WeatherMapRepositories>().clearSelection(),
+              forecastAt: timeIndex > 0 && hasTimeline && simulation == null
+                  ? times[timeIndex]
+                  : null,
+              timeline: simHour != null
+                  ? const _SimulationTimelineHost()
+                  : hasTimeline && simulation == null
+                      ? const _TimelineHost()
+                      : null,
+              simulation: simulation,
+              simPhase: simPhase,
+              specOf: context.read<WeatherMapRepositories>().specOf,
+              simHour: simHour,
+              simNote: simHour != null && !simLayerSupported
+                  ? LocaleKeys.mapSimLayerUnsupported
+                  : null,
+              onEditParam: (p) => _onEditSimulationParam(p),
+              onResetSimulation:
+                  context.read<WeatherMapRepositories>().resetSimulation,
+              footer: canSimulate && selection.provinceCode != null
+                  ? const MapSimulationActionsWidget()
+                  : null,
+              onClose: () {
+                final WeatherMapRepositories repo =
+                    context.read<WeatherMapRepositories>();
+                repo.cancelSimulation();
+                repo.clearSelection();
+              },
             ),
           ),
       ],
@@ -298,8 +348,9 @@ class _WeatherMapViewWidgetState extends State<WeatherMapViewWidget> {
         _fillLayerId,
         FillLayerProperties(
           fillColor: layerFillColorExpression(provider.layer),
-          fillOpacity:
-              provinceFillOpacityExpression(hasBasemap: provider.hasBasemap),
+          fillOpacity: provinceFillOpacityExpression(
+              hasBasemap: provider.hasBasemap,
+              covered: provider.communeProvinces),
         ),
         belowLayerId: belowLayerId,
         enableInteraction: false,
@@ -530,13 +581,18 @@ class _WeatherMapViewWidgetState extends State<WeatherMapViewWidget> {
       MapLibreMapController c, WeatherMapRepositories provider) async {
     final Map<String, double>? provinces = provider.hourProvinceValues;
     final Map<String, double>? communes = provider.hourCommuneValues;
+    final String? simRegion = provider.simOverlayRegion;
     await _setFill(
       c,
       _fillLayerId,
       provinces == null
           ? layerFillColorExpression(provider.layer)
           : hourFillColorExpression(provider.layer, provinces),
-      provinceFillOpacityExpression(hasBasemap: provider.hasBasemap),
+      simRegion != null
+          ? simulationFillOpacityExpression(simRegion)
+          : provinceFillOpacityExpression(
+              hasBasemap: provider.hasBasemap,
+              covered: provider.communeProvinces),
     );
     await _setFill(
       c,
@@ -554,7 +610,7 @@ class _WeatherMapViewWidgetState extends State<WeatherMapViewWidget> {
     Object color,
     Object opacity,
   ) async {
-    final String key = jsonEncode(color);
+    final String key = jsonEncode([color, opacity]);
     if (_appliedColors[layerId] == key) return;
     _appliedColors[layerId] = key;
     await c.setLayerProperties(
@@ -695,6 +751,11 @@ class _WeatherMapViewWidgetState extends State<WeatherMapViewWidget> {
         for (final SovereigntyLabelModel l in provider.config.sovereigntyLabels)
           if (zoom >= l.minZoom) l,
       ];
+      // Không có gì cần đặt: khỏi gọi sang native và khỏi build lại.
+      if (selection == null && labels.isEmpty) {
+        _overlay.value = _MapOverlay.empty;
+        return;
+      }
       final List<Point<num>> points = await Future.wait([
         if (selection != null)
           c.toScreenLocation(LatLng(selection.lat, selection.lon)),
@@ -711,10 +772,8 @@ class _WeatherMapViewWidgetState extends State<WeatherMapViewWidget> {
         for (final SovereigntyLabelModel l in labels)
           (label: l, at: toOffset(points[i++])),
       ];
-      setState(() {
-        _anchor = anchor;
-        _labels = placed;
-      });
+      final _MapOverlay next = _MapOverlay(anchor, placed);
+      if (next != _overlay.value) _overlay.value = next;
     } catch (_) {
       // Bản đồ đang huỷ: bỏ qua.
     } finally {
@@ -794,6 +853,22 @@ class _WeatherMapViewWidgetState extends State<WeatherMapViewWidget> {
     _project();
   }
 
+  Future<void> _onEditSimulationParam(SimulationParam param) async {
+    final WeatherMapRepositories repo = context.read<WeatherMapRepositories>();
+    final MapSimulationModel? sim = repo.simulation;
+    if (sim == null) return;
+    final double? picked = await showMapSimulationEditor(
+      context,
+      placeName: sim.placeName,
+      param: param,
+      spec: repo.specOf(param),
+      base: param.baseOf(sim.base),
+      adjust: sim.adjustOf(param),
+    );
+    if (picked == null || !mounted) return;
+    repo.setSimulationAdjust(param, picked);
+  }
+
   Widget _buildSovereigntyLabel(SovereigntyLabelModel label, Offset at) {
     return Positioned(
       left: at.dx,
@@ -813,8 +888,7 @@ class _WeatherMapViewWidgetState extends State<WeatherMapViewWidget> {
     return at == null ? null : formatHour(at);
   }
 
-  Widget _buildCallout(MapSelectionModel selection) {
-    final Offset anchor = _anchor!;
+  Widget _buildCallout(MapSelectionModel selection, Offset anchor) {
     return Positioned(
       left: anchor.dx,
       top: anchor.dy,
@@ -1133,15 +1207,21 @@ Object hourFillColorExpression(
   ];
 }
 
-List<Object> provinceFillOpacityExpression({required bool hasBasemap}) {
+/// [covered]: tỉnh đang hiện lớp phường / xã, tô gần trong suốt để lộ lớp xã.
+List<Object> provinceFillOpacityExpression({
+  required bool hasBasemap,
+  List<String> covered = const [],
+}) {
   List<Object> withValue(double opacity) => [
         'case',
-        [
-          '==',
-          ['get', 'covered'],
-          true
+        if (covered.isNotEmpty) ...[
+          [
+            'in',
+            ['get', 'code'],
+            ['literal', covered]
+          ],
+          0.03,
         ],
-        0.03,
         ['has', 'value'],
         opacity,
         opacity < 0.2 ? opacity : 0.2,
@@ -1168,6 +1248,19 @@ List<Object> provinceFillOpacityExpression({required bool hasBasemap}) {
   ];
 }
 
+/// Đang xem kết quả mô phỏng: chỉ giữ tỉnh mô phỏng, các tỉnh khác gần trong
+/// suốt (Figma "Bấm Mô phỏng – chỉ giữ lại vùng đang mô phỏng").
+List<Object> simulationFillOpacityExpression(String regionCode) => [
+      'case',
+      [
+        '==',
+        ['get', 'code'],
+        regionCode
+      ],
+      0.78,
+      0.04,
+    ];
+
 List<Object> communeFillOpacityExpression() {
   List<Object> withValue(double opacity) => [
         'case',
@@ -1188,6 +1281,42 @@ List<Object> communeFillOpacityExpression() {
     13,
     withValue(0.07),
   ];
+}
+
+class _MapOverlay {
+  final Offset? anchor;
+  final List<({SovereigntyLabelModel label, Offset at})> labels;
+
+  const _MapOverlay(this.anchor, this.labels);
+
+  static const _MapOverlay empty = _MapOverlay(null, []);
+
+  /// So theo điểm ảnh làm tròn: lệch dưới 0.5 px thì không vẽ lại.
+  static bool _near(Offset? a, Offset? b) =>
+      a == b ||
+      (a != null &&
+          b != null &&
+          (a.dx - b.dx).abs() < 0.5 &&
+          (a.dy - b.dy).abs() < 0.5);
+
+  @override
+  bool operator ==(Object other) {
+    if (other is! _MapOverlay ||
+        !_near(anchor, other.anchor) ||
+        labels.length != other.labels.length) {
+      return false;
+    }
+    for (int i = 0; i < labels.length; i++) {
+      if (!identical(labels[i].label, other.labels[i].label) ||
+          !_near(labels[i].at, other.labels[i].at)) {
+        return false;
+      }
+    }
+    return true;
+  }
+
+  @override
+  int get hashCode => Object.hash(anchor, labels.length);
 }
 
 class _TimelineHost extends StatelessWidget {
@@ -1224,6 +1353,34 @@ class _TimelineHost extends StatelessWidget {
       playing: playing,
       onTogglePlay: repo.togglePlay,
       onSeek: repo.seek,
+    );
+  }
+}
+
+/// Thanh giờ của kết quả mô phỏng trong bảng chi tiết (cùng kiểu thanh dự báo).
+class _SimulationTimelineHost extends StatelessWidget {
+  const _SimulationTimelineHost();
+
+  @override
+  Widget build(BuildContext context) {
+    PersonalPreferences.watch(context);
+    final SimulationSeriesModel? series =
+        context.select((WeatherMapRepositories p) => p.simSeries);
+    final List<DateTime> times =
+        series?.hours.map((h) => h.time).toList() ?? const <DateTime>[];
+    final int index =
+        context.select((WeatherMapRepositories p) => p.simHourIndex);
+    final bool playing =
+        context.select((WeatherMapRepositories p) => p.simPlaying);
+    if (times.length < 2) return const SizedBox.shrink();
+    final WeatherMapRepositories repo = context.read<WeatherMapRepositories>();
+    return MapTimelineCompact(
+      times: times,
+      index: index,
+      position: index.toDouble(),
+      playing: playing,
+      onTogglePlay: repo.toggleSimulationPlay,
+      onSeek: repo.seekSimulationHour,
     );
   }
 }

@@ -106,9 +106,12 @@ class ReverseGeocodeModel {
   });
 
   factory ReverseGeocodeModel.fromJson(Map<String, dynamic> json) {
-    final Map<String, dynamic>? province = json['province'] as Map<String, dynamic>?;
-    final Map<String, dynamic>? commune = json['commune'] as Map<String, dynamic>?;
-    final Map<String, dynamic>? weather = json['weather'] as Map<String, dynamic>?;
+    final Map<String, dynamic>? province =
+        json['province'] as Map<String, dynamic>?;
+    final Map<String, dynamic>? commune =
+        json['commune'] as Map<String, dynamic>?;
+    final Map<String, dynamic>? weather =
+        json['weather'] as Map<String, dynamic>?;
     return ReverseGeocodeModel(
       lat: _toDouble(json['lat']) ?? 0,
       lon: _toDouble(json['lon']) ?? 0,

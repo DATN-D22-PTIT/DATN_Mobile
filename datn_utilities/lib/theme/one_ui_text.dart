@@ -403,6 +403,83 @@ class OneUiText {
     color: ColorApp.mapTextPrimary,
   );
 
+  static const TextStyle mapSimHint = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 11,
+    fontWeight: FontWeight.w600,
+    color: ColorApp.mapAccent,
+  );
+
+  static const TextStyle mapSimBadge = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 9,
+    fontWeight: FontWeight.w700,
+    color: ColorApp.white,
+  );
+
+  static const TextStyle mapSimBase = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 9,
+    fontWeight: FontWeight.w500,
+    color: ColorApp.mapTextMuted,
+  );
+
+  static const TextStyle mapSimValue = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 28,
+    fontWeight: FontWeight.w700,
+    color: ColorApp.mapTextPrimary,
+  );
+
+  static const TextStyle mapSimUnit = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 16,
+    fontWeight: FontWeight.w600,
+    color: ColorApp.mapTextMuted,
+  );
+
+  static const TextStyle mapSimError = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 12,
+    fontWeight: FontWeight.w500,
+    color: ColorApp.mapSimError,
+  );
+
+  static const TextStyle mapSimDelta = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 12,
+    fontWeight: FontWeight.w600,
+    color: ColorApp.mapAccent,
+  );
+
+  static const TextStyle mapSimQuick = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 12,
+    fontWeight: FontWeight.w600,
+    color: ColorApp.mapTextPrimary,
+  );
+
+  static const TextStyle mapSimStatusTitle = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 13,
+    fontWeight: FontWeight.w700,
+    color: ColorApp.mapTextPrimary,
+  );
+
+  static const TextStyle mapSimStatusText = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 11,
+    fontWeight: FontWeight.w500,
+    color: ColorApp.mapTextMuted,
+  );
+
+  static const TextStyle mapSimWarnText = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 11,
+    fontWeight: FontWeight.w500,
+    color: ColorApp.mapSimWarn,
+  );
+
   static const TextStyle mapSuggestName = TextStyle(
     fontFamily: fontFamily,
     fontSize: 13,
@@ -1069,5 +1146,137 @@ class OneUiText {
     fontSize: 12.5,
     fontWeight: FontWeight.w600,
     color: ColorApp.accountAccent,
+  );
+
+  // Tin thời tiết
+  static const TextStyle newsTitle = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 18,
+    fontWeight: FontWeight.w700,
+    color: ColorApp.accountTextStrong,
+  );
+
+  static const TextStyle newsSubtitle = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 11.5,
+    fontWeight: FontWeight.w500,
+    color: ColorApp.accountTextMuted,
+  );
+
+  static const TextStyle newsNote = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 10.5,
+    fontWeight: FontWeight.w500,
+    height: 1.35,
+    color: ColorApp.accountTextMuted,
+  );
+
+  static const TextStyle newsDay = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 14,
+    fontWeight: FontWeight.w700,
+    color: ColorApp.accountTextStrong,
+  );
+
+  static const TextStyle newsDayCount = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 11.5,
+    fontWeight: FontWeight.w500,
+    color: ColorApp.accountTextMuted,
+  );
+
+  static const TextStyle newsCardTitle = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 14,
+    fontWeight: FontWeight.w600,
+    height: 1.36,
+    color: ColorApp.accountTextStrong,
+  );
+
+  static const TextStyle newsCardSummary = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 11.5,
+    fontWeight: FontWeight.w500,
+    height: 1.4,
+    color: ColorApp.accountTextMuted,
+  );
+
+  static const TextStyle newsSource = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 10.5,
+    fontWeight: FontWeight.w600,
+    color: ColorApp.accountAccent,
+  );
+
+  static const TextStyle newsTime = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 10.5,
+    fontWeight: FontWeight.w500,
+    color: ColorApp.accountTextMuted,
+  );
+
+  static const TextStyle newsRead = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 11,
+    fontWeight: FontWeight.w600,
+    color: ColorApp.accountAccent,
+  );
+
+  static const TextStyle newsStateTitle = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 15,
+    fontWeight: FontWeight.w600,
+    color: ColorApp.accountTextStrong,
+  );
+
+  static const TextStyle newsStateMessage = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 12,
+    fontWeight: FontWeight.w500,
+    height: 1.42,
+    color: ColorApp.accountTextMuted,
+  );
+
+  static const TextStyle newsRetry = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 13,
+    fontWeight: FontWeight.w600,
+    color: ColorApp.accountAccent,
+  );
+
+  static const TextStyle newsReaderTitle = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 15,
+    fontWeight: FontWeight.w700,
+    color: ColorApp.accountTextStrong,
+  );
+
+  static const TextStyle newsReaderDomain = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 11,
+    fontWeight: FontWeight.w500,
+    color: ColorApp.accountTextMuted,
+  );
+
+  static const TextStyle newsSheetTitle = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 13,
+    fontWeight: FontWeight.w600,
+    height: 1.38,
+    color: ColorApp.accountTextStrong,
+  );
+
+  static const TextStyle newsSheetUrl = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 11,
+    fontWeight: FontWeight.w500,
+    color: ColorApp.accountTextMuted,
+  );
+
+  static const TextStyle newsSheetAction = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 14,
+    fontWeight: FontWeight.w500,
+    color: ColorApp.accountTextStrong,
   );
 }

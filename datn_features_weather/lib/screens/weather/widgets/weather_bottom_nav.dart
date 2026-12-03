@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 
 import '../../account/account_screen.dart';
 import '../../data_ai/data_ai_screen.dart';
+import '../../news/news_screen.dart';
 import '../../weather_map/weather_map_screen.dart';
 
 class WeatherBottomNav extends StatelessWidget {
@@ -12,12 +13,14 @@ class WeatherBottomNav extends StatelessWidget {
 
   static const int mapIndex = 0;
   static const int forecastIndex = 1;
-  static const int accountIndex = 3;
-  static const int dataIndex = 2;
+  static const int newsIndex = 2;
+  static const int dataIndex = 3;
+  static const int accountIndex = 4;
 
   static List<_NavItem> get _items => [
         _NavItem(LocaleKeys.tabMap, AppSvgs.map),
         _NavItem(LocaleKeys.tabForecast, AppSvgs.cloud),
+        _NavItem(LocaleKeys.tabNews, AppSvgs.newspaper),
         _NavItem(LocaleKeys.tabData, AppSvgs.barChart),
         _NavItem(LocaleKeys.tabAccount, AppSvgs.user),
       ];
@@ -76,6 +79,8 @@ class WeatherBottomNav extends StatelessWidget {
             .push(MaterialPageRoute(builder: (_) => const WeatherMapScreen()));
       case forecastIndex:
         navigator.popUntil((route) => route.isFirst);
+      case newsIndex:
+        navigator.push(MaterialPageRoute(builder: (_) => const NewsScreen()));
       case accountIndex:
         navigator
             .push(MaterialPageRoute(builder: (_) => const AccountScreen()));

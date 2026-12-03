@@ -63,4 +63,14 @@ class AppSvgs {
   static const String plus = '$_dir/ic_plus.svg';
   static const String messageCircle = '$_dir/ic_message_circle.svg';
   static const String trash = '$_dir/ic_trash_2.svg';
+
+  // Tin thời tiết
+  static const String newspaper = '$_dir/ic_newspaper.svg';
+  static const String externalLink = '$_dir/ic_external_link.svg';
+  static const String share = '$_dir/ic_share_2.svg';
+  static const String moreVertical = '$_dir/ic_more_vertical.svg';
+  static const String copy = '$_dir/ic_copy.svg';
+  static const String wifiOff = '$_dir/ic_wifi_off.svg';
+  static const String inbox = '$_dir/ic_inbox.svg';
+  static const String alertCircle = '$_dir/ic_alert_circle.svg';
 }

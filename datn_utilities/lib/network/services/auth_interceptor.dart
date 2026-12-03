@@ -78,7 +78,6 @@ class AuthInterceptor extends QueuedInterceptor {
     }
   }
 
-
   Future<String?> _freshAccessToken(RequestOptions request) async {
     final String? current = await TokenStorage.accessToken();
     if (current != null && request.headers[_authHeader] != '$_bearer$current') {

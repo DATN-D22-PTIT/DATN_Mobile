@@ -1,7 +1,7 @@
 # DEVELOPMENT STATUS - Weather Map (Bản đồ)
 
 Feature: `weather_map`
-Last updated: `2026-11-03`
+Last updated: `2026-12-03`
 
 ## Status
 
@@ -50,10 +50,26 @@ Last updated: `2026-11-03`
   - Ô đã sửa: viền xanh + nhãn chênh lệch + giá trị gốc; "Khôi phục gốc" xoá hết; "Hủy" thoát chế độ mô phỏng.
   - Chọn nơi khác / đóng bảng: bản nháp tự hết hiệu lực (gắn `selection.token`).
   - "Bắt đầu" đang khoá: backend chưa có API chạy mô phỏng (đang train model).
+  - 2026-12-03: code mô phỏng bị mất khỏi thư mục (3 file `map_simulation_*` + móc trong bảng chi tiết). Đã dựng lại,
+    lấy lại bảng chi tiết / khung nhập / nút cũ từ cache Local History của Android Studio, phần còn lại viết mới, và
+    nối API simulation-service thật:
+    - `model/map_simulation_model.dart`: 6 tham số khớp backend (`/simulation/params`): nhiệt độ, độ ẩm, gió, **mây**
+      (backend không có UV), áp suất, lượng mưa; khoảng / bước / DELTA-PERCENT lấy từ API (mặc định khớp yml).
+    - `repository/map_simulation_mixin.dart`: quyền (chỉ RESEARCHER / ADMIN thấy nút), bản nháp gắn token selection,
+      `/availability` (banner lý do + khoá Bắt đầu), tạo kịch bản PROVINCE 24 giờ từ đầu giờ hiện tại -> chạy ->
+      hỏi tiến độ 1,5 s/lần -> `/results/{tỉnh}` -> kết quả; thất bại có Hủy / Thử lại; "Dừng mô phỏng".
+    - Ô sửa nhập **mức thay đổi** (Δ °C, Δ %, % ...) trong khoảng backend, hiện giá trị sau khi đổi; gợi ý ±1/2/5 bước.
+    - Kết quả: bảng chi tiết hiện giá trị dự đoán từng giờ so với gốc + thanh giờ; bản đồ chỉ tô tỉnh mô phỏng
+      (tỉnh khác gần trong suốt, ẩn lớp xã). Lớp UV / dông không có trong kết quả -> ghi chú.
+    - Chọn xã thì mô phỏng cả tỉnh chứa xã (backend chỉ có vùng PROVINCE).
+    - Kiểm tra trên máy ảo: nút, chế độ sửa, khung nhập, ô đã sửa, banner "Chưa có model mô phỏng được triển khai"
+      (backend thật trả NO_MODEL), Hủy. Luồng chạy / tiến độ / kết quả CHƯA chạy thật được vì chưa có model DEPLOYED;
+      test đơn vị `test/map_simulation_test.dart` (5/5) cho phần tính toán và đọc dữ liệu.
 
 ## Chưa làm / TODO
 
-- Mô phỏng: gọi API chạy mô phỏng khi bấm "Bắt đầu", hiện kết quả trên bản đồ + nút "Dừng mô phỏng" dưới timeline.
+- Mô phỏng: chạy thử đủ luồng khi backend có model DEPLOYED; các màn Figma 7–11, 15–18 (tổng quan phiên, bảng theo
+  phường, biểu đồ giờ, phiên / kịch bản đã lưu, đối chiếu thực đo, xuất Excel, ghi chú, xoá, sửa kịch bản) chưa làm.
 
 - Bản đồ nhiệt nội suy, cảnh báo, bão, sóng biển, lũ, radar (web đã có).
 - Chế độ tối (dùng `darkStyleUrl`).

@@ -151,6 +151,16 @@ class ColorApp {
   static const Color mapTimelineCompactBg = Color(0xFFF7FAFC);
 
   // Mô phỏng What-if trên bản đồ
+  static const Color mapSimEditedBg = Color(0xFFE7F7F7);
+  static const Color mapSimWarnBg = Color(0xFFFFF7ED);
+  static const Color mapSimWarnBorder = Color(0xFFFED7AA);
+  static const Color mapSimWarn = Color(0xFFC2410C);
+  static const Color mapSimErrorBg = Color(0xFFFEF2F2);
+  static const Color mapSimError = Color(0xFFDC2626);
+  static const Color mapSimRunningBg = Color(0xFFF0FBFB);
+  static const Color mapSimDisabled = Color(0xFFB6C6D3);
+
+  // Mô phỏng What-if trên bản đồ
 
   // Toast (SnackBar) toàn app: nền xanh ngọc đậm, chữ trắng.
   static const Color toastBackground = Color(0xFF0F766E);
@@ -263,4 +273,14 @@ class ColorApp {
   static const Color skyLightningStrong = Color(0xFFEDF0FF);
   static const Color skyRain = Color(0xFFD7E6F2);
   static const Color skyScrim = Color(0xFF0F2A3D);
+
+  // Tin thời tiết (Figma "❖ Tin tức"): nền / chữ / viền dùng chung bảng màu tài khoản.
+  static const Color newsSourceBg = Color(0x1F0EA5A4);
+  static const Color newsNoteBg = Color(0xFFEEF4FF);
+  static const Color newsSkeleton = Color(0xFFE6EDF2);
+  static const Color newsThumbTop = Color(0xFF8CBDEB);
+  static const Color newsThumbBottom = Color(0xFF4A73A8);
+  static const Color newsErrorBg = Color(0x1FEF4444);
+  static const Color newsMutedBg = Color(0x1F627D98);
+  static const Color newsToolbarDisabled = Color(0xFFC3D1DC);
 }

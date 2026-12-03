@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 
 import '../model/map_selection_model.dart';
 import '../model/map_metric.dart';
+import '../model/map_simulation_model.dart';
 import '../model/map_weather_model.dart';
 import 'item_map_metric.dart';
 import 'map_commute_outlook_widget.dart';
@@ -15,13 +16,39 @@ class MapDetailSheetWidget extends StatelessWidget {
 
   final Widget? timeline;
 
+  /// Khác null = đang mô phỏng (sửa thông số / chạy / xem kết quả).
+  final MapSimulationModel? simulation;
+  final SimulationPhase simPhase;
+  final SimulationParamSpec Function(SimulationParam)? specOf;
+
+  /// Giờ kết quả đang xem (chỉ ở giai đoạn kết quả).
+  final SimulationHourModel? simHour;
+
+  /// Ghi chú khi lớp bản đồ đang chọn không có trong kết quả mô phỏng.
+  final String? simNote;
+  final ValueChanged<SimulationParam>? onEditParam;
+  final VoidCallback? onResetSimulation;
+
+  /// Nút cuối bảng (Mô phỏng / Hủy + Bắt đầu / tiến độ / Dừng mô phỏng).
+  final Widget? footer;
+
   const MapDetailSheetWidget({
     super.key,
     required this.selection,
     required this.onClose,
     this.forecastAt,
     this.timeline,
+    this.simulation,
+    this.simPhase = SimulationPhase.editing,
+    this.specOf,
+    this.simHour,
+    this.simNote,
+    this.onEditParam,
+    this.onResetSimulation,
+    this.footer,
   });
+
+  bool get _editing => simulation != null && simPhase != SimulationPhase.result;
 
   static const double _bottomGap = 17;
 
@@ -30,6 +57,7 @@ class MapDetailSheetWidget extends StatelessWidget {
     PersonalPreferences.watch(context);
     final double inset = MediaQuery.paddingOf(context).bottom;
     final double bottomGap = inset > _bottomGap ? inset : _bottomGap;
+    final double maxHeight = MediaQuery.sizeOf(context).height * 0.86;
     return Padding(
       padding: EdgeInsets.only(bottom: bottomGap),
       child: Container(
@@ -44,33 +72,40 @@ class MapDetailSheetWidget extends StatelessWidget {
                 offset: Offset(0, 16)),
           ],
         ),
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(20, 12, 20, 16),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Center(
-                child: Container(
-                  width: 40,
-                  height: 4,
-                  decoration: BoxDecoration(
-                    color: ColorApp.mapDivider,
-                    borderRadius: BorderRadius.circular(2),
+        child: ConstrainedBox(
+          constraints: BoxConstraints(maxHeight: maxHeight),
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.fromLTRB(20, 12, 20, 16),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Center(
+                  child: Container(
+                    width: 40,
+                    height: 4,
+                    decoration: BoxDecoration(
+                      color: ColorApp.mapDivider,
+                      borderRadius: BorderRadius.circular(2),
+                    ),
                   ),
                 ),
-              ),
-              const SizedBox(height: 8),
-              _buildHeader(),
-              if (timeline != null) ...[const SizedBox(height: 10), timeline!],
-              const SizedBox(height: 8),
-              _buildMetaLine(),
-              const SizedBox(height: 12),
-              const Divider(height: 1, thickness: 1, color: ColorApp.mapDivider),
-              ..._buildBody(),
-              if (selection.provinceCode != null)
-                MapCommuteOutlookWidget(regionCode: selection.provinceCode!),
-            ],
+                const SizedBox(height: 8),
+                _buildHeader(),
+                if (timeline != null) ...[
+                  const SizedBox(height: 10),
+                  timeline!
+                ],
+                const SizedBox(height: 8),
+                _buildMetaLine(),
+                const SizedBox(height: 12),
+                const Divider(
+                    height: 1, thickness: 1, color: ColorApp.mapDivider),
+                ..._buildBody(),
+                if (selection.provinceCode != null && simulation == null)
+                  MapCommuteOutlookWidget(regionCode: selection.provinceCode!),
+              ],
+            ),
           ),
         ),
       ),
@@ -118,10 +153,42 @@ class MapDetailSheetWidget extends StatelessWidget {
   }
 
   Widget _buildMetaLine() {
-    return Text(
-      formatDataLine(selection.observedAt, selection.source,
-          forecastAt: forecastAt),
-      style: OneUiText.mapSheetMeta,
+    final MapSimulationModel? sim = simulation;
+    if (sim == null) {
+      return Text(
+        formatDataLine(selection.observedAt, selection.source,
+            forecastAt: forecastAt),
+        style: OneUiText.mapSheetMeta,
+      );
+    }
+    final SimulationHourModel? hour = simHour;
+    if (hour != null) {
+      return Text(
+        '${LocaleKeys.mapSimResultHint} · ${formatHour(hour.time)} '
+        '${hour.time.day}/${hour.time.month}'
+        '${simNote == null ? '' : ' · $simNote'}',
+        style: OneUiText.mapSimHint,
+      );
+    }
+    final bool canEdit = simPhase == SimulationPhase.editing;
+    return Row(
+      children: [
+        Expanded(
+          child: Text(
+            LocaleKeys.mapSimulationHint,
+            style: OneUiText.mapSimHint,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
+        ),
+        if (canEdit && sim.hasChanges)
+          GestureDetector(
+            onTap: onResetSimulation,
+            behavior: HitTestBehavior.opaque,
+            child: Text(LocaleKeys.mapSimulationReset,
+                style: OneUiText.mapSimHint),
+          ),
+      ],
     );
   }
 
@@ -140,16 +207,24 @@ class MapDetailSheetWidget extends StatelessWidget {
       _buildCurrent(m),
       const Divider(height: 1, thickness: 1, color: ColorApp.mapDivider),
       const SizedBox(height: 13),
-      _buildGrid(m),
+      if (simulation == null) _buildGrid(m) else _buildSimGrid(simulation!),
+      if (footer != null) ...[const SizedBox(height: 16), footer!],
     ];
   }
 
   Widget _buildCurrent(WeatherMetricsModel m) {
+    final double? temp = simHour?.predicted.temp ??
+        (simulation != null && specOf != null
+            ? SimulationParam.temp.applied(
+                m.temp,
+                specOf!(SimulationParam.temp),
+                simulation!.adjustOf(SimulationParam.temp))
+            : m.temp);
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 8),
       child: Row(
         children: [
-          Text(formatTempDegree(m.temp), style: OneUiText.mapSheetTemperature),
+          Text(formatTempDegree(temp), style: OneUiText.mapSheetTemperature),
           const SizedBox(width: 18),
           Expanded(
             child: Column(
@@ -192,11 +267,7 @@ class MapDetailSheetWidget extends StatelessWidget {
       icon: Icons.water_drop_outlined,
       color: ColorApp.mapAccent
     ),
-    (
-      param: MapMetric.wind,
-      icon: Icons.air,
-      color: ColorApp.mapTextMuted
-    ),
+    (param: MapMetric.wind, icon: Icons.air, color: ColorApp.mapTextMuted),
     (
       param: MapMetric.uv,
       icon: Icons.wb_sunny_outlined,
@@ -207,11 +278,7 @@ class MapDetailSheetWidget extends StatelessWidget {
       icon: Icons.speed,
       color: ColorApp.mapTextMuted
     ),
-    (
-      param: MapMetric.rain,
-      icon: Icons.grain,
-      color: ColorApp.mapIconBlue
-    ),
+    (param: MapMetric.rain, icon: Icons.grain, color: ColorApp.mapIconBlue),
   ];
 
   Widget _buildGrid(WeatherMetricsModel m) {
@@ -246,6 +313,65 @@ class MapDetailSheetWidget extends StatelessWidget {
     );
   }
 
+  /// Lưới 6 ô khi mô phỏng: đang sửa = giá trị sau khi chỉnh (chạm để sửa);
+  /// kết quả = giá trị dự đoán giờ đang xem, so với gốc của giờ đó.
+  Widget _buildSimGrid(MapSimulationModel sim) {
+    final List<Widget> items = [
+      for (final SimulationParam p in SimulationParam.values)
+        _buildSimTile(sim, p),
+    ];
+    return Column(
+      children: [
+        for (int row = 0; row < items.length; row += 2) ...[
+          if (row > 0) const SizedBox(height: 4),
+          Row(
+            children: [
+              Expanded(child: items[row]),
+              const SizedBox(width: 9),
+              Expanded(child: items[row + 1]),
+            ],
+          ),
+        ],
+      ],
+    );
+  }
+
+  Widget _buildSimTile(MapSimulationModel sim, SimulationParam p) {
+    final SimulationHourModel? hour = simHour;
+    if (hour != null) {
+      final double? predicted = p.resultOf(hour.predicted);
+      final double? baseline = p.resultOf(hour.baseline);
+      final double? diff =
+          predicted != null && baseline != null ? predicted - baseline : null;
+      final bool changed = diff != null && diff.abs() >= 0.005;
+      return ItemMapMetric(
+        icon: p.icon,
+        iconColor: p.color,
+        label: p.label,
+        value: p.formatValue(predicted),
+        delta: changed ? p.formatDiff(diff) : null,
+        baseValue: changed ? p.formatValue(baseline) : null,
+      );
+    }
+    final SimulationParamSpec? spec = specOf?.call(p);
+    final double adjust = sim.adjustOf(p);
+    final double? base = p.baseOf(sim.base);
+    final ValueChanged<SimulationParam>? onEdit = onEditParam;
+    final bool canEdit = _editing &&
+        simPhase == SimulationPhase.editing &&
+        onEdit != null &&
+        spec != null;
+    return ItemMapMetric(
+      icon: p.icon,
+      iconColor: p.color,
+      label: p.label,
+      value: p.formatValue(spec == null ? base : p.applied(base, spec, adjust)),
+      onTap: canEdit ? () => onEdit(p) : null,
+      delta: adjust == 0 || spec == null ? null : spec.formatAdjust(adjust),
+      baseValue: adjust == 0 ? null : p.formatValue(base),
+    );
+  }
+
   Widget _buildMessage(String text, {bool loading = false}) {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 20),
@@ -259,7 +385,8 @@ class MapDetailSheetWidget extends StatelessWidget {
                   strokeWidth: 2, color: ColorApp.mapAccent),
             )
           else
-            const Icon(Icons.cloud_outlined, size: 18, color: ColorApp.mapTextMuted),
+            const Icon(Icons.cloud_outlined,
+                size: 18, color: ColorApp.mapTextMuted),
           const SizedBox(width: 10),
           Expanded(child: Text(text, style: OneUiText.mapSheetCondition)),
         ],

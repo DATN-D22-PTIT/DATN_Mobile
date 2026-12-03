@@ -56,7 +56,8 @@ class MapCalloutWidget extends StatelessWidget {
                 const SizedBox(height: 5),
                 Row(
                   children: [
-                    const Icon(Icons.thermostat, size: 14, color: ColorApp.mapAccent),
+                    const Icon(Icons.thermostat,
+                        size: 14, color: ColorApp.mapAccent),
                     const SizedBox(width: 4),
                     Expanded(
                       child: Text(

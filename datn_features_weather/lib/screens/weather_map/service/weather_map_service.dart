@@ -3,6 +3,7 @@ import 'package:datn_utilities/index.dart';
 import '../model/map_config_model.dart';
 import '../model/map_advisory_model.dart';
 import '../model/map_place_model.dart';
+import '../model/map_simulation_model.dart';
 import '../model/map_weather_model.dart';
 import '../model/province_boundary_model.dart';
 
@@ -195,6 +196,87 @@ class WeatherMapService extends BaseService {
       ),
     );
     return ReverseGeocodeModel.fromJson(_data(result.data!));
+  }
+
+  // ---- Mô phỏng What-if (simulation-service, RESEARCHER / ADMIN) ----
+
+  /// GET /simulation/params: khoảng chỉnh của 6 tham số.
+  Future<Map<String, SimulationParamSpec>> getSimulationParams() async {
+    final result = await client.fetch<Map<String, dynamic>>(
+      _setStreamType<Map<String, dynamic>>(
+          Options(method: 'GET').compose(client.options, UrlDatn.simParams)),
+    );
+    final Object? list = result.data?['data'];
+    return {
+      if (list is List)
+        for (final Object? e in list)
+          if (SimulationParamSpec.tryParse(e) case final SimulationParamSpec s)
+            s.key: s,
+    };
+  }
+
+  /// GET /simulation/availability: có model + máy chủ AI để chạy không.
+  Future<SimulationAvailability> getSimulationAvailability() async {
+    final result = await client.fetch<Map<String, dynamic>>(
+      _setStreamType<Map<String, dynamic>>(Options(method: 'GET')
+          .compose(client.options, UrlDatn.simAvailability)),
+    );
+    return SimulationAvailability.fromJson(_data(result.data!));
+  }
+
+  /// POST /simulation/scenarios (vùng PROVINCE) -> id kịch bản.
+  Future<String> createSimulationScenario({
+    required String name,
+    required String regionCode,
+    required DateTime start,
+    required int hours,
+    required Map<String, double> adjustedParams,
+  }) async {
+    final result = await client.fetch<Map<String, dynamic>>(
+      _setStreamType<Map<String, dynamic>>(Options(method: 'POST').compose(
+        client.options,
+        UrlDatn.simScenarios,
+        data: {
+          'name': name,
+          'area': {'type': 'PROVINCE', 'regionCode': regionCode},
+          'period': {'start': start.toUtc().toIso8601String(), 'hours': hours},
+          'adjustedParams': adjustedParams,
+        },
+      )),
+    );
+    return _data(result.data!)['id'] as String;
+  }
+
+  /// POST /simulation/scenarios/{id}/runs -> phiên QUEUED.
+  Future<SimulationSessionModel> runSimulationScenario(
+      String scenarioId) async {
+    final result = await client.fetch<Map<String, dynamic>>(
+      _setStreamType<Map<String, dynamic>>(Options(method: 'POST').compose(
+          client.options, UrlDatn.simRunScenario(scenarioId),
+          data: const <String, dynamic>{})),
+    );
+    return SimulationSessionModel.fromJson(_data(result.data!));
+  }
+
+  /// GET /simulation/sessions/{id}: trạng thái + tiến độ.
+  Future<SimulationSessionModel> getSimulationSession(String id,
+      {CancelToken? cancelToken}) async {
+    final result = await client.fetch<Map<String, dynamic>>(
+      _setStreamType<Map<String, dynamic>>(Options(method: 'GET').compose(
+          client.options, UrlDatn.simSession(id),
+          cancelToken: cancelToken)),
+    );
+    return SimulationSessionModel.fromJson(_data(result.data!));
+  }
+
+  /// GET /simulation/sessions/{id}/results/{regionCode}: kết quả theo giờ.
+  Future<SimulationSeriesModel> getSimulationSeries(
+      String id, String regionCode) async {
+    final result = await client.fetch<Map<String, dynamic>>(
+      _setStreamType<Map<String, dynamic>>(Options(method: 'GET')
+          .compose(client.options, UrlDatn.simSessionRegion(id, regionCode))),
+    );
+    return SimulationSeriesModel.fromJson(_data(result.data!));
   }
 
   Map<String, dynamic> _data(Map<String, dynamic> body) =>

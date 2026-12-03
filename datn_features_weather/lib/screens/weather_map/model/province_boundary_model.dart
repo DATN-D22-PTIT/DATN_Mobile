@@ -52,11 +52,13 @@ class ProvinceBoundariesModel {
   const ProvinceBoundariesModel({required this.geojson, required this.byCode});
 
   factory ProvinceBoundariesModel.fromJson(Map<String, dynamic> json) {
-    final List<dynamic> features = json['features'] as List<dynamic>? ?? const [];
+    final List<dynamic> features =
+        json['features'] as List<dynamic>? ?? const [];
     final Map<String, ProvinceModel> byCode = {};
     for (final Map<String, dynamic> f
         in features.whereType<Map<String, dynamic>>()) {
-      final Map<String, dynamic>? props = f['properties'] as Map<String, dynamic>?;
+      final Map<String, dynamic>? props =
+          f['properties'] as Map<String, dynamic>?;
       if (props == null) continue;
       final ProvinceModel province = ProvinceModel.fromProperties(props);
       if (province.code.isNotEmpty) byCode[province.code] = province;
@@ -64,11 +66,10 @@ class ProvinceBoundariesModel {
     return ProvinceBoundariesModel(geojson: json, byCode: byCode);
   }
 
-  List<Map<String, dynamic>> get features => (geojson['features']
-              as List<dynamic>? ??
-          const [])
-      .whereType<Map<String, dynamic>>()
-      .toList();
+  List<Map<String, dynamic>> get features =>
+      (geojson['features'] as List<dynamic>? ?? const [])
+          .whereType<Map<String, dynamic>>()
+          .toList();
 
   bool get isEmpty => byCode.isEmpty;
 }
@@ -78,9 +79,11 @@ class CommuneBoundariesModel {
   final String provinceCode;
   final List<Map<String, dynamic>> features;
 
-  const CommuneBoundariesModel({required this.provinceCode, required this.features});
+  const CommuneBoundariesModel(
+      {required this.provinceCode, required this.features});
 
-  factory CommuneBoundariesModel.fromJson(String provinceCode, Map<String, dynamic> json) {
+  factory CommuneBoundariesModel.fromJson(
+      String provinceCode, Map<String, dynamic> json) {
     return CommuneBoundariesModel(
       provinceCode: provinceCode,
       features: (json['features'] as List<dynamic>? ?? const [])

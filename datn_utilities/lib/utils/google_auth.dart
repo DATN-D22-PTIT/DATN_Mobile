@@ -18,8 +18,8 @@ class GoogleAuth {
   static Future<void>? _init;
 
   static Future<void> _ensureInitialized() => _init ??= GoogleSignIn.instance
-      .initialize(serverClientId: serverClientId)
-      .catchError((Object e) {
+          .initialize(serverClientId: serverClientId)
+          .catchError((Object e) {
         _init = null;
         throw e;
       });
@@ -29,7 +29,8 @@ class GoogleAuth {
   static Future<String?> idToken() async {
     await _ensureInitialized();
     try {
-      final GoogleSignInAccount account = await GoogleSignIn.instance.authenticate();
+      final GoogleSignInAccount account =
+          await GoogleSignIn.instance.authenticate();
       final String? token = account.authentication.idToken;
       if (token == null || token.isEmpty) {
         throw const GoogleSignInException(
