@@ -18,6 +18,7 @@ export 'screen/base_screen.dart';
 export 'theme/color_app.dart';
 export 'theme/one_ui_text.dart';
 export 'utils/access_roles.dart';
+export 'utils/download_saver.dart';
 export 'utils/google_auth.dart';
 export 'utils/location_helper.dart';
 export 'utils/session_manager.dart';

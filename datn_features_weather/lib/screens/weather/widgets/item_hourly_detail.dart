@@ -75,9 +75,14 @@ class ItemHourlyDetail extends StatelessWidget {
           const SizedBox(width: 34),
           SizedBox(
             width: 44,
-            child: Text(
-              formatTemp(item.temperature),
-              style: OneUiText.weatherHourTemperature,
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: Alignment.centerLeft,
+              child: Text(
+                formatTemp(item.temperature),
+                maxLines: 1,
+                style: OneUiText.weatherHourTemperature,
+              ),
             ),
           ),
           const SizedBox(width: 24),

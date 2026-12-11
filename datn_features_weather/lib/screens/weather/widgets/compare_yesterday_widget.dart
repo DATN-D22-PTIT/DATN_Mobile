@@ -57,8 +57,8 @@ class _CompareRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final _Format f = _Format.of(metric.metric);
-    final double? delta = metric.delta;
-    final bool flat = delta == null || f.deltaText(delta) == f.zeroText;
+    final double? delta = f.delta(metric);
+    final bool flat = delta == null || delta == 0;
     final bool up = !flat && delta > 0;
     final Color color = flat
         ? ColorApp.weatherTextFrost
@@ -97,7 +97,7 @@ class _CompareRow extends StatelessWidget {
                 const SizedBox(width: 2),
                 Flexible(
                   child: Text(
-                    flat ? LocaleKeys.compareFlat : f.deltaText(delta),
+                    flat ? LocaleKeys.compareFlat : f.text(delta.abs()),
                     style: OneUiText.weatherMetricLabel.copyWith(color: color),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
@@ -112,45 +112,44 @@ class _CompareRow extends StatelessWidget {
   }
 }
 
+/// Đổi đơn vị + làm tròn theo [decimals]; độ chênh tính từ hai số đã làm tròn để
+/// khớp với hai cột đang hiển thị (27°C / 27°C thì "Không đổi", không phải "↓ 1°C").
 class _Format {
   final String label;
-  final String Function(double) _value;
+  final double Function(double) _convert;
+  final int decimals;
+  final String suffix;
 
-  final String Function(double) _delta;
+  const _Format(this.label, this._convert, this.decimals, this.suffix);
 
-  const _Format(this.label, this._value, this._delta);
+  double _shown(double v) =>
+      double.parse(_convert(v).toStringAsFixed(decimals));
 
-  String value(double? v) => v == null ? '--' : _value(v);
+  String text(double shown) => '${shown.toStringAsFixed(decimals)}$suffix';
 
-  String deltaText(double d) => _delta(d.abs());
+  String value(double? v) => v == null ? '--' : text(_shown(v));
 
-  String get zeroText => _delta(0);
+  double? delta(CompareMetricModel m) {
+    if (m.today != null && m.yesterday != null) {
+      return double.parse(
+          (_shown(m.today!) - _shown(m.yesterday!)).toStringAsFixed(decimals));
+    }
+    return m.delta == null ? null : _shown(m.delta!) - _shown(0);
+  }
 
   static _Format of(String code) {
     final PersonalPreferences prefs = PersonalPreferences.instance;
     switch (code) {
       case 'TEMP_AVG':
-        return _Format(
-          LocaleKeys.compareTempAvg,
-          (v) => '${prefs.temperature(v).round()}${prefs.temperatureUnit}',
-          (d) =>
-              '${(prefs.tempUnit == 'F' ? d * 9 / 5 : d).round()}${prefs.temperatureUnit}',
-        );
+        return _Format(LocaleKeys.compareTempAvg, prefs.temperature, 0,
+            prefs.temperatureUnit);
       case 'HUMIDITY_AVG':
-        return _Format(LocaleKeys.compareHumidityAvg, (v) => '${v.round()}%',
-            (d) => '${d.round()}%');
+        return _Format(LocaleKeys.compareHumidityAvg, (v) => v, 0, '%');
       case 'PRECIP_TOTAL':
-        return _Format(
-          LocaleKeys.comparePrecipTotal,
-          (v) => '${v.toStringAsFixed(1)} mm',
-          (d) => '${d.toStringAsFixed(1)} mm',
-        );
+        return _Format(LocaleKeys.comparePrecipTotal, (v) => v, 1, ' mm');
       default:
-        return _Format(
-          LocaleKeys.compareWindAvg,
-          (v) => '${prefs.windFromMs(v).toStringAsFixed(1)} ${prefs.windLabel}',
-          (d) => '${prefs.windFromMs(d).toStringAsFixed(1)} ${prefs.windLabel}',
-        );
+        return _Format(LocaleKeys.compareWindAvg, prefs.windFromMs, 1,
+            ' ${prefs.windLabel}');
     }
   }
 }

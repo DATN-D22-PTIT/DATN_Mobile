@@ -153,7 +153,15 @@ class _ExportsTabState extends State<ExportsTab> {
     try {
       final file = await widget.service
           .downloadExport(id, dataset: '${exportCriteria(job)['dataset']}');
-      await SharePlus.instance.share(ShareParams(files: [XFile(file.path)]));
+      final String? saved = await DownloadSaver.save(
+          file, file.uri.pathSegments.last,
+          mime:
+              'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+      if (saved == null) {
+        await SharePlus.instance.share(ShareParams(files: [XFile(file.path)]));
+      } else if (mounted) {
+        toast(context, tr('Đã lưu vào Tải xuống: $saved', 'Saved to Downloads: $saved'));
+      }
     } catch (e) {
       if (mounted) {
         toast(context, errorText(e));

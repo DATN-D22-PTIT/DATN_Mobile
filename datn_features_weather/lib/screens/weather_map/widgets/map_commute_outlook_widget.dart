@@ -66,9 +66,11 @@ class _CommuteSheetState extends State<_CommuteSheet> {
                           child: Text(LocaleKeys.noData)),
                     for (final w in windows)
                       ListTile(
-                          leading: Icon(w['verdict'] == 'RAIN'
-                              ? Icons.umbrella
-                              : Icons.schedule),
+                          // Backend không còn trả verdict: có lượng mưa trong khung giờ thì hiện ô.
+                          leading: Icon(
+                              ((w['precipitationSum'] as num?) ?? 0) > 0
+                                  ? Icons.umbrella
+                                  : Icons.schedule),
                           title:
                               Text('${w['date']} · ${w['start']}–${w['end']}'),
                           subtitle: Text(w['message'] as String? ?? '')),

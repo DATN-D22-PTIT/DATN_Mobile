@@ -655,8 +655,7 @@ class LocaleKeys {
         'auth.otp.notFound': PersonalPreferences.instance
             .text("Mã OTP không hợp lệ", "Invalid OTP"),
         'auth.otp.tooManyAttempts': PersonalPreferences.instance.text(
-            "Nhập sai mã OTP quá nhiều lần", "Too many incorrect OTP attempts"),
-      };
+            "Nhập sai mã OTP quá nhiều lần", "Too many incorrect OTP attempts"),      };
   static String get accountFailureUnknown => PersonalPreferences.instance
       .text("Thao tác không thành công", "Action failed");
 
@@ -775,7 +774,8 @@ class LocaleKeys {
   static String get mapAlertsError => PersonalPreferences.instance
       .text("Không tải được cảnh báo", "Could not load alerts");
   static String get mapLayerThunder =>
-      PersonalPreferences.instance.text("Dông sét", "Thunderstorms");
+      PersonalPreferences.instance.text("CAPE (năng lượng đối lưu)",
+          "CAPE (convective available potential energy)");
   static String get mapLayerUv => PersonalPreferences.instance.text("UV", "UV");
   static String get mapAlertCount =>
       PersonalPreferences.instance.text("cảnh báo", "alerts");

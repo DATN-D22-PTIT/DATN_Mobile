@@ -961,7 +961,10 @@ class WeatherMapRepositories extends BaseRepository<WeatherMapService>
             _LayerCache.retrySoon(hit?.byCode, refreshInterval);
       }
     })()
-        .whenComplete(() => _communeValuesPending.remove(key));
+        // Như _ensureProvinceAt: không trả future của chính mình cho whenComplete.
+        .whenComplete(() {
+      _communeValuesPending.remove(key);
+    });
   }
 
   Future<void> _ensureCommuneLayers(String provinceCode, List<String> layers,
@@ -1108,7 +1111,11 @@ class WeatherMapRepositories extends BaseRepository<WeatherMapService>
         _provinceAt[key] = {};
       }
     })()
-        .whenComplete(() => _provinceAtPending.remove(key));
+        // Thân hàm dạng khối: remove() trả về chính future này, nếu trả nó cho
+        // whenComplete thì future tự chờ chính nó và không bao giờ xong.
+        .whenComplete(() {
+      _provinceAtPending.remove(key);
+    });
   }
 
   Future<void> _refreshSelectionForTime() async {

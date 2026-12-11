@@ -94,11 +94,16 @@ class DailyForecastWidget extends StatelessWidget {
           WeatherConditionIcon(condition: item.condition, size: 22),
           const SizedBox(width: 12),
           SizedBox(
-            width: 30,
-            child: Text(
-              formatTemp(low),
-              textAlign: TextAlign.right,
-              style: OneUiText.weatherDayTemperatureLow,
+            width: 42,
+            // "25°C" / "-10°F": thu nhỏ thay vì để đơn vị rớt dòng.
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: Alignment.centerRight,
+              child: Text(
+                formatTemp(low),
+                maxLines: 1,
+                style: OneUiText.weatherDayTemperatureLow,
+              ),
             ),
           ),
           const SizedBox(width: 8),
@@ -143,11 +148,16 @@ class DailyForecastWidget extends StatelessWidget {
           ),
           const SizedBox(width: 8),
           SizedBox(
-            width: 30,
-            child: Text(
-              formatTemp(high),
-              textAlign: TextAlign.right,
-              style: OneUiText.weatherDayTemperatureHigh,
+            width: 42,
+            // "25°C" / "-10°F": thu nhỏ thay vì để đơn vị rớt dòng.
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: Alignment.centerRight,
+              child: Text(
+                formatTemp(high),
+                maxLines: 1,
+                style: OneUiText.weatherDayTemperatureHigh,
+              ),
             ),
           ),
         ],

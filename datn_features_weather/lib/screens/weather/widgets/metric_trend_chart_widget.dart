@@ -288,7 +288,7 @@ class _TrendPainter extends CustomPainter {
 
   static const double _dot = 3;
   static const double _labelHeight = 16;
-  static const double _topPad = 16;
+  static const double _topPad = 24;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -350,8 +350,10 @@ class _TrendPainter extends CustomPainter {
       if (o == null) continue;
       canvas.drawCircle(o, _dot, dotPaint);
       if (valueLabels) {
+        // Số nằm hẳn phía trên chấm, không bị đường kẻ đè lên.
         _text(canvas, size, points[i].value!.round().toString(), valueStyle,
-            Offset(o.dx, o.dy - 14));
+            Offset(o.dx, o.dy - _dot - 2),
+            above: true);
       }
       if (i % labelEvery == 0) {
         _text(canvas, size, points[i].label, labelStyle,
@@ -361,14 +363,16 @@ class _TrendPainter extends CustomPainter {
   }
 
   void _text(
-      Canvas canvas, Size size, String text, TextStyle style, Offset center) {
+      Canvas canvas, Size size, String text, TextStyle style, Offset center,
+      {bool above = false}) {
     final TextPainter painter = TextPainter(
       text: TextSpan(text: text, style: style),
       textDirection: TextDirection.ltr,
     )..layout();
     final double dx =
         (center.dx - painter.width / 2).clamp(0.0, size.width - painter.width);
-    painter.paint(canvas, Offset(dx, center.dy));
+    painter.paint(
+        canvas, Offset(dx, above ? center.dy - painter.height : center.dy));
   }
 
   @override

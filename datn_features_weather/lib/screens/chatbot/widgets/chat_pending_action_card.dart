@@ -1,6 +1,7 @@
 import 'package:datn_utilities/index.dart';
 import 'package:flutter/material.dart';
 
+import '../../weather_map/model/map_simulation_model.dart';
 import '../model/chat_model.dart';
 
 class ChatPendingActionCard extends StatelessWidget {
@@ -17,13 +18,27 @@ class ChatPendingActionCard extends StatelessWidget {
     required this.onCancel,
   });
 
+  /// "precipitation: 50.0" -> "Lượng mưa +50%" (nhãn + đơn vị như bảng mô phỏng).
+  static String _paramText(MapEntry<String, dynamic> e) {
+    final num? v = e.value is num ? e.value as num : num.tryParse('${e.value}');
+    final SimulationParam? param = SimulationParam.values
+        .where((p) => p.key == e.key)
+        .firstOrNull;
+    if (v == null || param == null) return '${e.key}: ${e.value}';
+    final String unit = SimulationParamSpec.defaults[e.key]?.unit ?? '';
+    final String number =
+        v == v.roundToDouble() ? v.round().toString() : v.toString();
+    final String sign = v > 0 ? '+' : '';
+    final String space = unit == '%' || unit.startsWith('°') ? '' : ' ';
+    return '${param.label} $sign$number$space$unit';
+  }
+
   @override
   Widget build(BuildContext context) {
     PersonalPreferences.watch(context);
     final String region = action.regionName ?? action.regionCode ?? '-';
-    final String params = action.modifications.entries
-        .map((e) => '${e.key}: ${e.value}')
-        .join(', ');
+    final String params =
+        action.modifications.entries.map(_paramText).join(', ');
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(12),
