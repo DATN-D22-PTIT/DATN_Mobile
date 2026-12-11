@@ -1,10 +1,10 @@
+import 'dart:math' as math;
+
 import 'package:datn_utilities/index.dart';
 import 'package:flutter/material.dart';
 
 import 'map_weather_model.dart';
 
-/// Sáu ô mô phỏng trong bảng chi tiết, khớp 6 tham số của simulation-service
-/// (GET /simulation/params). Backend không có UV nên ô thứ 4 là Mây.
 enum SimulationParam {
   temp('temperature', Icons.thermostat, ColorApp.mapIconBlue),
   humidity('humidity', Icons.water_drop_outlined, ColorApp.mapAccent),
@@ -13,7 +13,6 @@ enum SimulationParam {
   pressure('pressure', Icons.speed, ColorApp.mapTextMuted),
   rain('precipitation', Icons.grain, ColorApp.mapIconBlue);
 
-  /// Khoá tham số ở backend (adjustedParams).
   final String key;
   final IconData icon;
   final Color color;
@@ -57,7 +56,8 @@ enum SimulationParam {
         rain => formatPrecipMm(v),
       };
 
-  /// Chênh lệch dự đoán so với gốc theo đơn vị người dùng: "+1.2°C", "-5%".
+  String formatBase(double? v) => formatValue(v).split(' ').first;
+
   String formatDiff(double diff) {
     final PersonalPreferences pref = PersonalPreferences.instance;
     final double v = switch (this) {
@@ -76,8 +76,6 @@ enum SimulationParam {
     return '${v > 0 ? '+' : ''}$n$unit';
   }
 
-  /// Giá trị sau khi áp mức chỉnh (DELTA cộng thêm, PERCENT nhân theo %),
-  /// kẹp trong khoảng vật lý hợp lý.
   double? applied(double? base, SimulationParamSpec spec, double adjust) {
     if (base == null) return null;
     final double v = spec.isPercent ? base * (1 + adjust / 100) : base + adjust;
@@ -96,7 +94,6 @@ enum SimulationParam {
   }
 }
 
-/// Khoảng chỉnh của một tham số (GET /simulation/params).
 class SimulationParamSpec {
   final String key;
   final String unit;
@@ -116,17 +113,14 @@ class SimulationParamSpec {
 
   bool get isPercent => kind == 'PERCENT';
 
-  /// Số lẻ theo bước (0.5 -> 1 chữ số, 1 / 5 -> 0).
   int get decimals => step % 1 == 0 ? 0 : 1;
 
   bool contains(double v) => v >= min - 1e-9 && v <= max + 1e-9;
 
   double clamp(double v) => v.clamp(min, max).toDouble();
 
-  /// Làm tròn theo bước rồi kẹp trong khoảng.
   double snap(double v) => clamp((v / step).roundToDouble() * step);
 
-  /// Gợi ý cộng / trừ nhanh: ±1, ±2, ±5 bước.
   List<double> get quickSteps =>
       [-5 * step, -2 * step, -step, step, 2 * step, 5 * step];
 
@@ -135,7 +129,6 @@ class SimulationParamSpec {
     return n == '-0' || n == '-0.0' ? n.substring(1) : n;
   }
 
-  /// "+2 °C", "-10 %", "0".
   String formatAdjust(double v) {
     if (v.abs() < 1e-9) return '0';
     final String sign = v > 0 ? '+' : '';
@@ -159,7 +152,6 @@ class SimulationParamSpec {
     );
   }
 
-  /// Mặc định khớp app.simulation.params của backend, dùng khi chưa tải được.
   static const Map<String, SimulationParamSpec> defaults = {
     'temperature': SimulationParamSpec(
         key: 'temperature',
@@ -201,8 +193,6 @@ class SimulationParamSpec {
   };
 }
 
-/// Bản nháp mô phỏng của nơi đang chọn: số liệu gốc + mức chỉnh từng tham số.
-/// Gắn với token của selection: chọn nơi khác thì bản nháp hết hiệu lực.
 class MapSimulationModel {
   final int selectionToken;
   final String regionCode;
@@ -251,7 +241,6 @@ class MapSimulationModel {
       };
 }
 
-/// Lý do chưa chạy được (GET /simulation/availability).
 class SimulationAvailability {
   final bool available;
   final String? reason;
@@ -317,7 +306,6 @@ class SimulationSessionModel {
       );
 }
 
-/// Sáu chỉ số một giờ của simulation-service (°C, %, mm/h, m/s, hPa, %).
 class SimulationMetrics {
   final double? temp;
   final double? humidity;
@@ -351,8 +339,6 @@ class SimulationMetrics {
     );
   }
 
-  /// Giá trị theo trường của lớp bản đồ (MapLayerModel.metricField), cùng đơn
-  /// vị với lớp bản đồ (gió km/h). Lớp không có trong mô phỏng -> null.
   double? byLayerField(String field) => switch (field) {
         'temp' => temp,
         'humidity' => humidity,
@@ -373,7 +359,6 @@ class SimulationHourModel {
       {required this.time, required this.baseline, required this.predicted});
 }
 
-/// Kết quả theo giờ của tỉnh đang mô phỏng (GET /sessions/{id}/results/{code}).
 class SimulationSeriesModel {
   final String regionCode;
   final String? regionName;
@@ -403,5 +388,14 @@ class SimulationSeriesModel {
   }
 }
 
-/// Giai đoạn mô phỏng hiển thị ở bảng chi tiết.
+double? apparentTemperature(
+    {double? temp, double? humidity, double? windKmh}) {
+  if (temp == null || humidity == null || windKmh == null) return null;
+  final double vapourPressure =
+      humidity / 100 * 6.105 * math.exp(17.27 * temp / (237.7 + temp));
+  final double apparent =
+      temp + 0.33 * vapourPressure - 0.70 * windKmh / 3.6 - 4.0;
+  return (apparent * 10).roundToDouble() / 10; // 1 số lẻ như dữ liệu nguồn
+}
+
 enum SimulationPhase { editing, checking, running, failed, result }

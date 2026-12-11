@@ -212,7 +212,27 @@ class MapDetailSheetWidget extends StatelessWidget {
     ];
   }
 
+  double? _feelsLike(WeatherMetricsModel m) {
+    final MapSimulationModel? sim = simulation;
+    if (sim == null) return m.feelsLike;
+    final SimulationHourModel? hour = simHour;
+    if (hour == null && !sim.hasChanges) return m.feelsLike;
+    double? read(SimulationParam p) {
+      if (hour != null) return p.resultOf(hour.predicted);
+      final double? base = p.baseOf(m);
+      final SimulationParamSpec? spec = specOf?.call(p);
+      return spec == null ? base : p.applied(base, spec, sim.adjustOf(p));
+    }
+
+    return apparentTemperature(
+      temp: read(SimulationParam.temp),
+      humidity: read(SimulationParam.humidity),
+      windKmh: read(SimulationParam.wind),
+    );
+  }
+
   Widget _buildCurrent(WeatherMetricsModel m) {
+    final double? feelsLike = _feelsLike(m);
     final double? temp = simHour?.predicted.temp ??
         (simulation != null && specOf != null
             ? SimulationParam.temp.applied(
@@ -236,10 +256,10 @@ class MapDetailSheetWidget extends StatelessWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                 ),
-                if (m.feelsLike != null) ...[
+                if (feelsLike != null) ...[
                   const SizedBox(height: 6),
                   Text(
-                    '${LocaleKeys.mapFeelsLike} ${formatTempDegree(m.feelsLike)}',
+                    '${LocaleKeys.mapFeelsLike} ${formatTempDegree(feelsLike)}',
                     style: OneUiText.mapSheetFeelsLike,
                   ),
                 ],
@@ -350,7 +370,7 @@ class MapDetailSheetWidget extends StatelessWidget {
         label: p.label,
         value: p.formatValue(predicted),
         delta: changed ? p.formatDiff(diff) : null,
-        baseValue: changed ? p.formatValue(baseline) : null,
+        baseValue: changed ? p.formatBase(baseline) : null,
       );
     }
     final SimulationParamSpec? spec = specOf?.call(p);
@@ -368,7 +388,7 @@ class MapDetailSheetWidget extends StatelessWidget {
       value: p.formatValue(spec == null ? base : p.applied(base, spec, adjust)),
       onTap: canEdit ? () => onEdit(p) : null,
       delta: adjust == 0 || spec == null ? null : spec.formatAdjust(adjust),
-      baseValue: adjust == 0 ? null : p.formatValue(base),
+      baseValue: adjust == 0 ? null : p.formatBase(base),
     );
   }
 

@@ -48,10 +48,8 @@ class ItemMapMetric extends StatelessWidget {
               children: [
                 Icon(icon, size: 16, color: iconColor),
                 const SizedBox(width: 6),
-                Expanded(child: _buildText()),
-                if (edited)
-                  _buildEdited()
-                else if (onTap != null)
+                Expanded(child: edited ? _buildEdited() : _buildText()),
+                if (!edited && onTap != null)
                   const Icon(Icons.edit_outlined,
                       size: 14, color: ColorApp.mapTextMuted),
               ],
@@ -83,21 +81,50 @@ class ItemMapMetric extends StatelessWidget {
   Widget _buildEdited() {
     return Column(
       mainAxisAlignment: MainAxisAlignment.center,
-      crossAxisAlignment: CrossAxisAlignment.end,
       children: [
-        Container(
-          padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
-          decoration: const BoxDecoration(
-            color: ColorApp.mapAccent,
-            borderRadius: BorderRadius.all(Radius.circular(9)),
-          ),
-          child: Text(delta!, style: OneUiText.mapSimBadge),
+        Row(
+          children: [
+            Expanded(
+              child: Text(label,
+                  style: OneUiText.mapTileLabel,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis),
+            ),
+            const SizedBox(width: 4),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
+              decoration: const BoxDecoration(
+                color: ColorApp.mapAccent,
+                borderRadius: BorderRadius.all(Radius.circular(9)),
+              ),
+              child: Text(delta!, style: OneUiText.mapSimBadge),
+            ),
+          ],
         ),
-        if (baseValue != null) ...[
-          const SizedBox(height: 3),
-          Text('${LocaleKeys.mapSimulationBase} $baseValue',
-              style: OneUiText.mapSimBase),
-        ],
+        const SizedBox(height: 2),
+        LayoutBuilder(
+          builder: (context, box) => Row(
+            children: [
+              ConstrainedBox(
+                constraints: BoxConstraints(maxWidth: box.maxWidth * 0.7),
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(value, style: OneUiText.mapTileValue),
+                ),
+              ),
+              const SizedBox(width: 4),
+              if (baseValue != null)
+                Expanded(
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: Alignment.centerRight,
+                    child: Text('${LocaleKeys.mapSimulationBase} $baseValue',
+                        style: OneUiText.mapSimBase),
+                  ),
+                ),
+            ],
+          ),
+        ),
       ],
     );
   }

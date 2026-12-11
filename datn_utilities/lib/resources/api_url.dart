@@ -1,7 +1,10 @@
+import 'dart:io' show Platform;
 class UrlDatn {
   UrlDatn._();
 
-  static const String baseUrl = 'http://10.0.2.2:8080/api/v1';
+  static final String baseUrl = Platform.isAndroid
+      ? 'http://10.0.2.2:8080/api/v1'
+      : 'http://localhost:8080/api/v1';
 
   // Module 2 - địa điểm
   static const String resolveLocation = '/locations/resolve';
